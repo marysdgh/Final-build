@@ -1,0 +1,6 @@
+{
+  "name": "EVERMORE",
+  "description": "A little Victorian Alpine Christmas village inside an antique snow globe with seamless first-person and third-person exploration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

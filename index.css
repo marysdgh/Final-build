@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Lora", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-evermore-midnight: #141d2d;
+  --color-evermore-slate: #1d283b;
+  --color-evermore-snow: #e8e5e1;
+  --color-evermore-ivory: #f1e8d9;
+  --color-evermore-parchment: #e7dac3;
+  --color-evermore-amber: #e8a64c;
+  --color-evermore-gold: #c99d5a;
+  --color-evermore-brass: #a77a45;
+  --color-evermore-burgundy: #681d2a;
+  --color-evermore-burgundy-deep: #48121c;
+  --color-evermore-forest: #183b32;
+  --color-evermore-walnut: #39251f;
+  --color-evermore-brick: #7f382f;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #0e1420;
+    color: #f1e8d9;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    user-select: auto;
+  }
+}
+
+.evermore-parchment {
+  background: linear-gradient(160deg, rgba(245, 236, 220, 0.96) 0%, rgba(231, 217, 192, 0.96) 100%);
+  color: #2b1d17;
+  border: 1px solid rgba(167, 122, 69, 0.55);
+  box-shadow:
+    0 20px 55px rgba(8, 12, 20, 0.58),
+    inset 0 1px 0 rgba(255, 251, 240, 0.8),
+    inset 0 0 0 3px rgba(104, 29, 42, 0.08);
+}
+
+.evermore-dark-panel {
+  background: linear-gradient(165deg, rgba(22, 30, 44, 0.92) 0%, rgba(16, 22, 34, 0.95) 100%);
+  color: #f1e8d9;
+  border: 1px solid rgba(201, 157, 90, 0.36);
+  box-shadow:
+    0 12px 36px rgba(4, 7, 14, 0.55),
+    inset 0 1px 0 rgba(241, 232, 217, 0.08);
+}
+
+.evermore-btn-burgundy {
+  background: linear-gradient(180deg, #7c2434 0%, #581622 100%);
+  color: #f7eedf;
+  border: 1px solid rgba(201, 157, 90, 0.55);
+  box-shadow: 0 4px 14px rgba(10, 4, 8, 0.45), inset 0 1px 0 rgba(255, 235, 210, 0.22);
+  transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+}
+
+.evermore-btn-burgundy:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.evermore-btn-burgundy:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.evermore-btn-forest {
+  background: linear-gradient(180deg, #214e42 0%, #14332a 100%);
+  color: #f1e8d9;
+  border: 1px solid rgba(201, 157, 90, 0.45);
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+.evermore-btn-forest:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.evermore-ornament-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(167, 122, 69, 0.65) 50%, transparent 100%);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Victorian range slider */
+input[type="range"].evermore-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(167, 122, 69, 0.28);
+  outline: none;
+}
+
+input[type="range"].evermore-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #681d2a;
+  border: 2px solid #e7c98f;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+input[type="range"].evermore-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #681d2a;
+  border: 2px solid #e7c98f;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
