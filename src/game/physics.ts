@@ -74,7 +74,8 @@ export function getGroundHeightAt(x: number, z: number): number {
 }
 
 /**
- * Resolve horizontal circle-vs-AABB overlap with smooth sliding.
+ * Resolve horizontal circle-vs-AABB/OBB overlap with smooth sliding.
+ * Supports optional rotationY on colliders for rotated buildings and props.
  */
 export function resolveHorizontalCollisions(
   x: number,
@@ -87,11 +88,57 @@ export function resolveHorizontalCollisions(
   let rx = x;
   let rz = z;
   const playerTop = y + 1.65;
+  const insideCinemaPocket = x >= 100 && x <= 140 && z >= -20 && z <= 20;
 
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < 3; pass++) {
     for (const box of colliders) {
       if (!box.solidForPlayer) continue;
       if (playerTop <= box.minY || y >= box.maxY - 0.15) continue;
+
+      if (box.rotationY && Math.abs(box.rotationY) > 1e-4) {
+        const cx = (box.minX + box.maxX) * 0.5;
+        const cz = (box.minZ + box.maxZ) * 0.5;
+        const hw = (box.maxX - box.minX) * 0.5;
+        const hd = (box.maxZ - box.minZ) * 0.5;
+        // Transform player center into box local frame (inverse Y rotation)
+        const cos = Math.cos(box.rotationY);
+        const sin = Math.sin(box.rotationY);
+        const relX = rx - cx;
+        const relZ = rz - cz;
+        const lx = relX * cos - relZ * sin;
+        const lz = relX * sin + relZ * cos;
+
+        const clx = Math.max(-hw, Math.min(lx, hw));
+        const clz = Math.max(-hd, Math.min(lz, hd));
+        const dlx = lx - clx;
+        const dlz = lz - clz;
+        const distSq = dlx * dlx + dlz * dlz;
+
+        if (distSq < radius * radius) {
+          let pushLx = 0;
+          let pushLz = 0;
+          if (distSq > 1e-8) {
+            const dist = Math.sqrt(distSq);
+            const overlap = radius - dist;
+            pushLx = (dlx / dist) * overlap;
+            pushLz = (dlz / dist) * overlap;
+          } else {
+            const penL = Math.abs(lx + hw);
+            const penR = Math.abs(hw - lx);
+            const penN = Math.abs(lz + hd);
+            const penS = Math.abs(hd - lz);
+            const m = Math.min(penL, penR, penN, penS);
+            if (m === penL) pushLx = -hw - radius - lx;
+            else if (m === penR) pushLx = hw + radius - lx;
+            else if (m === penN) pushLz = -hd - radius - lz;
+            else pushLz = hd + radius - lz;
+          }
+          // Rotate push vector back to world space (+rotationY)
+          rx += pushLx * cos + pushLz * sin;
+          rz += -pushLx * sin + pushLz * cos;
+        }
+        continue;
+      }
 
       const closestX = Math.max(box.minX, Math.min(rx, box.maxX));
       const closestZ = Math.max(box.minZ, Math.min(rz, box.maxZ));
@@ -121,14 +168,77 @@ export function resolveHorizontalCollisions(
     }
   }
 
-  // Clamp softly inside the snow globe dome perimeter
-  const r = Math.hypot(rx, rz);
-  if (r > worldRadius) {
-    rx = (rx / r) * worldRadius;
-    rz = (rz / r) * worldRadius;
+  // Clamp softly inside the snow globe dome perimeter (unless inside Cinema pocket at x~120)
+  if (insideCinemaPocket) {
+    rx = Math.max(113.5, Math.min(126.5, rx));
+    rz = Math.max(-9.5, Math.min(9.5, rz));
+  } else {
+    const r = Math.hypot(rx, rz);
+    if (r > worldRadius) {
+      rx = (rx / r) * worldRadius;
+      rz = (rz / r) * worldRadius;
+    }
   }
 
   return { x: rx, z: rz };
+}
+
+/**
+ * Push a player on foot cleanly outside the moving Alpine Express locomotive + 3 carriages.
+ */
+export function pushOutOfMovingTrain(
+  state: PlayerPhysicsState,
+  trainPos: Vec3,
+  trainYaw: number,
+  playerRadius = 0.42
+): boolean {
+  if (state.y > trainPos.y + 3.2) return false;
+  // Local train extents: locomotive front at -Z ~ -3.2, tail carriage back at +Z ~ +13.5, half-width ~ 1.25
+  const cos = Math.cos(trainYaw);
+  const sin = Math.sin(trainYaw);
+  const relX = state.x - trainPos.x;
+  const relZ = state.z - trainPos.z;
+  const lx = relX * cos - relZ * sin;
+  const lz = relX * sin + relZ * cos;
+
+  const hw = 1.32;
+  const minLz = -3.4;
+  const maxLz = 14.2;
+  const clx = Math.max(-hw, Math.min(lx, hw));
+  const clz = Math.max(minLz, Math.min(lz, maxLz));
+  const dlx = lx - clx;
+  const dlz = lz - clz;
+  const distSq = dlx * dlx + dlz * dlz;
+  if (distSq >= playerRadius * playerRadius) return false;
+
+  let pushLx = 0;
+  let pushLz = 0;
+  if (distSq > 1e-8) {
+    const dist = Math.sqrt(distSq);
+    const overlap = playerRadius - dist + 0.08;
+    pushLx = (dlx / dist) * overlap;
+    pushLz = (dlz / dist) * overlap;
+  } else {
+    // Inside train hull — push cleanly sideways away from tracks
+    pushLx = (lx >= 0 ? hw + playerRadius + 0.15 : -hw - playerRadius - 0.15) - lx;
+  }
+  state.x += pushLx * cos + pushLz * sin;
+  state.z += -pushLx * sin + pushLz * cos;
+  return true;
+}
+
+/**
+ * Guarantee any teleport / map arrival coordinate is strictly outside walls, props, and pond.
+ */
+export function resolveSafeArrival(
+  x: number,
+  z: number,
+  yaw: number,
+  colliders: BoxCollider[],
+  playerRadius = 0.48
+): { x: number; z: number; yaw: number } {
+  const safe = resolveHorizontalCollisions(x, 0, z, playerRadius, colliders);
+  return { x: safe.x, z: safe.z, yaw };
 }
 
 export interface MoveInput {
@@ -196,11 +306,22 @@ export function stepPlayerPhysics(
   // Gravity
   state.vy -= 16.8 * safeDt;
 
-  const nextX = state.x + state.vx * safeDt;
-  const nextZ = state.z + state.vz * safeDt;
-  const resolved = resolveHorizontalCollisions(nextX, state.y, nextZ, playerRadius, colliders);
-  state.x = resolved.x;
-  state.z = resolved.z;
+  // Swept sub-stepping prevents running through thin walls or closed doors
+  const moveX = state.vx * safeDt;
+  const moveZ = state.vz * safeDt;
+  const moveLen = Math.hypot(moveX, moveZ);
+  const steps = Math.max(1, Math.min(6, Math.ceil(moveLen / 0.16)));
+  for (let s = 0; s < steps; s++) {
+    const resolved = resolveHorizontalCollisions(
+      state.x + moveX / steps,
+      state.y,
+      state.z + moveZ / steps,
+      playerRadius,
+      colliders
+    );
+    state.x = resolved.x;
+    state.z = resolved.z;
+  }
 
   const prevVy = state.vy;
   const groundY = getGroundHeightAt(state.x, state.z);
@@ -234,9 +355,17 @@ export function getSurfaceTypeAt(x: number, z: number, insideId: string | null):
   return 'snow';
 }
 
-export function getTrainSplinePosition(waypoints: Vec3[], t: number): { pos: Vec3; yaw: number; pitch: number } {
+interface SplineLUT {
+  samples: number;
+  cumLen: Float64Array;
+  totalLen: number;
+}
+
+const splineLutCache = new WeakMap<Vec3[], SplineLUT>();
+
+function evalCatmullRom(waypoints: Vec3[], rawT: number): { pos: Vec3; yaw: number; pitch: number } {
   const n = waypoints.length;
-  const wrapped = ((t % 1) + 1) % 1;
+  const wrapped = ((rawT % 1) + 1) % 1;
   const scaled = wrapped * n;
   const i1 = Math.floor(scaled) % n;
   const u = scaled - Math.floor(scaled);
@@ -246,7 +375,6 @@ export function getTrainSplinePosition(waypoints: Vec3[], t: number): { pos: Vec
   const p2 = waypoints[(i1 + 1) % n];
   const p3 = waypoints[(i1 + 2) % n];
 
-  // Catmull-Rom spline interpolation
   const u2 = u * u;
   const u3 = u2 * u;
   const catmull = (a: number, b: number, c: number, d: number) =>
@@ -277,4 +405,50 @@ export function getTrainSplinePosition(waypoints: Vec3[], t: number): { pos: Vec
   const pitch = Math.atan2(ty, Math.max(horiz, 1e-4));
 
   return { pos: { x, y, z }, yaw, pitch };
+}
+
+function getSplineLut(waypoints: Vec3[]): SplineLUT {
+  const existing = splineLutCache.get(waypoints);
+  if (existing) return existing;
+  const samples = 240;
+  const cumLen = new Float64Array(samples + 1);
+  let prev = evalCatmullRom(waypoints, 0).pos;
+  let total = 0;
+  for (let i = 1; i <= samples; i++) {
+    const cur = evalCatmullRom(waypoints, i / samples).pos;
+    total += Math.hypot(cur.x - prev.x, cur.y - prev.y, cur.z - prev.z);
+    cumLen[i] = total;
+    prev = cur;
+  }
+  const lut = { samples, cumLen, totalLen: Math.max(1e-4, total) };
+  splineLutCache.set(waypoints, lut);
+  return lut;
+}
+
+export function getTrainArcLength(waypoints: Vec3[]): number {
+  return getSplineLut(waypoints).totalLen;
+}
+
+/**
+ * Arc-length parameterized closed Catmull-Rom loop so the locomotive and articulated
+ * carriages move at uniform physical speed with smooth rail alignment around every turn.
+ */
+export function getTrainSplinePosition(waypoints: Vec3[], t: number): { pos: Vec3; yaw: number; pitch: number } {
+  const wrapped = ((t % 1) + 1) % 1;
+  const lut = getSplineLut(waypoints);
+  const targetLen = wrapped * lut.totalLen;
+
+  let lo = 0;
+  let hi = lut.samples;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (lut.cumLen[mid] < targetLen) lo = mid + 1;
+    else hi = mid;
+  }
+  const idx = Math.max(1, lo);
+  const l0 = lut.cumLen[idx - 1];
+  const l1 = lut.cumLen[idx];
+  const frac = l1 > l0 ? (targetLen - l0) / (l1 - l0) : 0;
+  const u = (idx - 1 + frac) / lut.samples;
+  return evalCatmullRom(waypoints, u);
 }

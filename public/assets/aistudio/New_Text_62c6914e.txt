@@ -1,0 +1,1457 @@
+# EVERMORE
+# THE LIVING WORLD — COMPLETE INTERACTION, GAMEPLAY & DETAIL EXPANSION SPECIFICATION
+
+**Project:** EVERMORE  
+**Milestone:** Living World & Immersive Interaction Update  
+**Priority:** Extremely High  
+**Primary Objective:** Transform the visually approved Christmas world into a richly interactive, believable, cozy, character-driven Christmas experience.
+
+---
+
+## 01. MOST IMPORTANT: PRESERVE THE APPROVED VISUAL IDENTITY
+
+The visual direction has finally reached an approved state.
+
+The snow globe is beautiful, its miniature world feels warm and magical, and entering the town now creates the intended feeling of stepping into a cozy Christmas universe.
+
+**DO NOT REDESIGN, REPLACE, SIMPLIFY, OR RANDOMLY REINTERPRET THE APPROVED VISUAL STYLE.**
+
+Preserve:
+- The current approved snow globe appearance.
+- The beautiful miniature town visible inside the globe.
+- The warm, inviting atmosphere when entering the world.
+- The established architectural identity.
+- The current successful Santa sleigh implementation.
+- Adjustable snowfall intensity.
+- The established environmental palette, lighting and visual storytelling.
+
+The next objective is to make every location, character, object and activity feel alive.
+
+We are not building a collection of pretty environments with decorative buttons.
+
+We are building a miniature Christmas world where things actually happen.
+
+**Visual quality and interaction quality must receive equal attention.**
+
+Every new feature must match the existing artistic direction. Animations, UI, characters, objects, effects and sounds must feel like they belong to the same premium Christmas storybook universe.
+
+---
+
+# 02. WORLD-WIDE INTERACTION PRINCIPLES
+
+Apply these rules consistently throughout the entire world.
+
+### Environmental interaction
+
+Every important object should have a meaningful interaction.
+
+Examples:
+- Doors open and close.
+- Bells can ring.
+- Lamps can be switched on and off.
+- Fireplaces can be lit.
+- Chairs can be occupied.
+- Books can be picked up and read.
+- Gifts can be wrapped and delivered.
+- Food can be ordered and consumed.
+- NPCs can react to the player.
+- Train passengers can board and leave at stations.
+- Snow and environmental objects react to appropriate actions.
+
+Avoid fake interactions where clicking something merely displays a generic notification.
+
+Whenever possible, show the action happening physically in the environment.
+
+### Animation quality
+
+All character animations should feel natural and carefully produced.
+
+Include:
+- Natural walking and turning.
+- Idle animations.
+- Looking around.
+- Sitting and standing.
+- Carrying objects.
+- Interacting with furniture.
+- Opening doors.
+- Picking up and placing items.
+- Hand gestures.
+- Natural transitions between animations.
+
+No sudden teleportation between animation states.
+
+No characters sliding across the ground while supposedly walking.
+
+No objects appearing instantly in a character's hands without an appropriate animation.
+
+### Environmental consistency
+
+Every interaction must respect the physical world.
+
+The character must never:
+- Walk through walls.
+- Enter buildings through solid walls.
+- Walk through furniture.
+- Walk through the fireplace.
+- Walk through trees, large decorations or other solid objects.
+- Walk onto train tracks where collision should prevent it.
+- Walk through a moving train.
+- Walk through the train or station architecture.
+- Walk through closed doors.
+- Stand on top of objects without an intentional climbing mechanic.
+- Walk across water or frozen lake boundaries incorrectly.
+
+Implement accurate collision boundaries, interaction zones, navigation restrictions and animation transitions.
+
+Collision geometry must follow the actual visual geometry as closely as the game technology allows.
+
+Do not use enormous invisible collision boxes that make navigation frustrating.
+
+The player should be able to approach objects naturally from the correct side.
+
+---
+
+# 03. SANTA CLAUS — A LIVING CHRISTMAS EVENT
+
+Santa must become a recognizable, recurring character in the world.
+
+The flying sleigh is already one of the successful visual features. Preserve it and expand its behavior.
+
+### Santa's complete sleigh routine
+
+Create a believable recurring Christmas delivery sequence.
+
+1. Santa's sleigh occasionally appears in the sky.
+2. It flies over the town following a beautiful, natural route.
+3. The sleigh gradually descends towards a designated landing area.
+4. It lands smoothly on the ground.
+5. Snow and appropriate environmental effects react to its arrival.
+6. Santa gets out of the sleigh.
+7. Santa walks towards his designated destination.
+8. He can visit his workshop or interact with the town.
+9. Santa collects prepared presents.
+10. He returns to his sleigh.
+11. Santa boards the sleigh.
+12. The sleigh takes off and disappears into the snowy sky.
+13. After an appropriate interval, he can return with another delivery.
+
+The event should not feel like a repetitive scripted teleportation.
+
+Add variation to the timing and routes.
+
+### Santa's interactions
+
+Santa should:
+- Have a recognizable idle animation.
+- Walk naturally.
+- Carry presents.
+- Interact with his workshop.
+- React when the player approaches.
+- Wave or greet the player.
+- Have a small collection of charming dialogue.
+- Be able to deliver a present during a special interaction.
+- Have appropriate departure and arrival animations.
+
+Add visual storytelling around his activities.
+
+For example, a small stack of presents can gradually decrease as Santa prepares deliveries.
+
+---
+
+# 04. THE RAILWAY — A REAL TRANSPORTATION SYSTEM
+
+The train must function as an actual transportation experience.
+
+It must not be a decorative object that simply moves around the map.
+
+### Railway structure
+
+Preserve the established railway concept:
+- A main railway loop around the town.
+- Additional branches connecting important locations.
+- Clearly identifiable stations.
+- Central Station.
+- Hearth Station.
+- Sugarplum Station.
+- Toymaker Station.
+- Forest Station.
+- Frozen Lake Station.
+
+All railway connections must be physically logical.
+
+Tracks must connect correctly to stations, and trains must follow the actual railway geometry.
+
+### Boarding and leaving
+
+Implement a proper boarding system.
+
+- The player approaches a station platform.
+- The player waits for an arriving train.
+- The train stops at the station.
+- Doors open.
+- The player can board.
+- The player can select or travel towards a connected station.
+- The train departs.
+- The player remains inside until another valid station is reached.
+- The train stops completely.
+- Doors open.
+- The player can leave.
+
+**Critical rule: Players cannot leave a moving train.**
+
+The exit interaction must only become available when:
+- The train is fully stopped.
+- The train is at a valid station.
+- The doors are open.
+- The player is in an appropriate exit position.
+
+Never allow someone to jump out in the middle of the railway.
+
+### Interior passenger experience
+
+This is particularly important.
+
+Every passenger must be able to look outside through the train windows.
+
+Do not show a static landscape texture.
+
+Do not show an unrelated background.
+
+Do not leave the windows dark or visually blocked.
+
+The external world must move realistically relative to the train.
+
+Include:
+- Moving snowy trees.
+- Passing houses.
+- Snow-covered landscapes.
+- Warm illuminated windows.
+- Railway infrastructure.
+- Station platforms.
+- Other environmental details.
+- Appropriate movement and perspective.
+
+The view must correspond to the train's actual position and direction.
+
+Include beautiful interior details:
+- Wooden seating.
+- Warm lighting.
+- Christmas decorations.
+- Window frames.
+- Subtle train movement.
+- Appropriate passenger animations.
+- A cozy railway atmosphere.
+
+### Train sound design
+
+Include:
+- Train arrival sounds.
+- Railway bell.
+- Door opening.
+- Door closing.
+- Departure whistle.
+- Wheel movement.
+- Rhythmic railway sounds.
+- Interior train ambience.
+- Station announcements or subtle ambient station sounds.
+
+Sound intensity should feel appropriate inside and outside the train.
+
+---
+
+# 05. SUGARPLUM CAFÉ — A FULLY FUNCTIONAL CHRISTMAS CAFÉ
+
+This location must receive exceptional attention.
+
+The café should feel like an actual small Christmas café, not a beautiful room with a counter.
+
+Every detail should be thoughtfully designed.
+
+### Café environment
+
+Include:
+- Beautiful Christmas decorations.
+- Warm lighting.
+- A functioning counter.
+- Display cabinets.
+- Visible desserts.
+- Tables and chairs.
+- Cups and plates.
+- Napkins.
+- Decorative shelves.
+- A menu.
+- Barista equipment.
+- Christmas window decorations.
+- Cozy background ambience.
+
+Every item should be visually consistent with the established aesthetic.
+
+### Menu system
+
+Create an actual café menu with visually attractive item presentations.
+
+Include categories such as:
+
+**Hot drinks**
+- Hot chocolate.
+- Peppermint hot chocolate.
+- Cappuccino.
+- Latte.
+- Vanilla latte.
+- Cinnamon coffee.
+- Chai latte.
+- Hot apple cider.
+
+**Cold drinks**
+- Iced coffee.
+- Iced chocolate.
+- Seasonal cold beverages.
+
+**Desserts**
+- Christmas cookies.
+- Gingerbread cookies.
+- Cinnamon rolls.
+- Croissants.
+- Chocolate cake.
+- Strawberry cake.
+- Cheesecake.
+- Cupcakes.
+- Christmas-themed pastries.
+
+These are examples of the intended menu variety. Design the final menu as a coherent collection.
+
+### Preparation and delivery animations
+
+This is a mandatory feature.
+
+When a player orders something:
+
+1. The player selects an item.
+2. The order is received by the barista.
+3. The barista begins preparing it.
+4. Ingredients and preparation steps are visually represented.
+5. The drink or dessert is created through an appropriate animation.
+6. The finished item is placed on the counter.
+7. The barista hands it to the player or places it in an accessible collection position.
+8. The player receives the actual item.
+9. The player can carry it.
+10. The player can sit down and consume it.
+
+For example, ordering hot chocolate should involve a visible preparation sequence, a cup, a pouring or serving animation, steam, and a final handover.
+
+A dessert should appear on an appropriate plate or serving tray.
+
+Do not simply display a message saying that an order is ready.
+
+### Eating and drinking
+
+Allow the player to:
+- Hold the drink.
+- Sit at a table.
+- Drink using an appropriate animation.
+- Eat desserts using an appropriate animation.
+- Put the item down.
+- Pick it up again if appropriate.
+
+Include small visual details:
+- Steam from hot beverages.
+- Appropriate food presentation.
+- Consuming animation.
+- Empty or partially consumed states where practical.
+
+---
+
+# 06. THE TOYMAKER'S WORKSHOP — A REAL PRESENT-MAKING EXPERIENCE
+
+This location should feel like a magical, busy little Christmas workshop.
+
+### Environment
+
+Include:
+- Wooden workbenches.
+- Shelves filled with toys.
+- Gift boxes.
+- Ribbons.
+- Wrapping paper.
+- Scissors.
+- Decorative materials.
+- Christmas ornaments.
+- Handmade toys.
+- Warm lamps.
+- Tools.
+- Toy-making equipment.
+
+Avoid empty workbenches and repetitive decorative objects.
+
+### Gift creation
+
+The player should be able to interact with the workshop and create a present.
+
+A complete gift-wrapping interaction should include:
+
+1. Selecting a gift.
+2. Choosing wrapping paper.
+3. Choosing a ribbon.
+4. Selecting a decorative element.
+5. Placing the gift on the workbench.
+6. Watching the wrapping process.
+7. Seeing the paper being folded around the gift.
+8. Seeing the ribbon being tied.
+9. Adding the finishing decoration.
+10. Receiving the completed gift.
+
+The player must be able to visually inspect the gift throughout the process.
+
+Create multiple wrapping styles:
+- Classic red and gold.
+- Burgundy.
+- Cream and ivory.
+- Festive green.
+- Vintage Christmas patterns.
+
+The final gift should be a real collectible or interactable object.
+
+### Toymaker NPC
+
+The toymaker should:
+- Work at the workbench.
+- Pick up tools.
+- Make toys.
+- Wrap presents.
+- React to the player.
+- Offer short dialogue.
+- Occasionally move between workstations.
+
+Give him a believable daily routine.
+
+---
+
+# 07. THE HEARTH — THE HEART OF EVERMORE
+
+The Hearth must be one of the most emotionally memorable places in the entire game.
+
+It is not just another interior.
+
+It is the warm central gathering place of Evermore.
+
+### Environment
+
+Include:
+- A beautiful central fireplace.
+- Comfortable sofas.
+- Armchairs.
+- Wooden furniture.
+- Bookshelves.
+- Christmas stockings.
+- Candles.
+- Warm lamps.
+- Rugs.
+- Decorative objects.
+- Christmas tree.
+- Windows showing the snowy exterior.
+- Small tables.
+- Hot drinks.
+- Seasonal decorations.
+
+The room should feel lived in.
+
+### Fireplace interaction
+
+Create a complete fireplace experience.
+
+The player should be able to:
+- Approach the fireplace.
+- Interact with it.
+- Light the fire.
+- See the flame gradually develop.
+- Hear the ignition.
+- Hear wood crackling.
+- Observe changing light and shadows.
+- Sit near the fireplace.
+- Warm up and enjoy the atmosphere.
+
+Include appropriate sounds:
+- Match or ignition sound.
+- Fire starting.
+- Wood crackling.
+- Occasional small pops.
+- Soft ambient room sound.
+
+The fireplace must also have correct collision and interaction boundaries.
+
+The player must never walk into the fire itself.
+
+### Sitting and relaxing
+
+Allow the player to:
+- Sit on sofas.
+- Sit on chairs.
+- Stand near the fireplace.
+- Read books.
+- Hold a warm drink.
+- Enjoy the environment.
+
+Character animations should match the furniture and seating position.
+
+### Future social functionality
+
+Preserve The Hearth as the designated shared gathering space.
+
+The planned future functionality includes:
+- Live presence.
+- Player conversations.
+- Shared Christmas activities.
+- Special Christmas Eve experiences.
+
+Do not introduce fake multiplayer or pretend that real-time communication exists before the necessary infrastructure is implemented.
+
+---
+
+# 08. CENTRAL CHRISTMAS SQUARE
+
+This should be the visual and social heart of the outdoor town.
+
+### Main elements
+
+- Large decorated Christmas tree.
+- Beautiful lights.
+- Star at the top.
+- Ribbons.
+- Christmas ornaments.
+- Presents underneath.
+- Snow-covered market stalls.
+- Clock tower.
+- Lanterns.
+- Benches.
+- Christmas decorations.
+- Connected pedestrian streets.
+
+### Interactive activities
+
+Include:
+- Turning certain lights on and off.
+- Interacting with decorations.
+- Inspecting presents.
+- Ringing appropriate bells.
+- Sitting on benches.
+- Watching NPCs.
+- Seasonal market interactions.
+
+The central tree must feel like an important landmark, not just an oversized decorative model.
+
+Use subtle lighting effects and beautiful nighttime illumination.
+
+---
+
+# 09. FROZEN LAKE — ICE SKATING
+
+The frozen lake must become a complete activity area.
+
+### Environment
+
+Include:
+- Frozen lake.
+- Snow-covered shoreline.
+- Wooden bridge.
+- Lanterns.
+- Snowy trees.
+- Benches.
+- Small decorative details.
+- Beautiful reflections and lighting.
+
+### Ice skating mechanics
+
+The player should be able to:
+- Enter the skating area.
+- Change from walking to skating.
+- Skate naturally.
+- Turn.
+- Accelerate and slow down.
+- Stop.
+- Perform simple skating movements.
+- Leave the skating area and return to normal walking.
+
+Movement must feel different from ordinary walking.
+
+Add:
+- Ice skating animations.
+- Skating movement sounds.
+- Subtle ice friction.
+- Appropriate visual effects.
+- Environmental ambience.
+
+Do not allow the player to skate through the shoreline, benches or other solid objects.
+
+---
+
+# 10. WHISPERING WOODS — AN EXPLORABLE SNOWY FOREST
+
+The forest should reward exploration.
+
+It should not simply be a collection of trees.
+
+Include:
+- Multiple tree types.
+- Snow-covered branches.
+- Lantern-lit paths.
+- Small clearings.
+- Hidden decorative details.
+- Benches.
+- Little bridges where appropriate.
+- Interesting environmental discoveries.
+- Santa-related traces.
+- Beautiful distant lighting.
+
+Add subtle environmental sounds:
+- Wind through trees.
+- Snow movement.
+- Footsteps changing with terrain.
+- Occasional distant bells.
+- Gentle winter ambience.
+
+Create a sense of discovery without making navigation confusing.
+
+The player should be encouraged to explore the forest rather than simply pass through it.
+
+---
+
+# 11. SANTA'S WORKSHOP & LANDING AREA
+
+This location must connect logically to Santa's activities.
+
+Include:
+- Workshop exterior.
+- Interior workstations.
+- Gift storage.
+- Present preparation.
+- Santa's working area.
+- Sleigh parking and landing area.
+- Appropriate paths and entrances.
+
+Santa must physically navigate between these areas.
+
+His sleigh should have a designated landing area with enough clearance.
+
+No clipping through buildings, trees or other objects during landing and takeoff.
+
+---
+
+# 12. LANTERN STREET — OLD VILLAGE
+
+Preserve the established street identity.
+
+Lantern Street connects Christmas Square to Old Village.
+
+It includes:
+- Little Bakery.
+- Old Bookshop.
+- Curiosity Shop.
+- Victorian lantern posts.
+- Snow-covered streets.
+- Beautiful shop windows.
+- Small environmental stories.
+
+Every building must have a clear purpose and an intentional level of interaction.
+
+### Little Bakery
+
+Include:
+- Displayed baked goods.
+- Counter.
+- Bakery NPC.
+- Seasonal pastries.
+- A small ordering interaction.
+- Appropriate serving animations.
+
+### Old Bookshop
+
+Include:
+- Bookshelves.
+- Reading corners.
+- Display tables.
+- Books that can be inspected.
+- A shopkeeper.
+- A cozy reading atmosphere.
+
+Allow the player to pick up or inspect selected books and read their content.
+
+### Curiosity Shop
+
+Include:
+- Interesting little objects.
+- Christmas collectibles.
+- Old-fashioned decorations.
+- Unusual trinkets.
+- Shopkeeper NPC.
+- Object inspection and interaction.
+
+The shop should feel full of discoveries.
+
+---
+
+# 13. NPC POPULATION — MAKE THE TOWN FEEL ALIVE
+
+The town must contain charming male and female NPCs.
+
+We need different personalities, appearances, clothing and routines.
+
+Avoid duplicated NPC models standing in identical positions.
+
+### NPC appearance
+
+Create a diverse collection of characters wearing appropriate winter outfits:
+- Beautiful coats.
+- Scarves.
+- Knitwear.
+- Gloves.
+- Boots.
+- Hats.
+- Winter dresses.
+- Cozy accessories.
+
+Keep their visual design consistent with the established cute, luxurious Victorian Christmas aesthetic.
+
+### NPC behaviours
+
+NPCs should:
+- Walk through the streets.
+- Stop occasionally.
+- Talk to each other.
+- Wave.
+- Greet the player.
+- Enter shops.
+- Leave buildings.
+- Sit on benches.
+- Visit the café.
+- Carry shopping bags.
+- Carry presents.
+- Look at Christmas decorations.
+- Stand near the Christmas tree.
+- Visit the railway station.
+- Board trains where appropriate.
+
+### Conversations
+
+Create small groups of NPCs who occasionally interact.
+
+Their conversations should be represented through:
+- Natural gestures.
+- Facial expressions where available.
+- Appropriate animation.
+- Short speech bubbles or dialogue.
+
+Avoid constant floating text above every character.
+
+Interactions should feel spontaneous.
+
+### Daily routines
+
+Create a lightweight schedule system.
+
+NPCs should have:
+- Preferred locations.
+- Activity periods.
+- Walking routes.
+- Indoor and outdoor activities.
+- Occasional interactions with other NPCs.
+
+For example:
+- A couple walking through Christmas Square.
+- Someone buying hot chocolate.
+- A gentleman reading outside the bookshop.
+- A woman carrying a wrapped present.
+- A shopkeeper preparing the shop.
+- Children enjoying the Christmas decorations.
+
+These little moments are essential to the atmosphere.
+
+---
+
+# 14. CHARACTER CUSTOMIZATION — VISUAL-FIRST EXPERIENCE
+
+The current character customization experience needs to become significantly more visual.
+
+The player must see exactly what they are selecting and wearing.
+
+Do not make the player select an item from a list and only discover its appearance afterwards.
+
+### Character preview
+
+Create a dedicated visual customization environment.
+
+The player should see a large, attractive, properly rendered character preview.
+
+Include:
+- Full-body character display.
+- Smooth rotation.
+- Front and back views.
+- Appropriate lighting.
+- Clear clothing visibility.
+- Immediate visual updates.
+
+When the player selects an item, the item must immediately appear on the character.
+
+### Clothing categories
+
+Include:
+- Hair.
+- Hairstyles.
+- Hair accessories.
+- Hats.
+- Coats.
+- Sweaters.
+- Shirts.
+- Trousers.
+- Skirts.
+- Dresses.
+- Boots.
+- Shoes.
+- Scarves.
+- Gloves.
+- Bags.
+- Accessories.
+
+### Interaction design
+
+For example, when selecting coats:
+- Display visual thumbnails of the actual coats.
+- Show their colours and designs.
+- Allow the player to rotate the character.
+- Apply the selected coat immediately.
+- Make it possible to compare different coats visually.
+
+The same applies to all other categories.
+
+### Outfit consistency
+
+Clothing must:
+- Fit the character model.
+- Avoid clipping where possible.
+- Move naturally during animations.
+- Be compatible with the character's body proportions.
+- Have appropriate material and lighting.
+
+Add a save outfit option and a way to return to previously saved combinations.
+
+The customization experience should feel like a premium fashion and character styling system.
+
+---
+
+# 15. LETTERS, MAIL AND PERSONAL MESSAGES
+
+Letters should be a real part of Evermore's emotional identity.
+
+Create a beautiful, old-fashioned Christmas mail experience.
+
+### Mailbox
+
+Include:
+- Decorative mailbox.
+- Mailbox interaction.
+- Letter collection.
+- Visible incoming mail indicator.
+- Appropriate delivery animations where possible.
+
+### Writing letters
+
+The player should be able to:
+- Open a letter-writing interface.
+- Choose a recipient when the relevant recipient system exists.
+- Write a message.
+- Select an appropriate stationery design.
+- Seal the letter.
+- Add a decorative stamp.
+- Send it.
+
+### Letter delivery
+
+Represent the process visually:
+- The letter is prepared.
+- It is placed in the mailbox.
+- A postman or delivery system collects it.
+- It reaches its destination.
+- The recipient can open and read it.
+
+### Receiving letters
+
+When a letter arrives:
+- Show a subtle notification.
+- Allow the player to collect it.
+- Display the envelope.
+- Allow the player to open it.
+- Present the letter in a beautifully designed reading interface.
+
+The reading interface should resemble real Christmas stationery.
+
+Important: Local or single-player letter interactions can be implemented without pretending that online delivery is functional. Actual delivery between different players belongs to the appropriate connected social phase.
+
+---
+
+# 16. SOUND DESIGN — AN ESSENTIAL PART OF THE EXPERIENCE
+
+Sound must not be treated as an optional finishing touch.
+
+It is a core component of immersion.
+
+Every important activity should have appropriate sound feedback.
+
+### Character sounds
+
+- Walking on snow.
+- Walking on wooden floors.
+- Walking on stone.
+- Walking indoors.
+- Running.
+- Jumping where supported.
+- Landing.
+- Ice skating.
+- Opening doors.
+- Closing doors.
+- Sitting.
+- Standing.
+- Picking up objects.
+- Placing objects.
+
+Footstep sounds must adapt to the surface.
+
+### Fireplace sounds
+
+- Lighting a fire.
+- Ignition.
+- Fire developing.
+- Wood crackling.
+- Small pops.
+- Ambient fireplace loop.
+
+### Café sounds
+
+- Coffee machine.
+- Milk steaming.
+- Pouring drinks.
+- Cups touching surfaces.
+- Plates.
+- Cutlery.
+- Food preparation.
+- Serving.
+- Café ambience.
+- Quiet conversations.
+
+### Railway sounds
+
+- Train approaching.
+- Train wheels.
+- Railway movement.
+- Whistle.
+- Station bell.
+- Door opening.
+- Door closing.
+- Departure.
+- Interior train ambience.
+
+### Winter environment
+
+- Snowy footsteps.
+- Wind.
+- Soft snowfall ambience.
+- Bells.
+- Distant village activity.
+- Forest ambience.
+- Lake ambience.
+
+### Ice skating
+
+- Skates moving across ice.
+- Turning.
+- Braking.
+- Stopping.
+
+### Gift wrapping
+
+- Paper unfolding.
+- Paper folding.
+- Scissors.
+- Ribbon movement.
+- Tying a bow.
+- Gift placement.
+
+### Music and radio room
+
+Create different music experiences.
+
+There should be a dedicated radio/music room with:
+- Beautiful radio equipment.
+- A functioning interaction.
+- Multiple selectable music channels or playlists.
+- Different Christmas musical moods.
+- Ability to change tracks.
+- Play and pause.
+- Volume control.
+- Appropriate transitions between tracks.
+
+Different areas can have their own musical atmosphere.
+
+For example:
+- Christmas Square: magical orchestral Christmas atmosphere.
+- Café: cozy seasonal jazz.
+- The Hearth: gentle piano and warm Christmas melodies.
+- Forest: subtle ambient winter music.
+- Station: restrained festive instrumental atmosphere.
+
+Do not play every soundtrack simultaneously.
+
+Use appropriate audio zones, transitions and volume balancing.
+
+All music assets must be appropriately licensed, public-domain or original.
+
+### Audio settings
+
+Include:
+- Master volume.
+- Music volume.
+- Sound effects volume.
+- Ambient volume.
+- Mute options.
+
+Avoid repetitive or excessively loud sound effects.
+
+---
+
+# 17. INTERIOR QUALITY — NO EMPTY OR UNFINISHED ROOMS
+
+Every enterable location must receive dedicated interior design attention.
+
+An interior must not look like an empty box with a few objects placed inside.
+
+Each room needs:
+- A clear layout.
+- Functional furniture.
+- Decorative objects.
+- Appropriate lighting.
+- Windows where architecturally appropriate.
+- Visible environmental details.
+- Correct navigation.
+- Proper interaction zones.
+- Character activities.
+- Appropriate sound.
+- A clear relationship with the building exterior.
+
+### Interior transition rules
+
+When entering a building:
+- Use a smooth transition.
+- Load the correct interior environment.
+- Position the character correctly.
+- Preserve relevant character state.
+- Avoid displaying the outdoor town map behind the interior.
+- Ensure the camera is configured for that specific interior.
+
+When leaving:
+- Return the character to the correct exterior entrance.
+- Preserve their position and orientation appropriately.
+- Restore the outdoor camera.
+
+Do not use the same generic interior for multiple buildings.
+
+Each location must have its own identity.
+
+---
+
+# 18. CHARACTER MOVEMENT AND CAMERA QUALITY
+
+Movement must feel deliberate, responsive and physically believable.
+
+### Movement
+
+Implement:
+- Walking.
+- Running.
+- Turning.
+- Smooth stopping.
+- Appropriate acceleration and deceleration.
+- Interaction animations.
+- Sitting.
+- Standing.
+- Skating where appropriate.
+
+The character must not:
+- Slide unnaturally.
+- Teleport through obstacles.
+- Clip through furniture.
+- Walk through walls.
+- Walk into fire.
+- Walk into the train.
+- Walk through the railway tracks where collision is required.
+
+### Navigation
+
+Use appropriate collision and navigation logic.
+
+Every building entrance should have a defined access point.
+
+Every interaction should have an appropriate proximity range.
+
+The player should not be able to interact with objects from across the room.
+
+### Camera
+
+Camera behaviour should be appropriate to each environment.
+
+Maintain the established immersive camera direction.
+
+Avoid:
+- Sudden zoom changes.
+- Camera clipping.
+- Camera passing through walls.
+- Unnecessary UI obstruction.
+- Confusing camera transitions.
+
+The player should always have a clear view of the environment and their character.
+
+---
+
+# 19. SNOW GLOBE AND WEATHER INTERACTIONS
+
+Preserve the approved globe and improve its interactive details without changing its appearance.
+
+### Snow globe
+
+Maintain:
+- Beautiful glass appearance.
+- Visible miniature town.
+- Antique decorative base.
+- Warm illuminated buildings.
+- Snow-covered environment.
+
+### Interaction
+
+The player should be able to:
+- Rotate the globe.
+- Shake the globe.
+- Observe the snowfall reacting.
+- Watch snow particles move naturally inside the globe.
+- Experience a cinematic transition into the town.
+
+Shaking should create an appropriate temporary increase in snowfall.
+
+Snow should move inside the actual globe volume rather than simply appearing as an unrelated overlay.
+
+### Weather
+
+Preserve the three established snowfall intensity levels.
+
+Ensure:
+- Snow behaves consistently.
+- Snow does not visibly pass through inappropriate solid geometry.
+- Indoor areas remain protected from outdoor snowfall unless explicitly designed otherwise.
+- Snow effects do not obscure gameplay.
+
+---
+
+# 20. INTERACTION UI — BEAUTIFUL, MINIMAL AND CONTEXTUAL
+
+The UI must support the world, not compete with it.
+
+Avoid:
+- Large persistent labels.
+- Huge bottom-screen panels.
+- Constant floating text.
+- Unnecessary menus.
+- Repeated instructions.
+- Excessive HUD elements.
+
+Use small, elegant, contextual interaction prompts.
+
+For example:
+- Approach a chair → Sit.
+- Approach a door → Enter.
+- Approach a café counter → Order.
+- Approach a train door at a station → Board.
+- Approach a fireplace → Light fire.
+- Approach a mailbox → Check mail.
+
+Prompts should only appear when relevant.
+
+All menus must match the visual identity of Evermore.
+
+Use elegant typography, appropriate colours, refined icons and carefully designed transitions.
+
+---
+
+# 21. SMALL DETAILS THAT MAKE THE WORLD MEMORABLE
+
+This section is extremely important.
+
+The difference between an average game and a memorable world is often the accumulation of small details.
+
+Add appropriate details throughout the environment:
+
+- Smoke gently rising from chimneys.
+- Warm light shining through windows.
+- Small decorative lights flickering.
+- Snow accumulating on appropriate surfaces.
+- Presents placed around buildings.
+- NPCs carrying shopping bags.
+- Footprints appearing in suitable snowy areas.
+- Bells reacting to interactions.
+- Curtains and environmental elements moving subtly.
+- Characters looking at nearby objects.
+- Characters reacting when someone approaches.
+- Steam rising from hot drinks.
+- Cozy candlelight.
+- Subtle reflections on ice.
+- Snow particles interacting with the environment.
+- Small Christmas decorations inside shops.
+- Seasonal objects placed naturally around the town.
+
+Add environmental storytelling.
+
+For example:
+- A half-wrapped present on a workbench.
+- A cup of hot chocolate left on a table.
+- A book open beside a fireplace.
+- A little gift waiting near a Christmas tree.
+- A letter resting on a desk.
+- A shopkeeper arranging Christmas pastries.
+
+Every environment should tell a small story.
+
+Do not scatter random objects everywhere just to increase object count.
+
+Every detail should have a purpose.
+
+---
+
+# 22. PHASED IMPLEMENTATION AND TECHNICAL DISCIPLINE
+
+Do not attempt to implement every feature in one uncontrolled change.
+
+First inspect the existing implementation and produce a complete feature inventory.
+
+Classify each feature as:
+- PRESERVE — already working and visually approved.
+- IMPROVE — working but needs more depth.
+- IMPLEMENT — missing functionality.
+- DEFER — dependent on a future system.
+
+Do not replace functioning features just because a new implementation is being introduced.
+
+### Recommended implementation order
+
+**Milestone A — World foundations**
+- Collision corrections.
+- Navigation corrections.
+- Character movement.
+- Interior transitions.
+- Camera behaviour.
+- Interaction framework.
+
+**Milestone B — Living characters**
+- NPC population.
+- Walking routines.
+- NPC conversations.
+- Shopkeeper behaviours.
+- Santa's complete routine.
+
+**Milestone C — Transportation**
+- Railway system.
+- Station boarding and exiting.
+- Train interiors.
+- Realistic external window views.
+- Train sound design.
+
+**Milestone D — Interactive locations**
+- Sugarplum Café.
+- Toymaker Workshop.
+- The Hearth.
+- Frozen Lake.
+- Whispering Woods.
+- Bakery.
+- Bookshop.
+- Curiosity Shop.
+
+**Milestone E — Personal activities**
+- Food preparation and delivery.
+- Eating and drinking.
+- Gift wrapping.
+- Letter interactions.
+- Character customization.
+
+**Milestone F — Audio and atmosphere**
+- Environmental sounds.
+- Footsteps.
+- Activity-specific sounds.
+- Music room.
+- Radio.
+- Audio mixing.
+
+**Milestone G — Final polish**
+- Animation transitions.
+- Small environmental details.
+- UI refinement.
+- Performance.
+- Interaction consistency.
+- Complete gameplay validation.
+
+---
+
+# 23. ARCHITECTURE AND IMPLEMENTATION CONSTRAINTS
+
+Respect the existing approved architecture and inspect the actual code before making changes.
+
+For the established 2.5D implementation:
+- React owns the UI.
+- Phaser owns the game world, scenes, movement, camera and world interactions.
+- Preserve the existing bridge between the two systems.
+- Keep town and interior environments properly separated.
+
+If working on the separate 3D Genesis implementation, respect its approved 3D architecture rather than importing the 2.5D implementation.
+
+In either case:
+- Do not introduce unnecessary dependencies.
+- Do not add a fake backend.
+- Do not claim multiplayer works when it does not.
+- Do not create superficial placeholder interactions and call them complete.
+- Do not introduce unnecessary architectural complexity.
+- Do not rewrite functioning systems without a demonstrated technical reason.
+- Do not sacrifice visual quality for implementation speed.
+
+Keep account systems, personalization, private gifts and Footprints within the planned later phase.
+
+Keep live shared presence, actual chat and the Christmas Eve social experience within the planned social phase.
+
+The local versions of interactions should still be fully enjoyable without those systems.
+
+---
+
+# 24. ACCEPTANCE CRITERIA — WHAT COUNTS AS ACTUALLY FINISHED?
+
+A feature is not complete simply because it appears on the screen.
+
+It must work correctly from the player's perspective.
+
+Examples:
+
+**Café**
+- Player can order.
+- Barista visibly prepares the item.
+- Item is delivered.
+- Player can hold and consume it.
+- Appropriate sound is played.
+
+**Train**
+- Player boards at a station.
+- Cannot exit while moving.
+- Train stops at a station.
+- Player can exit.
+- External scenery moves correctly through the windows.
+
+**Santa**
+- Sleigh arrives.
+- Lands correctly.
+- Santa gets out.
+- Santa performs his activities.
+- Santa returns.
+- Sleigh takes off.
+
+**Gift wrapping**
+- Player selects materials.
+- Wrapping is visibly performed.
+- Final gift is created.
+- Gift can be collected.
+
+**NPCs**
+- NPCs move.
+- NPCs have distinct activities.
+- NPCs interact.
+- NPCs do not walk through buildings or obstacles.
+
+**Character customization**
+- Player sees the actual character.
+- Selecting clothing immediately updates the character.
+- Clothing can be inspected from different angles.
+- Outfit combinations can be saved.
+
+**Interiors**
+- Every accessible building has its own designed environment.
+- Character navigation works.
+- Objects are interactable.
+- Interior transitions work.
+- No outdoor map appears behind the interior.
+
+**Audio**
+- Every important action has appropriate sound.
+- Sounds correspond to the actual action.
+- Environmental audio changes appropriately by location.
+- Music can be controlled.
+
+---
+
+# 25. FINAL CREATIVE DIRECTION
+
+I want EVERMORE to feel like entering a beautiful Christmas memory.
+
+Imagine spending an evening in this world:
+
+You enter the snow globe.
+
+The little town glows warmly beneath the snow.
+
+You walk through Christmas Square, passing the enormous decorated tree.
+
+A couple walks past you, talking quietly.
+
+You hear footsteps on the snow.
+
+You enter Sugarplum Café.
+
+The barista greets you. You order a hot chocolate and a cinnamon roll. You watch the drink being prepared, receive your order and sit beside the window.
+
+Outside, a train passes.
+
+Later, you walk to the station, board the train and watch the illuminated village disappear slowly behind the window as you travel towards the frozen lake.
+
+You leave at the correct station.
+
+You put on your skates and glide across the ice.
+
+You hear the skates moving against the frozen surface.
+
+Afterwards, you visit the Toymaker's Workshop and prepare a beautiful little Christmas present.
+
+You walk back towards The Hearth.
+
+The fireplace is glowing.
+
+You light it, hear the wood crackling and sit down with your drink.
+
+Somewhere outside, Santa's sleigh arrives.
+
+You can hear the bells.
+
+Santa lands, gets out, and walks towards his workshop.
+
+The town continues living around you.
+
+This is the level of immersion and attention to detail we want.
+
+**The player should never feel like they are clicking through a collection of features. They should feel like they are living inside a tiny Christmas world.**
+
+Do not prioritize the number of features over the quality of their implementation.
+
+One beautifully implemented café is better than ten empty buildings.
+
+One believable train journey is better than a dozen decorative transportation features.
+
+One memorable NPC interaction is better than twenty motionless NPCs.
+
+One fully functional gift-wrapping experience is better than a generic gift button.
+
+The goal is to create a world that rewards curiosity, exploration and spending time inside it.
+
+**Make every location worth visiting. Make every interaction worth remembering. Make every little detail feel intentional.**
+
+Before implementation, provide a structured audit of the current project, identify existing working features, and explain how the new systems will integrate without damaging the approved visual result.
+
+Then implement incrementally, validating each milestone before moving to the next.
+
+Do not redesign the world. Bring it to life.

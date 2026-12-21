@@ -100,13 +100,39 @@ function isRateLimited(ip: string): boolean {
   return false;
 }
 
-// Mystery Gift Machine transparent probabilities
-const MYSTERY_POOL = [
-  { tier: 'Little Surprise', probability: 0.55, name: 'Spiced Pine Candle', description: 'A tiny dipped beeswax candle scented with cedar and clove.', color: '#e6d8be', accent: '#c99d5a' },
-  { tier: 'Little Surprise', probability: 0.2, name: 'Velvet Ribbon Bookmark', description: 'Burgundy silk ribbon tipped with an antique brass snowflake.', color: '#681d2a', accent: '#e8c47a' },
-  { tier: 'Lovely Gift', probability: 0.18, name: 'Silver Sleigh Bell', description: 'A sweet ringing bell polished at Toymaker’s Court.', color: '#c8d3e0', accent: '#8fa6bf' },
-  { tier: 'Grand Surprise', probability: 0.07, name: 'Heirloom Snow Globe Pin', description: 'A tiny enamelled lapel pin capturing Evermore under glass.', color: '#183b32', accent: '#e8a64c' },
-];
+// Mystery Gift Machine transparent probabilities across Small, Medium & Large gift boxes
+export const MYSTERY_TIERS = {
+  small: {
+    size: 'small' as const,
+    label: 'Small Gift Box',
+    costSnowflakes: 3,
+    items: [
+      { tier: 'Little Surprise', probability: 0.55, name: 'Spiced Pine Candle', description: 'A tiny dipped beeswax candle scented with cedar and clove.', color: '#e6d8be', accent: '#c99d5a' },
+      { tier: 'Little Surprise', probability: 0.30, name: 'Velvet Ribbon Bookmark', description: 'Burgundy silk ribbon tipped with an antique brass snowflake.', color: '#681d2a', accent: '#e8c47a' },
+      { tier: 'Lovely Gift', probability: 0.15, name: 'Honeycomb Wax Seal', description: 'A crimson stamp embossed with the Evermore crest.', color: '#8f2232', accent: '#d4ad62' },
+    ],
+  },
+  medium: {
+    size: 'medium' as const,
+    label: 'Medium Gift Box',
+    costSnowflakes: 5,
+    items: [
+      { tier: 'Little Surprise', probability: 0.40, name: 'Evermore Tea Tin', description: 'Cinnamon-orange winter tea packed in embossed brass.', color: '#183b32', accent: '#e8c47a' },
+      { tier: 'Lovely Gift', probability: 0.42, name: 'Silver Sleigh Bell', description: 'A sweet ringing bell polished at Toymaker’s Court.', color: '#c8d3e0', accent: '#8fa6bf' },
+      { tier: 'Grand Surprise', probability: 0.18, name: 'Knit Alpine Scarf', description: 'Soft burgundy wool scarf woven by village artisans.', color: '#7a1f2d', accent: '#efe3cd' },
+    ],
+  },
+  large: {
+    size: 'large' as const,
+    label: 'Large Gift Box',
+    costSnowflakes: 8,
+    items: [
+      { tier: 'Lovely Gift', probability: 0.45, name: 'Porcelain Cocoa Set', description: 'Hand-painted winter mug and saucer trimmed in warm gold.', color: '#efe6d5', accent: '#c99d5a' },
+      { tier: 'Grand Surprise', probability: 0.35, name: 'Heirloom Snow Globe Pin', description: 'A tiny enamelled lapel pin capturing Evermore under glass.', color: '#183b32', accent: '#e8a64c' },
+      { tier: 'Heirloom', probability: 0.20, name: 'Gilded Star Music Box', description: 'A miniature wind-up box that chimes softly in the parlor.', color: '#681d2a', accent: '#f3d185' },
+    ],
+  },
+};
 
 // Owner session tokens
 const ownerTokens = new Set<string>();
@@ -124,35 +150,52 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'evermore', time: Date.now() });
 });
 
-// Transparent Mystery Gift odds
+// Transparent Mystery Gift odds (supports ?size=small|medium|large + full tiers list)
 app.get('/api/machines/mystery/odds', (_req, res) => {
   res.json({
-    costSnowflakes: 4,
-    items: MYSTERY_POOL.map(({ tier, probability, name }) => ({ tier, probability, name })),
+    costSnowflakes: MYSTERY_TIERS.small.costSnowflakes,
+    items: MYSTERY_TIERS.medium.items.map(({ tier, probability, name }) => ({ tier, probability, name })),
+    tiers: Object.values(MYSTERY_TIERS).map((t) => ({
+      size: t.size,
+      label: t.label,
+      costSnowflakes: t.costSnowflakes,
+      items: t.items.map(({ tier, probability, name }) => ({ tier, probability, name })),
+    })),
   });
 });
 
-app.post('/api/machines/mystery', (_req, res) => {
+app.post('/api/machines/mystery', (req, res) => {
+  const requested = req.body?.size;
+  const sizeKey: 'small' | 'medium' | 'large' =
+    requested === 'small' || requested === 'medium' || requested === 'large' ? requested : 'medium';
+  const tierConfig = MYSTERY_TIERS[sizeKey];
   const r = Math.random();
   let acc = 0;
-  let picked = MYSTERY_POOL[0];
-  for (const item of MYSTERY_POOL) {
+  let picked = tierConfig.items[0];
+  for (const item of tierConfig.items) {
     acc += item.probability;
     if (r <= acc) {
       picked = item;
       break;
     }
   }
+  const wrapColor = sizeKey === 'small' ? '#183b32' : sizeKey === 'large' ? '#681d2a' : '#263850';
   res.json({
     ok: true,
+    costSnowflakes: tierConfig.costSnowflakes,
     reward: {
       id: `mystery_${crypto.randomUUID().slice(0, 8)}`,
-      name: picked.name,
-      category: 'keepsake',
+      name: `${tierConfig.label}`,
+      category: 'gift',
+      giftSize: sizeKey,
+      opened: false,
       tier: picked.tier,
-      description: picked.description,
-      color: picked.color,
+      description: `An unopened ${sizeKey} mystery parcel from the Arcade. Open it in your satchel or give it to a villager!`,
+      rewardName: picked.name,
+      rewardDescription: picked.description,
+      color: wrapColor,
       accent: picked.accent,
+      ribbonColor: '#e8c47a',
       acquiredAt: new Date().toISOString(),
     },
   });
@@ -268,10 +311,13 @@ app.get('/api/owner/inbox', (req, res) => {
 app.post('/api/owner/inbox/status', (req, res) => {
   if (!verifyOwnerAuth(req)) return res.status(403).json({ ok: false, message: 'Owner authorization required.' });
   const { id, status } = req.body as { id?: string; status?: 'accepted' | 'archived' | 'delete' };
+  if (status !== 'accepted' && status !== 'archived' && status !== 'delete') {
+    return res.status(400).json({ ok: false, message: 'Invalid status. Use accepted, archived, or delete.' });
+  }
   const idx = ownerSubmissions.findIndex((s) => s.id === id);
   if (idx === -1) return res.status(404).json({ ok: false, message: 'Submission not found.' });
   if (status === 'delete') ownerSubmissions.splice(idx, 1);
-  else if (status === 'accepted' || status === 'archived') ownerSubmissions[idx].status = status;
+  else ownerSubmissions[idx].status = status;
   return res.json({ ok: true });
 });
 
@@ -289,9 +335,13 @@ app.post('/api/owner/codes', (req, res) => {
     return res.status(400).json({ ok: false, message: 'Code (min 4 chars) and gift name are required.' });
   }
   const cleanCode = code.trim().toUpperCase();
+  const codeHash = hashCode(cleanCode);
+  if (giftCodes.some((g) => g.codeHash === codeHash && !g.revoked)) {
+    return res.status(409).json({ ok: false, message: 'An active delivery code with that value already exists.' });
+  }
   const created: StoredGiftCode = {
     id: `code_${crypto.randomUUID().slice(0, 8)}`,
-    codeHash: hashCode(cleanCode),
+    codeHash,
     codePreview: `${cleanCode.slice(0, 4)}-••••`,
     type: type === 'tree' ? 'tree' : 'santa',
     recipientName: recipientName?.trim() || 'Dear Guest',

@@ -1,0 +1,993 @@
+# CHRISTMAS EVERMORE — V5 CRITICAL GAMEPLAY REPAIR & CROSS-DEVICE COMPLETION
+## Animation Direction, Collision, Navigation, Seating, Animals, Cinema, Consumption & Full Device Compatibility
+
+**THIS IS A MANDATORY CORRECTION AND IMPLEMENTATION DIRECTIVE.**
+
+The previous implementation still contains important gameplay defects. Do not respond by merely adding more decorative objects or reporting that the features exist.
+
+The user has tested the actual game and identified the following problems:
+
+1. Social animations move in the wrong direction. The character extends their hand backward instead of forward.
+2. The player passes through walls, doors, buildings, furniture and railway structures.
+3. The player cannot properly sit on the café chairs.
+4. The cat is missing, and the existing dog looks unnatural.
+5. Clicking certain map destinations sends the player into walls instead of to the correct entrance.
+6. Several buildings still need actual English castle-inspired architectural transformations.
+7. The cinema is not the requested experience.
+8. Food and drinks need a complete three-bite / three-sip consumption animation.
+9. All menus and game options must work on mobile, tablet and desktop. Mobile must not lose features such as the map, wardrobe and character clothing customization.
+
+These are not optional polish requests.
+
+**Fix the actual underlying systems, verify the complete gameplay, and do not mark anything complete without evidence.**
+
+---
+
+# 1. SOCIAL ANIMATION DIRECTION — THE CHARACTER MUST MOVE THEIR HAND FORWARD
+
+This is a critical animation defect.
+
+Currently, when the character performs actions such as handshake, hug, hello or goodbye, the hand moves backward instead of toward the person.
+
+The animation must be corrected at the rig, orientation, coordinate and animation-target level.
+
+Do not simply rotate the camera or turn the whole character blindly.
+
+## 1.1 Establish a correct forward direction
+
+Inspect the character's actual rig and animation coordinate system.
+
+Determine:
+
+- Which local axis represents the character's forward direction.
+- Which direction the head and eyes face.
+- Which direction the chest and shoulders face.
+- Which direction each arm extends during the animation.
+- Whether the animation is mirrored.
+- Whether the player model or camera has an inverted orientation.
+- Whether the current animation clips were authored for a different forward axis.
+- Whether the wrong animation variant is being selected.
+
+Correct the underlying orientation and animation retargeting.
+
+The character's forward direction, facial direction, body direction, interaction target and arm movement must agree.
+
+Do not use a superficial 180-degree rotation if it causes the face, movement or other animations to become incorrect.
+
+## 1.2 Handshake — correct forward-facing hand contact
+
+The correct sequence:
+
+1. Player approaches the NPC.
+2. Player rotates to face the NPC.
+3. NPC rotates to face the player.
+4. Both characters align at an appropriate distance.
+5. Player moves the correct arm forward toward the NPC.
+6. NPC extends their corresponding hand.
+7. Both hands visibly meet in front of the characters.
+8. A short, natural handshake happens.
+9. Both release hands.
+10. Both return to a natural idle state.
+
+The player's hand must NOT move behind their body.
+
+The NPC's face must NOT point away from the player.
+
+The interaction must look like two people greeting one another face-to-face.
+
+## 1.3 Hug — correct front-facing embrace
+
+The complete sequence:
+
+1. Both characters face one another.
+2. Both approach a safe interaction distance.
+3. Their bodies align naturally.
+4. The player's arms move forward and around the NPC.
+5. The NPC visibly responds and embraces the player.
+6. Their arms wrap around appropriate body areas.
+7. The characters hold the hug briefly.
+8. They release naturally.
+9. They move back into comfortable personal space.
+
+No backward arms, reversed body orientation, floating hands or penetration through the other character.
+
+## 1.4 Hello and goodbye
+
+Both actions must be visibly understandable.
+
+**Hello:**
+- Character faces the person or direction they are greeting.
+- Arm moves forward and upward.
+- Hand waves toward the recipient.
+- Body language feels friendly.
+
+**Goodbye:**
+- Character faces the person they are leaving.
+- Performs a clear farewell wave.
+- Arm moves forward toward the recipient, not behind the back.
+- Animation ends naturally.
+
+Do not play an animation where the character waves in the opposite direction from the person they are addressing.
+
+## 1.5 FPP and TPP requirements
+
+If the actual target game supports first-person and third-person modes:
+
+- In TPP, show the entire correct body movement.
+- In FPP, show the correct forward-moving hands and forearms.
+- Synchronize player and NPC animations.
+- Show visible contact during handshake and hug.
+- Do not replace real animation with a floating emoji, camera effect or sound.
+
+If the actual target game uses an isometric camera, implement the correct facing-direction sprite or animation state for that architecture instead of inventing FPP.
+
+## 1.6 Animation acceptance tests
+
+Test all of the following:
+
+- Handshake.
+- Hug.
+- Hello.
+- Goodbye.
+- Thank-you.
+- Wave.
+- Cheer.
+
+Capture each relevant animation from multiple viewpoints.
+
+**Release-blocking criterion:** The player's hands must move toward the intended recipient. No required social animation may move backward when it is supposed to be a forward-facing interaction.
+
+---
+
+# 2. COLLISION AND PHYSICS — THE PLAYER MUST STOP PASSING THROUGH THE WORLD
+
+This is one of the highest-priority gameplay defects.
+
+The character currently passes through:
+
+- Walls.
+- Buildings.
+- Closed doors.
+- Furniture.
+- Tables.
+- Chairs.
+- Trees.
+- Railway tracks.
+- Railway structures.
+- The bridge used by the train.
+- Other objects that should physically block movement.
+
+This makes the entire world feel broken.
+
+Fix the collision architecture globally, not with scattered special-case patches.
+
+## 2.1 Audit all collision categories
+
+Create a complete collision inventory.
+
+At minimum distinguish:
+
+- Player.
+- Static building walls.
+- Building interiors.
+- Floors.
+- Doors.
+- Door frames.
+- Windows and decorative non-solid elements.
+- Furniture.
+- Tables.
+- Chairs.
+- Trees.
+- Rocks.
+- Street furniture.
+- Railway tracks.
+- Railway bridge.
+- Train.
+- Platform.
+- NPCs.
+- Animals.
+- Interaction objects.
+- Decorative objects that should remain non-solid.
+
+Every object must have an intentional collision rule.
+
+Do not give every decorative object a solid collider, but do not leave important obstacles without collision.
+
+## 2.2 Player collision
+
+The player must not be able to walk through solid geometry.
+
+Implement the correct collision method for the actual game engine:
+
+- Character capsule or appropriate collider for a true 3D game.
+- Correct movement collision and tile/footprint blocking for an isometric game.
+- Swept collision or continuous collision detection where fast movement could skip through thin geometry.
+- Correct physics layers and collision masks.
+- Correct collider dimensions.
+- Proper collision resolution without visible snapping.
+
+The player should stop naturally when approaching a wall.
+
+Do not solve clipping by simply freezing the character or surrounding the entire area with invisible walls.
+
+## 2.3 Building and interior collision
+
+- Solid exterior walls must block movement.
+- Closed doors must block movement.
+- Open doors must provide a valid passage.
+- Door frames must not create impossible gaps or invisible barriers.
+- Interior walls must block movement.
+- Furniture must block movement where appropriate.
+- The player must not reach an interior object through an exterior wall.
+- The player must not exit an interior through a wall.
+- Door entry and exit points must be aligned with real walkable space.
+
+Test every existing enterable building.
+
+## 2.4 Railway and train safety
+
+The player must not cross the railway or train-only bridge in an unintended way.
+
+- Railway track boundaries must be respected.
+- Train-only bridge areas must not be ordinary walkable tiles.
+- Add appropriate physical barriers or clear access restrictions.
+- Prevent walking through train geometry.
+- Prevent walking through the locomotive and carriages.
+- Prevent entering unsafe track areas.
+- Avoid invisible walls in valid public walking areas.
+- Keep the station's real passenger paths accessible.
+- Do not allow the player to become trapped between the train and platform.
+
+If a pedestrian crossing is intentionally designed, it must be a clearly defined, safe crossing with proper collision and warning logic.
+
+The railway bridge must not accidentally become a shortcut through restricted train-only geometry.
+
+## 2.5 Furniture collision
+
+- Tables block walking.
+- Chairs block walking when unoccupied and placed normally.
+- The player can approach chairs through a valid route.
+- The player can sit on a chair through a designated interaction.
+- The player cannot walk through table tops, chair frames or other solid furniture.
+- Decorative objects can remain non-solid when appropriate.
+
+## 2.6 Regression test
+
+Walk around every major location and deliberately attempt to pass through each type of obstacle.
+
+Test:
+
+- Village houses.
+- Shop entrances.
+- Interior walls.
+- Café furniture.
+- Hearth furniture.
+- Workshop benches.
+- Station platform.
+- Railway track.
+- Train bridge.
+- Train.
+- Trees and decorative obstacles.
+
+Test FPP/TPP if supported, and every supported mobile/desktop input method.
+
+**Release-blocking criterion:** No major solid wall, building, door, furniture group, tree, train or restricted railway structure can be crossed through unintended movement.
+
+---
+
+# 3. MAP NAVIGATION — CLICKING A DESTINATION MUST LEAD TO THE REAL ENTRANCE
+
+A serious navigation defect remains.
+
+When the player clicks a location on the map, the pathfinding sometimes sends the character toward a wall instead of the actual entrance.
+
+Fix this in the world-navigation architecture.
+
+Do not simply move the target coordinate a few pixels and call it fixed.
+
+## 3.1 Separate landmark coordinates from entrance coordinates
+
+A building's visual centre is not necessarily a walkable destination.
+
+For every building and interactive landmark, define:
+
+- Landmark/display position.
+- Building footprint.
+- Collision footprint.
+- Door position.
+- Exterior approach point.
+- Interior entry point.
+- Valid interaction anchor.
+- Safe standing position for the player.
+
+Do not use the building's blocked centre tile as a navigation destination.
+
+## 3.2 Use real walkable approach points
+
+When the player selects a destination:
+
+1. Resolve the selected landmark.
+2. Find its designated public entrance or interaction point.
+3. Identify nearby valid walkable approach tiles.
+4. Check that the selected point is reachable from the player's current position.
+5. Calculate a path that avoids all blocked tiles and solid obstacles.
+6. Guide the player to the correct approach point.
+7. Stop at a sensible distance from the entrance.
+8. Show the correct interaction prompt.
+9. Allow the player to enter the building.
+
+The player should not have to walk into the wall to activate the building.
+
+## 3.3 Pathfinding correctness
+
+- Use current collision and walkability data.
+- Handle occupied or blocked tiles.
+- Handle dynamic obstacles where supported.
+- Validate every waypoint.
+- Never return a path that intersects a solid building footprint.
+- If no valid route exists, show a clear message rather than moving toward a wall.
+- Recalculate if an obstacle changes.
+- Do not allow pathfinding to route across railway-only areas.
+- Ensure diagonal movement does not cut corners through obstacles.
+- Keep the path consistent with the displayed map route.
+
+## 3.4 Multiple entrances
+
+Where a building has multiple entrances:
+
+- Define each actual entrance separately.
+- Choose the accessible entrance based on the player's position.
+- Do not route through a locked or decorative door.
+- Make the selected entrance visually understandable.
+
+## 3.5 Map navigation test matrix
+
+For every enterable building:
+
+- Click its map marker from the village square.
+- Click it from the opposite side of town.
+- Click it from a nearby street.
+- Click it from an indoor return point if applicable.
+- Click it when a nearby tile is occupied.
+- Click it when the direct path is blocked.
+
+Verify that the player reaches a valid entrance or safe approach location every time.
+
+**Acceptance criterion:** Every map destination has a valid, tested route. The character never ends up inside a wall, inside a building collider or trapped at a blocked destination.
+
+---
+
+# 4. SUGARPLUM CAFÉ — THE PLAYER MUST ACTUALLY BE ABLE TO SIT AT THE TABLE
+
+The player currently cannot properly sit on the café chairs.
+
+Do not merely add a Sit button to the interface.
+
+Build a complete seating interaction.
+
+## 4.1 Chair configuration
+
+For every usable café chair define:
+
+- Chair position.
+- Seat centre.
+- Seat height.
+- Sitting orientation.
+- Approach point.
+- Available/occupied state.
+- Associated table.
+- Interaction range.
+- Standing exit position.
+
+The chair must be positioned so the player can approach it without colliding with the table or another chair.
+
+## 4.2 Complete sitting sequence
+
+1. Player approaches a chair.
+2. A clear contextual prompt appears.
+3. Player selects Sit.
+4. The game identifies the correct chair and approach point.
+5. The player moves into a valid sitting position.
+6. Character turns toward the table or intended view.
+7. Character plays a sitting-down animation.
+8. Character is aligned with the seat.
+9. Player remains seated.
+10. Camera height/orientation updates appropriately.
+11. Player can stand up through a clear interaction.
+
+Do not teleport the player directly into a chair.
+
+Do not let the player sit backwards unless the chair is intentionally designed that way.
+
+## 4.3 First-person and third-person seating
+
+If both modes exist:
+
+- TPP must show the character correctly seated.
+- FPP must have a believable sitting camera height.
+- First-person hands/arms should have an appropriate relaxed position.
+- Camera must not be inside the table.
+- The player must still be able to see the café environment.
+
+## 4.4 Seating collision and occupancy
+
+- The player should not collide with the seat while moving into the sitting pose.
+- The table must not block the approach path.
+- Once seated, the player's collider must not push the character off the chair.
+- A chair cannot be occupied by multiple characters simultaneously.
+- An NPC should not occupy the same chair as the player.
+- Standing must restore normal movement and collision.
+- The player must not stand up inside the table or another obstacle.
+
+Apply this seating system to other appropriate locations, including the Hearth and train where supported.
+
+**Acceptance criterion:** The player can select every intended usable café seat, sit naturally facing the table, remain seated and stand up without clipping or teleportation.
+
+---
+
+# 5. PETS — THE CAT MUST ACTUALLY EXIST AND THE DOG MUST LOOK NATURAL
+
+The user reports that no cat is visible and the only dog looks strange.
+
+Do not claim animal content is complete merely because an animal entity exists in code.
+
+## 5.1 Visible cat requirement
+
+Add at least one clearly visible, recognizable cat in an accessible village location.
+
+It must not be hidden behind a wall, inaccessible building, invisible spawn area or off-screen location.
+
+The player should be able to encounter the cat during ordinary village exploration.
+
+A second cat may be added if it improves the world.
+
+## 5.2 Fix dog appearance and movement
+
+Inspect the existing dog model/sprite and its animation system.
+
+Correct:
+
+- Body proportions.
+- Head/body alignment.
+- Leg placement.
+- Paw contact.
+- Tail attachment.
+- Ear position.
+- Walking speed.
+- Walk cycle timing.
+- Idle pose.
+- Turning.
+- Sitting.
+- Sleeping.
+- Waking.
+- Petting reaction.
+
+The dog must not look like a distorted shape sliding across the floor.
+
+Use natural locomotion and a coherent character silhouette.
+
+## 5.3 Cat and dog behaviour
+
+Both animals must support suitable behaviours:
+
+- Wandering.
+- Stopping.
+- Looking around.
+- Sniffing.
+- Sitting.
+- Lying down.
+- Sleeping.
+- Stretching.
+- Waking up.
+- Responding to nearby movement.
+- Reacting to petting.
+
+The cat should have suitable cat-specific behaviour such as blinking, curling up, stretching and a gentle purring response.
+
+The dog should have suitable dog-specific behaviour such as tail wagging, looking toward the player and friendly movement.
+
+## 5.4 Pet interaction
+
+- The player approaches.
+- Prompt appears.
+- Player chooses Pet.
+- Character faces the animal.
+- Player performs a visible hand movement.
+- Animal responds.
+- Interaction returns to idle naturally.
+
+Add subtle animal sounds.
+
+No excessive barking or constant meowing.
+
+## 5.5 Animal navigation
+
+- Animals must use valid navigation.
+- They must not pass through walls or furniture.
+- They must stay away from unsafe railway areas.
+- They must not block shop doors.
+- They must have sensible resting locations.
+- They should not all repeat exactly the same animation at the same time.
+
+**Acceptance criterion:** At least one cat and the dog are visibly present in the actual game. Their appearance and movement are inspected, and the player can interact with them naturally.
+
+---
+
+# 6. ENGLISH CASTLE ARCHITECTURE — ACTUAL BUILDING TRANSFORMATION REQUIRED
+
+The user specifically requested castle-like English architecture for some buildings.
+
+Do not satisfy this by adding a castle sign or one decorative tower to an otherwise identical house.
+
+Choose several existing buildings and transform their actual structure.
+
+Include a meaningful mix of:
+
+- Historic English stone houses.
+- Small manor-like structures.
+- Turreted corners.
+- Decorative stone arches.
+- Steep roofs.
+- Distinctive gables.
+- Tall chimneys.
+- Leaded windows.
+- Wrought-iron details.
+- Warm amber windows.
+- Snow-covered ledges and rooflines.
+
+The overall village should remain cozy, charming and welcoming, not dark or militaristic.
+
+At least three existing building exteriors must receive visibly different architectural silhouettes and facades, where the current world size allows.
+
+The Central Station must remain architecturally distinctive and should be a major village landmark.
+
+**Acceptance criterion:** Exterior comparison screenshots must demonstrate real differences in roof shapes, heights, windows, facades and building silhouettes — not only colour changes.
+
+---
+
+# 7. REBUILD THE CINEMA — A REAL 10–15 SECOND CHRISTMAS SCREENING
+
+The current cinema is not the requested experience.
+
+The user wants a simple, adorable cinema where the character can sit in a chair and watch a short Christmas film playing on the screen in front of them.
+
+Do not overcomplicate it with an unnecessary large cinema management system.
+
+Build the intended cozy player experience.
+
+## 7.1 Auditorium
+
+- A beautiful, warm Christmas cinema interior.
+- A real screen in front of the seating area.
+- Several comfortable chairs facing the screen.
+- Clearly accessible seating positions.
+- Soft wall lights.
+- Subtle Christmas decorations.
+- A warm cinematic atmosphere.
+- A clear aisle.
+- A visible screen from every intended seat.
+
+The screen must be an actual in-world display surface or the closest technically correct implementation supported by the engine.
+
+Do not replace it with a floating UI panel unrelated to the room.
+
+## 7.2 Short Christmas film
+
+Create or use a permitted original Christmas animation lasting approximately **10–15 seconds**.
+
+Possible story:
+
+- A tiny robin finds a warm home.
+- A little snowflake falls onto a Christmas present.
+- A small reindeer helps deliver one last gift.
+- A lonely ornament finds its place on the Christmas tree.
+- A little train carries a glowing present into the village.
+- A small star lights up a snowy village on New Year's Eve.
+
+The film should be:
+
+- Cute.
+- Warm.
+- Visually beautiful.
+- Festive.
+- Easy to understand without long dialogue.
+- Approximately 10–15 seconds.
+- Suitable for seamless looping or a clear replay option.
+
+Use original, public-domain or properly licensed audiovisual assets.
+
+Do not use unlicensed copyrighted film clips.
+
+## 7.3 Player experience
+
+1. Player enters the cinema.
+2. Player sees the screen and available seats.
+3. Player approaches a chair.
+4. Player selects Sit.
+5. Character walks to and sits on the chair.
+6. Character faces the screen.
+7. Camera is aligned toward the screen.
+8. The short Christmas film plays on the screen in front of the player.
+9. Player can watch the whole film.
+10. Player can replay it or stand up and leave.
+
+The character must not face a wall or sit with their back to the screen.
+
+## 7.4 First-person and third-person views
+
+If both are supported:
+
+- TPP must show the character sitting and watching the screen.
+- FPP must position the camera at natural seated eye height.
+- Both views must show the actual movie screen in front of the character.
+- Camera must not clip inside the seat or wall.
+
+**Acceptance criterion:** A 10–15 second permitted Christmas animation visibly plays on the cinema screen while the character is correctly seated facing it. Provide a gameplay recording from supported camera modes.
+
+---
+
+# 8. FOOD AND DRINK — EXACTLY THREE VISIBLE BITES OR SIPS
+
+Food and drinks must not disappear immediately after pressing Consume.
+
+The player should visibly consume them in three stages.
+
+This system must work for appropriate food and drink items.
+
+## 8.1 Consumption stages
+
+Every eligible item has three consumption stages:
+
+**Stage 1 — First sip / first bite**
+- Character raises the cup or food.
+- Hand moves naturally toward the mouth.
+- A clear consumption animation plays.
+- UI displays `1 / 3`.
+- The item changes slightly to show progress.
+
+**Stage 2 — Second sip / second bite**
+- Character repeats a natural but slightly varied movement.
+- UI displays `2 / 3`.
+- The item visibly changes again.
+
+**Stage 3 — Final sip / final bite**
+- Character completes the final consumption animation.
+- UI displays `3 / 3`.
+- Item becomes empty or finished.
+- A satisfying completion response appears.
+- The item is then removed or converted to an empty container according to the item design.
+
+Do not instantly remove the item after the first press.
+
+## 8.2 Food-specific visual behaviour
+
+For food:
+
+- Each bite visibly reduces the remaining food.
+- Use small bite changes or staged visual states.
+- Character raises food to mouth.
+- Hand and arm motion must be visible.
+- Avoid clipping the item through the face.
+- The final bite completes the item.
+
+## 8.3 Drink-specific visual behaviour
+
+For drinks:
+
+- Character raises the cup to the mouth.
+- Cup remains correctly positioned in the hand.
+- A natural sipping animation plays.
+- The cup's liquid level or fill representation changes after each sip where feasible.
+- Three completed sips finish the drink.
+- The empty cup may remain in hand briefly or return to inventory according to the chosen system.
+
+Do not simply change the item's colour.
+
+## 8.4 Both camera modes
+
+If FPP and TPP are supported:
+
+**FPP:**
+- Show the hand holding the food or drink.
+- Show the hand moving toward the mouth.
+- Show the cup/food in the correct orientation.
+- Show three distinct consumption actions.
+- Avoid the item appearing behind the camera or inside the face.
+
+**TPP:**
+- Show the full character raising and consuming the food/drink.
+- Keep the character's body orientation correct.
+- Show three clearly distinguishable actions.
+
+## 8.5 Consumption state and input
+
+- Prevent overlapping bite/sip animations.
+- One press performs one consumption stage.
+- Do not consume all three stages in one button press unless the user explicitly activates an auto-consume option.
+- Prevent item duplication.
+- Prevent losing an item if the animation is interrupted.
+- Preserve the correct item state.
+- Do not allow consumption while incompatible actions are occurring.
+- Reset the character to idle after each stage.
+
+## 8.6 UI
+
+Show a small, elegant progress indicator:
+
+- Sip 1/3.
+- Sip 2/3.
+- Sip 3/3.
+
+Or for food:
+
+- Bite 1/3.
+- Bite 2/3.
+- Bite 3/3.
+
+The progress display should be subtle and should not obstruct the camera.
+
+**Acceptance criterion:** The player can consume a drink through exactly three distinct visible sips and food through exactly three distinct visible bites. Both FPP and TPP representations must be checked where supported.
+
+---
+
+# 9. FULL FEATURE PARITY — MOBILE, TABLET AND DESKTOP MUST ALL HAVE THE SAME GAME FEATURES
+
+This is a major user requirement.
+
+Several top-level options and menus are missing or unusable on mobile. The map and character clothing/wardrobe options are examples.
+
+Every feature that exists in the game must be accessible and usable on every supported device class.
+
+Do not build the desktop version properly and then hide half the game on mobile.
+
+## 9.1 Complete feature inventory
+
+Create an inventory of every player-facing control and menu, including:
+
+- Map.
+- Character wardrobe.
+- Clothing selection.
+- Hair selection.
+- Hair colour.
+- Hat and accessories.
+- Character selection.
+- Inventory.
+- Gifts.
+- Gift shop.
+- Gift wrapping.
+- NPC interactions.
+- Social/emote menu.
+- Day/night control.
+- Music controls.
+- Winter ambience controls.
+- Sound settings.
+- Journal/footprints.
+- Snowman customization.
+- Radio room.
+- Cinema controls.
+- Train interactions.
+- Seating interactions.
+- Home customization.
+- Weather controls.
+- Settings.
+- Back/close controls.
+- All other existing game menus.
+
+Do not assume this list is exhaustive. Inspect the actual project.
+
+## 9.2 Required behaviour across devices
+
+Every feature must work on:
+
+- Desktop/laptop.
+- Tablet.
+- Mobile phone.
+
+If an input method differs, provide an appropriate equivalent.
+
+Examples:
+
+- Desktop: mouse and keyboard.
+- Tablet: touch and appropriate visible controls.
+- Mobile: touch, joystick and appropriately sized interface buttons.
+
+The actual functionality must remain equivalent.
+
+A map cannot exist only on desktop.
+
+Wardrobe cannot disappear on mobile.
+
+Clothing customization cannot be hidden because the screen is narrow.
+
+## 9.3 Responsive menu design
+
+Adapt the layout to the device:
+
+**Desktop**
+- Use the existing elegant top navigation or panels.
+- Keep useful screen space available for gameplay.
+- Avoid oversized modals.
+
+**Tablet**
+- Use touch-friendly controls.
+- Reflow menus into appropriate panels.
+- Ensure buttons do not overlap the game view.
+
+**Mobile**
+- Use compact top navigation or a clear expandable menu.
+- Keep every important option accessible.
+- Avoid hiding controls behind clipped containers.
+- Use scrollable panels where necessary.
+- Avoid requiring hover.
+- Ensure touch targets are comfortable.
+- Respect safe areas, notches and rounded corners.
+- Keep the joystick separate from menu controls.
+- Prevent the game canvas from swallowing UI touches.
+
+## 9.4 Accessibility and consistency
+
+- Same feature names across devices.
+- Consistent back and close actions.
+- Clear active and selected states.
+- No hidden-only-on-hover interactions.
+- Visible disabled states and useful explanations.
+- Appropriate keyboard accessibility.
+- Appropriate screen-reader labels for important controls where supported.
+- Text remains readable at mobile sizes.
+- No overlapping text, modals or controls.
+- Menus should not become impossible to close.
+- Opening a menu locks or manages movement appropriately.
+- Closing a menu restores movement correctly.
+
+## 9.5 Device QA matrix
+
+Test at minimum:
+
+| Device class | Required checks |
+|---|---|
+| Desktop | All top-level menus, keyboard, mouse, camera and gameplay |
+| Tablet portrait | All menus, wardrobe, map, inventory and interactions |
+| Tablet landscape | Full gameplay and UI |
+| Mobile portrait | Joystick, map, wardrobe, clothing, settings, inventory |
+| Mobile landscape | Controls, menus, camera and game canvas |
+| Small mobile screen | No clipped or inaccessible essential controls |
+
+Use real touch devices where possible.
+
+Automated viewport tests are useful but do not replace actual touch-device testing.
+
+**Acceptance criterion:** The player can access and use every implemented feature on mobile, tablet and desktop. No important game option may exist only on one device class.
+
+---
+
+# 10. INTEGRATION — ALL THESE SYSTEMS MUST WORK TOGETHER
+
+After individual fixes, test the complete experience.
+
+Examples:
+
+- A player uses the mobile joystick to approach the café.
+- They navigate around chairs and tables without clipping.
+- They select a chair and sit correctly.
+- They consume a drink in three distinct sips.
+- They stand up and leave without collision problems.
+- They open the map and select a new destination.
+- They reach the building entrance without walking into its wall.
+- They meet an NPC, face them and perform a correct handshake.
+- They approach a dog or cat and pet it.
+- They visit the cinema, sit facing the screen and watch the short film.
+- They stand up and return to normal movement.
+- The same actions remain available on desktop, tablet and mobile.
+
+Do not test only isolated buttons. Test connected player journeys.
+
+---
+
+# 11. RELEASE-BLOCKING ACCEPTANCE MATRIX
+
+Every item below must be separately tracked.
+
+| Defect / feature | Required evidence |
+|---|---|
+| Handshake direction | Front-facing recording showing hand moving forward |
+| Hug direction | Front-facing recording showing correct embrace |
+| Hello/goodbye direction | Recording showing wave directed toward recipient |
+| Collision | Walkthrough showing walls, doors, furniture and trees block correctly |
+| Railway safety | Recording showing player cannot enter restricted track/bridge areas |
+| Train collision | Walkthrough confirming player and train do not pass through each other |
+| Café seating | Character sits correctly on multiple chairs and stands up |
+| Map navigation | Every destination tested from different starting positions |
+| Correct building entrances | Recording showing player reaches correct approach point |
+| Dog appearance | Actual gameplay view and natural locomotion |
+| Cat presence | Cat visibly present in an accessible village location |
+| Animal interactions | Petting, sleeping, waking and reactions |
+| Castle architecture | Comparison of distinct building silhouettes |
+| Cinema | Actual 10–15 second film on screen |
+| Cinema seating | Player sits facing screen in supported camera modes |
+| Food consumption | Three distinct bites with 1/3, 2/3 and 3/3 |
+| Drink consumption | Three distinct sips with 1/3, 2/3 and 3/3 |
+| First-person consumption | Visible hand/arm/item movement |
+| Third-person consumption | Visible full-character movement |
+| Mobile map | Actual mobile interaction |
+| Mobile wardrobe | Actual mobile clothing customization |
+| Tablet functionality | Full feature inventory accessible |
+| Desktop regression | Existing features remain functional |
+
+---
+
+# 12. EXECUTION PRIORITY — FIX THE FOUNDATIONS BEFORE ADDING MORE FEATURES
+
+Implement in this order:
+
+**Phase 1 — Character orientation and social animations**
+Fix rig orientation, forward vectors, handshake, hug, hello and goodbye.
+
+**Phase 2 — Collision and movement**
+Fix walls, doors, buildings, furniture, trees, railway, train and bridge restrictions.
+
+**Phase 3 — Pathfinding and map destinations**
+Create proper entrance anchors and reachable walkable approach points.
+
+**Phase 4 — Café seating**
+Implement correct chair approach, sitting, camera and standing logic.
+
+**Phase 5 — Animals**
+Make the cat visible and repair the dog, behaviours, navigation and petting.
+
+**Phase 6 — Cinema**
+Implement the actual seated 10–15 second Christmas film experience.
+
+**Phase 7 — Food and drink**
+Implement exactly three bites/sips with first-person and third-person visual feedback.
+
+**Phase 8 — Architecture**
+Complete the requested English castle-inspired building variations.
+
+**Phase 9 — Cross-device parity**
+Audit and fix every top-level menu and implemented feature on mobile, tablet and desktop.
+
+**Phase 10 — Full regression and playable release**
+Test complete journeys, capture evidence and build the actual playable version.
+
+Do not skip a phase because a production build succeeds.
+
+---
+
+# 13. FINAL STRICT DELIVERY RULE
+
+Do not report that these issues are fixed merely because code was changed.
+
+For every defect:
+
+- Reproduce the original problem.
+- Identify its root cause.
+- Implement the correction.
+- Run relevant automated tests.
+- Inspect actual rendered gameplay.
+- Verify the relevant camera modes.
+- Verify all supported devices.
+- Record evidence.
+- Re-test previously working features.
+
+Use these status labels:
+
+- IMPLEMENTED.
+- AUTOMATED-TESTED.
+- VISUALLY-VERIFIED.
+- GAMEPLAY-VERIFIED.
+- BLOCKED.
+- NOT STARTED.
+
+If an issue still exists, report it honestly.
+
+If a specific camera mode or device is not actually supported in the target build, state that accurately and do not pretend it has been verified.
+
+Do not deliver an attractive report in place of the working game.
+
+**The player's experience matters more than the number of features listed in the release notes.**
+
+The game must feel physically coherent, intuitive, delightful and genuinely playable.
+
+**No more walking through walls. No more backward handshakes. No more unreachable destinations. No more decorative menus that do not work.**
+
+Finish the actual gameplay.

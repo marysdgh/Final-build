@@ -54,6 +54,10 @@ export interface CameraRigState {
   pitch: number; // radians, positive looks up, negative looks down
   currentEyeHeight: number;
   currentDistance: number;
+  pivotX: number;
+  pivotY: number;
+  pivotZ: number;
+  pivotInitialized: boolean;
   bobPhase: number;
   bobOffsetY: number;
   bobOffsetX: number;
@@ -66,9 +70,13 @@ export function createCameraRigState(mode: CameraMode, initialYaw = 0): CameraRi
     mode,
     blend: mode === 'FPP' ? 1 : 0,
     yaw: initialYaw,
-    pitch: mode === 'FPP' ? -0.04 : -0.14,
+    pitch: mode === 'FPP' ? -0.01 : -0.04,
     currentEyeHeight: EYE_HEIGHT_STANDING,
     currentDistance: DEFAULT_CAMERA_SETTINGS.tppDistance,
+    pivotX: 0,
+    pivotY: 0,
+    pivotZ: 0,
+    pivotInitialized: false,
     bobPhase: 0,
     bobOffsetY: 0,
     bobOffsetX: 0,
@@ -85,7 +93,7 @@ export function clampPitchForMode(pitch: number, mode: CameraMode): number {
   if (mode === 'FPP') {
     return Math.max(-1.32, Math.min(1.26, pitch));
   }
-  return Math.max(-0.92, Math.min(0.68, pitch));
+  return Math.max(-0.85, Math.min(0.62, pitch));
 }
 
 /**
@@ -153,7 +161,6 @@ export function resolveCameraObstruction(
     if (!box.solidForCamera) continue;
     const hit = rayIntersectBox(anchor, dir, closest, box, padding);
     if (hit !== null && hit < closest) {
-      // Allow a tiny safety margin inside the wall face
       closest = Math.max(0.18, hit - 0.08);
     }
   }
@@ -184,11 +191,12 @@ export function computeDualCameraFrame(
   colliders: BoxCollider[],
   dt: number,
   outPos?: Vec3,
-  outLook?: Vec3
+  outLook?: Vec3,
+  isIndoors = false
 ): CameraFrameResult {
   const safeDt = Math.min(Math.max(dt, 0), 0.05);
 
-  // Smooth perspective transition (fast, PUBG-style crispness without cinematic lag)
+  // Smooth perspective transition (crisp blend without teleporting)
   const targetBlend = rig.mode === 'FPP' ? 1 : 0;
   rig.blend = dampValue(rig.blend, targetBlend, 14, safeDt);
   if (Math.abs(rig.blend - targetBlend) < 0.002) rig.blend = targetBlend;
@@ -196,6 +204,20 @@ export function computeDualCameraFrame(
   // Smooth standing <-> seated eye height transition
   const targetEye = isSeated ? EYE_HEIGHT_SEATED : EYE_HEIGHT_STANDING;
   rig.currentEyeHeight = dampValue(rig.currentEyeHeight, targetEye, 9, safeDt);
+
+  // Smooth pivot follow (eliminates stair/step micro-jitter while snapping cleanly on teleports!)
+  const jumpDist = Math.hypot(playerPos.x - rig.pivotX, playerPos.y - rig.pivotY, playerPos.z - rig.pivotZ);
+  if (!rig.pivotInitialized || jumpDist > 5.0 || rig.blend > 0.9) {
+    rig.pivotX = playerPos.x;
+    rig.pivotY = playerPos.y;
+    rig.pivotZ = playerPos.z;
+    rig.pivotInitialized = true;
+  } else {
+    const followLambda = Math.max(11, 22 - settings.smoothing * 8);
+    rig.pivotX = dampValue(rig.pivotX, playerPos.x, followLambda, safeDt);
+    rig.pivotY = dampValue(rig.pivotY, playerPos.y, 13, safeDt);
+    rig.pivotZ = dampValue(rig.pivotZ, playerPos.z, followLambda, safeDt);
+  }
 
   // Subtle distance-synced head bob & landing feedback scaled by motion comfort settings
   const bobScale = settings.headBobIntensity * settings.motionIntensity;
@@ -210,14 +232,11 @@ export function computeDualCameraFrame(
     rig.bobOffsetX = dampValue(rig.bobOffsetX, 0, 10, safeDt);
   }
 
-  // Decay landing dip smoothly
   rig.landingDip = dampValue(rig.landingDip, 0, 11, safeDt);
 
-  // FOV comfort (subtle widening when running in FPP/TPP)
   const targetFov = settings.fov + (isRunning && playerSpeed > 2.2 ? 3.5 * settings.motionIntensity : 0);
   rig.fovCurrent = dampValue(rig.fovCurrent, targetFov, 7, safeDt);
 
-  // Look direction vector from yaw & pitch (yaw=0 looks along -Z)
   const cosPitch = Math.cos(rig.pitch);
   const sinPitch = Math.sin(rig.pitch);
   const forwardX = -Math.sin(rig.yaw) * cosPitch;
@@ -227,31 +246,47 @@ export function computeDualCameraFrame(
   const rightX = Math.cos(rig.yaw);
   const rightZ = -Math.sin(rig.yaw);
 
-  // Anchor at player's actual eye position
+  // Anchor smoothly tracks player's shoulder/eye pivot
   const anchor: Vec3 = {
-    x: playerPos.x + rightX * rig.bobOffsetX * rig.blend,
-    y: playerPos.y + rig.currentEyeHeight + rig.bobOffsetY * rig.blend - rig.landingDip * (0.4 + 0.6 * rig.blend),
-    z: playerPos.z + rightZ * rig.bobOffsetX * rig.blend,
+    x: rig.pivotX + rightX * rig.bobOffsetX * rig.blend,
+    y: rig.pivotY + rig.currentEyeHeight + rig.bobOffsetY * rig.blend - rig.landingDip * (0.4 + 0.6 * rig.blend),
+    z: rig.pivotZ + rightZ * rig.bobOffsetX * rig.blend,
   };
 
-  // TPP over-the-shoulder desired position
-  const shoulderOffset = 0.28 * (1 - rig.blend);
-  const desiredTppDist = settings.tppDistance * (1 - rig.blend);
+  // Gentle interior framing automatically pulls TPP closer inside cozy rooms without mutating user settings
+  const preferredDist = isIndoors ? Math.min(settings.tppDistance, 3.15) : settings.tppDistance;
+  const shoulderOffset = (isIndoors ? 0.16 : 0.28) * (1 - rig.blend);
+  const rawDesiredDist = preferredDist * (1 - rig.blend);
   const desiredRawPos: Vec3 = {
-    x: anchor.x - forwardX * desiredTppDist + rightX * shoulderOffset,
-    y: Math.max(playerPos.y + 0.62, anchor.y - forwardY * desiredTppDist + 0.34 * (1 - rig.blend)),
-    z: anchor.z - forwardZ * desiredTppDist + rightZ * shoulderOffset,
+    x: anchor.x - forwardX * rawDesiredDist + rightX * shoulderOffset,
+    y: Math.max(rig.pivotY + 0.68, anchor.y - forwardY * rawDesiredDist + 0.36 * (1 - rig.blend)),
+    z: anchor.z - forwardZ * rawDesiredDist + rightZ * shoulderOffset,
   };
 
-  // Constrain camera against walls, doors, ceilings, fireplace, furniture
   const resolved = rig.blend > 0.96
     ? resolveCameraObstruction(
-        { x: playerPos.x, y: playerPos.y + rig.currentEyeHeight * 0.85, z: playerPos.z },
+        { x: rig.pivotX, y: rig.pivotY + rig.currentEyeHeight * 0.85, z: rig.pivotZ },
         anchor,
         colliders,
         0.18
       )
     : resolveCameraObstruction(anchor, desiredRawPos, colliders, 0.28);
+
+  // Asymmetric spring arm damping: instant pull-in to prevent wall clipping, smooth ease-out after clearing obstacles!
+  const hitDist = Math.hypot(resolved.x - anchor.x, resolved.y - anchor.y, resolved.z - anchor.z);
+  if (rig.blend > 0.96) {
+    rig.currentDistance = 0;
+  } else if (hitDist < rig.currentDistance) {
+    rig.currentDistance = dampValue(rig.currentDistance, hitDist, 28, safeDt);
+  } else {
+    rig.currentDistance = dampValue(rig.currentDistance, hitDist, 7.5, safeDt);
+  }
+
+  const finalScale = hitDist > 1e-4 ? Math.min(1, rig.currentDistance / hitDist) : 1;
+  const position: Vec3 = outPos ?? { x: 0, y: 0, z: 0 };
+  position.x = anchor.x + (resolved.x - anchor.x) * finalScale;
+  position.y = anchor.y + (resolved.y - anchor.y) * finalScale;
+  position.z = anchor.z + (resolved.z - anchor.z) * finalScale;
 
   const lookDist = 12;
   const lookTarget: Vec3 = outLook ?? { x: 0, y: 0, z: 0 };
@@ -259,12 +294,6 @@ export function computeDualCameraFrame(
   lookTarget.y = anchor.y + forwardY * lookDist;
   lookTarget.z = anchor.z + forwardZ * lookDist;
 
-  const position: Vec3 = outPos ?? { x: 0, y: 0, z: 0 };
-  position.x = resolved.x;
-  position.y = resolved.y;
-  position.z = resolved.z;
-
-  // Hide local character head/body once camera enters close range (< ~0.55 blend) so face/hair never clip lens
   const hideLocalBody = rig.blend > 0.52;
   const showFirstPersonArms = rig.blend > 0.72;
 

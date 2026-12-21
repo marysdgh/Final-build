@@ -50,6 +50,17 @@ export interface TextureBundle {
   softGlow: THREE.CanvasTexture;
   snowflakeSprite: THREE.CanvasTexture;
   contactShadow: THREE.CanvasTexture;
+  cafeMenuBoard: THREE.CanvasTexture;
+  cafeTileFloor: THREE.CanvasTexture;
+  hearthPainting: THREE.CanvasTexture;
+  workshopBoard: THREE.CanvasTexture;
+  postStampChart: THREE.CanvasTexture;
+  stationSign: THREE.CanvasTexture;
+  stationBoard: THREE.CanvasTexture;
+  squareSignLeft: THREE.CanvasTexture;
+  squareSignRight: THREE.CanvasTexture;
+  plaidFabric: THREE.CanvasTexture;
+  doorMat: THREE.CanvasTexture;
   dispose: () => void;
 }
 
@@ -485,39 +496,154 @@ export function createTextureBundle(): TextureBundle {
   rugCtx.fill();
   const hearthRug = finalizeTexture(rugC, 1, 1, true);
 
-  // 15. Illustrated paper map held in first-person hands
-  const [mpC, mpCtx] = makeCanvas(256, 192);
-  mpCtx.fillStyle = '#ecdcc0';
-  mpCtx.fillRect(0, 0, 256, 192);
-  mpCtx.strokeStyle = '#7c552d';
-  mpCtx.lineWidth = 4;
-  mpCtx.strokeRect(8, 8, 240, 176);
-  mpCtx.strokeStyle = 'rgba(104,29,42,0.5)';
-  mpCtx.lineWidth = 2;
-  mpCtx.beginPath();
-  mpCtx.arc(128, 98, 72, 0, Math.PI * 2);
-  mpCtx.stroke();
-  mpCtx.fillStyle = '#5e82ac';
-  mpCtx.beginPath();
-  mpCtx.ellipse(166, 134, 24, 15, 0, 0, Math.PI * 2);
-  mpCtx.fill();
-  mpCtx.fillStyle = '#b9a68b';
-  mpCtx.beginPath();
-  mpCtx.arc(128, 98, 22, 0, Math.PI * 2);
-  mpCtx.fill();
-  mpCtx.fillStyle = '#183b32';
-  mpCtx.beginPath();
-  mpCtx.arc(128, 98, 8, 0, Math.PI * 2);
-  mpCtx.fill();
-  mpCtx.strokeStyle = 'rgba(72,48,30,0.22)';
-  mpCtx.beginPath();
-  mpCtx.moveTo(128, 0);
-  mpCtx.lineTo(128, 192);
-  mpCtx.stroke();
-  mpCtx.fillStyle = '#3b241c';
-  mpCtx.font = 'italic bold 14px Georgia, serif';
+  // 15. Hand-drawn Victorian cartographic "Evermore Village Guide" held in FPP & TPP hands
+  const [mpC, mpCtx] = makeCanvas(1024, 768);
+  const pg = mpCtx.createRadialGradient(512, 384, 80, 512, 384, 620);
+  pg.addColorStop(0, '#faf0dc');
+  pg.addColorStop(0.7, '#efe0c2');
+  pg.addColorStop(1, '#d8c096');
+  mpCtx.fillStyle = pg;
+  mpCtx.fillRect(0, 0, 1024, 768);
+  // Subtle parchment grain
+  for (let i = 0; i < 420; i++) {
+    const rx = (i * 197) % 1024;
+    const ry = (i * 353) % 768;
+    mpCtx.fillStyle = i % 2 === 0 ? 'rgba(120,82,42,0.045)' : 'rgba(255,250,238,0.08)';
+    mpCtx.fillRect(rx, ry, 18 + (i % 24), 2);
+  }
+  // Double Victorian decorative border + flourishes
+  mpCtx.strokeStyle = '#681d2a';
+  mpCtx.lineWidth = 8;
+  mpCtx.strokeRect(22, 22, 980, 724);
+  mpCtx.strokeStyle = '#a77a45';
+  mpCtx.lineWidth = 3;
+  mpCtx.strokeRect(36, 36, 952, 696);
+  // Center fold crease shadow
+  const foldG = mpCtx.createLinearGradient(492, 0, 532, 0);
+  foldG.addColorStop(0, 'rgba(60,40,20,0)');
+  foldG.addColorStop(0.5, 'rgba(60,40,20,0.16)');
+  foldG.addColorStop(1, 'rgba(60,40,20,0)');
+  mpCtx.fillStyle = foldG;
+  mpCtx.fillRect(492, 22, 40, 724);
+  // Title ribbon
+  mpCtx.fillStyle = '#681d2a';
+  mpCtx.fillRect(292, 48, 440, 56);
+  mpCtx.strokeStyle = '#d9b166';
+  mpCtx.lineWidth = 3;
+  mpCtx.strokeRect(296, 52, 432, 48);
+  mpCtx.fillStyle = '#faf0dc';
+  mpCtx.font = 'bold 28px Georgia, serif';
   mpCtx.textAlign = 'center';
-  mpCtx.fillText('EVERMORE', 128, 24);
+  mpCtx.textBaseline = 'middle';
+  mpCtx.fillText('EVERMORE VILLAGE GUIDE', 512, 76);
+  // Coordinate mapper matching real Evermore worldData.ts (-34..34 -> map canvas)
+  const mapX = (wx: number) => 512 + wx * 9.8;
+  const mapZ = (wz: number) => 410 + wz * 8.1;
+  // Snow globe outer ring & Alpine Express dashed loop
+  mpCtx.strokeStyle = 'rgba(24,59,50,0.35)';
+  mpCtx.lineWidth = 4;
+  mpCtx.beginPath();
+  mpCtx.arc(512, 410, 310, 0, Math.PI * 2);
+  mpCtx.stroke();
+  mpCtx.save();
+  mpCtx.setLineDash([12, 8]);
+  mpCtx.strokeStyle = '#7a222f';
+  mpCtx.lineWidth = 5;
+  mpCtx.beginPath();
+  mpCtx.ellipse(mapX(0), mapZ(-1), 285, 225, 0, 0, Math.PI * 2);
+  mpCtx.stroke();
+  mpCtx.restore();
+  // Cobble plaza roads
+  mpCtx.fillStyle = '#dfd0b4';
+  mpCtx.beginPath();
+  mpCtx.arc(mapX(0), mapZ(0), 102, 0, Math.PI * 2);
+  mpCtx.fill();
+  mpCtx.strokeStyle = '#9c7c56';
+  mpCtx.lineWidth = 3;
+  mpCtx.stroke();
+  // Frostbell Pond at (11.2, 13.6)
+  mpCtx.fillStyle = '#89acc8';
+  mpCtx.beginPath();
+  mpCtx.ellipse(mapX(11.2), mapZ(13.6), 62, 40, 0, 0, Math.PI * 2);
+  mpCtx.fill();
+  mpCtx.strokeStyle = '#4f6d86';
+  mpCtx.lineWidth = 3;
+  mpCtx.stroke();
+  mpCtx.fillStyle = '#2c465c';
+  mpCtx.font = 'italic 16px Georgia, serif';
+  mpCtx.fillText('Frostbell Pond', mapX(11.2), mapZ(13.6) + 5);
+  // Real landmark pins matching worldData.ts coordinates!
+  const pins: Array<[number, number, string, string]> = [
+    [0, 0, 'Grand Tree', '#183b32'],
+    [-12.5, 3.0, 'Sugarplum Café', '#681d2a'],
+    [-10.8, 15.0, 'The Hearth', '#8c3b20'],
+    [-10.2, -10.0, 'Post Office', '#263850'],
+    [1.4, -14.0, 'Workshop', '#681d2a'],
+    [22.5, -9.0, 'Central Station', '#3b241d'],
+    [10.6, -2.0, 'Radio Parlour', '#681d2a'],
+    [10.8, 6.8, 'Dance Hall', '#183b32'],
+    [-2.2, -10.8, 'Conservatory', '#1f5143'],
+    [-3.2, 16.5, 'Snowman Garden', '#355a7d'],
+    [2.4, 15.6, 'Photo Atelier', '#5e2f38'],
+    [-5.8, 7.4, 'Gift Shop', '#8a2335'],
+  ];
+  for (const [wx, wz, label, col] of pins) {
+    const px = mapX(wx);
+    const py = mapZ(wz);
+    mpCtx.fillStyle = col;
+    mpCtx.beginPath();
+    mpCtx.arc(px, py, 10, 0, Math.PI * 2);
+    mpCtx.fill();
+    mpCtx.strokeStyle = '#faf0dc';
+    mpCtx.lineWidth = 3;
+    mpCtx.stroke();
+    mpCtx.fillStyle = '#2b1b15';
+    mpCtx.font = 'bold 16px Georgia, serif';
+    mpCtx.fillText(label, px, py - 18);
+  }
+  // Ornate compass rose (bottom-left)
+  const cx = 128;
+  const cy = 635;
+  mpCtx.strokeStyle = '#681d2a';
+  mpCtx.lineWidth = 3;
+  mpCtx.beginPath();
+  mpCtx.arc(cx, cy, 44, 0, Math.PI * 2);
+  mpCtx.stroke();
+  mpCtx.fillStyle = '#681d2a';
+  mpCtx.beginPath();
+  mpCtx.moveTo(cx, cy - 54);
+  mpCtx.lineTo(cx + 12, cy);
+  mpCtx.lineTo(cx, cy + 54);
+  mpCtx.lineTo(cx - 12, cy);
+  mpCtx.closePath();
+  mpCtx.fill();
+  mpCtx.fillStyle = '#a77a45';
+  mpCtx.beginPath();
+  mpCtx.moveTo(cx - 52, cy);
+  mpCtx.lineTo(cx, cy - 11);
+  mpCtx.lineTo(cx + 52, cy);
+  mpCtx.lineTo(cx, cy + 11);
+  mpCtx.closePath();
+  mpCtx.fill();
+  mpCtx.fillStyle = '#2b1b15';
+  mpCtx.font = 'bold 20px Georgia, serif';
+  mpCtx.fillText('N', cx, cy - 68);
+  // Miniature legend (bottom-right)
+  mpCtx.fillStyle = 'rgba(250,240,220,0.88)';
+  mpCtx.fillRect(745, 588, 224, 120);
+  mpCtx.strokeStyle = '#a77a45';
+  mpCtx.lineWidth = 2;
+  mpCtx.strokeRect(745, 588, 224, 120);
+  mpCtx.textAlign = 'left';
+  mpCtx.font = 'bold 16px Georgia, serif';
+  mpCtx.fillStyle = '#681d2a';
+  mpCtx.fillText('LEGEND', 762, 614);
+  mpCtx.font = '15px Georgia, serif';
+  mpCtx.fillStyle = '#2b1b15';
+  mpCtx.fillText('● Shops & Attractions', 762, 642);
+  mpCtx.fillText('● Landmarks & Parks', 762, 668);
+  mpCtx.fillStyle = '#7a222f';
+  mpCtx.fillText('--- Alpine Express', 762, 692);
   const paperMap = finalizeTexture(mpC, 1, 1, true);
 
   // 16. Soft warm amber halo glow / bokeh sprite
@@ -551,11 +677,276 @@ export function createTextureBundle(): TextureBundle {
   csCtx.fillRect(0, 0, 64, 64);
   const contactShadow = finalizeTexture(csC, 1, 1, true);
 
+  // 19. Sugarplum Café hand-lettered chalkboard menu
+  const [cmC, cmCtx] = makeCanvas(512, 320);
+  cmCtx.fillStyle = '#1f2b27';
+  cmCtx.fillRect(0, 0, 512, 320);
+  cmCtx.strokeStyle = '#c99d5a';
+  cmCtx.lineWidth = 6;
+  cmCtx.strokeRect(14, 14, 484, 292);
+  cmCtx.strokeStyle = 'rgba(232, 196, 122, 0.45)';
+  cmCtx.lineWidth = 2;
+  cmCtx.strokeRect(24, 24, 464, 272);
+  cmCtx.fillStyle = '#f5e6c8';
+  cmCtx.font = 'bold 34px Georgia, serif';
+  cmCtx.textAlign = 'center';
+  cmCtx.fillText('SUGARPLUM CAFÉ', 256, 66);
+  cmCtx.fillStyle = '#d8b46c';
+  cmCtx.font = 'italic 16px Georgia, serif';
+  cmCtx.fillText('— Winter Specials —', 256, 94);
+  cmCtx.textAlign = 'left';
+  cmCtx.fillStyle = '#efe5d2';
+  cmCtx.font = '20px Georgia, serif';
+  const menuLines = [
+    ['Peppermint Cocoa', '4 SF'],
+    ['Spiced Cinnamon Latte', '4 SF'],
+    ['Snowfall White Mocha', '5 SF'],
+    ['Iced Alpine Chocolate', '4 SF'],
+    ['Yule Log Slice', '5 SF'],
+    ['Warm Cinnamon Roll', '4 SF'],
+  ];
+  menuLines.forEach(([label, price], i) => {
+    const yy = 134 + i * 28;
+    cmCtx.fillText(label, 52, yy);
+    cmCtx.fillStyle = '#e8c277';
+    cmCtx.textAlign = 'right';
+    cmCtx.fillText(price, 460, yy);
+    cmCtx.textAlign = 'left';
+    cmCtx.fillStyle = '#efe5d2';
+  });
+  const cafeMenuBoard = finalizeTexture(cmC, 1, 1, true);
+
+  // 20. Victorian cream & dusty-burgundy café floor tile inlay
+  const [ctC, ctCtx] = makeCanvas(256, 256);
+  const ts = 64;
+  for (let y = 0; y < 4; y++) {
+    for (let x = 0; x < 4; x++) {
+      ctCtx.fillStyle = (x + y) % 2 === 0 ? '#e6dac4' : '#73353e';
+      ctCtx.fillRect(x * ts, y * ts, ts, ts);
+      ctCtx.strokeStyle = 'rgba(56, 32, 24, 0.25)';
+      ctCtx.lineWidth = 2;
+      ctCtx.strokeRect(x * ts, y * ts, ts, ts);
+    }
+  }
+  const cafeTileFloor = finalizeTexture(ctC, 3, 2, true);
+
+  // 21. Hearth framed Alpine twilight oil painting
+  const [hpC, hpCtx] = makeCanvas(384, 240);
+  const skyG = hpCtx.createLinearGradient(0, 0, 0, 175);
+  skyG.addColorStop(0, '#162544');
+  skyG.addColorStop(0.55, '#3b4e78');
+  skyG.addColorStop(1, '#d6a47c');
+  hpCtx.fillStyle = skyG;
+  hpCtx.fillRect(0, 0, 384, 240);
+  // Moon & stars
+  hpCtx.fillStyle = '#fff3cf';
+  hpCtx.beginPath();
+  hpCtx.arc(305, 54, 18, 0, Math.PI * 2);
+  hpCtx.fill();
+  for (let i = 0; i < 24; i++) {
+    hpCtx.fillStyle = 'rgba(255, 248, 224, 0.8)';
+    hpCtx.fillRect((i * 47) % 370, (i * 29) % 90, 2, 2);
+  }
+  // Distant peaks
+  hpCtx.fillStyle = '#2d3b5c';
+  hpCtx.beginPath();
+  hpCtx.moveTo(0, 165);
+  hpCtx.lineTo(75, 92);
+  hpCtx.lineTo(148, 138);
+  hpCtx.lineTo(222, 68);
+  hpCtx.lineTo(310, 142);
+  hpCtx.lineTo(384, 108);
+  hpCtx.lineTo(384, 240);
+  hpCtx.lineTo(0, 240);
+  hpCtx.closePath();
+  hpCtx.fill();
+  // Snow caps
+  hpCtx.fillStyle = '#d4e2f2';
+  hpCtx.beginPath();
+  hpCtx.moveTo(222, 68);
+  hpCtx.lineTo(192, 106);
+  hpCtx.lineTo(220, 96);
+  hpCtx.lineTo(250, 109);
+  hpCtx.closePath();
+  hpCtx.fill();
+  // Rolling snow hill & cozy glowing cabin
+  hpCtx.fillStyle = '#c8d6e8';
+  hpCtx.beginPath();
+  hpCtx.moveTo(0, 178);
+  hpCtx.quadraticCurveTo(192, 142, 384, 182);
+  hpCtx.lineTo(384, 240);
+  hpCtx.lineTo(0, 240);
+  hpCtx.closePath();
+  hpCtx.fill();
+  hpCtx.fillStyle = '#5c3424';
+  hpCtx.fillRect(156, 152, 54, 34);
+  hpCtx.fillStyle = '#2d3744';
+  hpCtx.beginPath();
+  hpCtx.moveTo(146, 154);
+  hpCtx.lineTo(183, 128);
+  hpCtx.lineTo(220, 154);
+  hpCtx.closePath();
+  hpCtx.fill();
+  hpCtx.fillStyle = '#ffcb6b';
+  hpCtx.fillRect(168, 162, 12, 14);
+  hpCtx.fillRect(188, 162, 12, 14);
+  // Dark pines
+  [36, 70, 104, 276, 316, 352].forEach((px, idx) => {
+    hpCtx.fillStyle = '#18332a';
+    hpCtx.beginPath();
+    hpCtx.moveTo(px, 128 + (idx % 2) * 12);
+    hpCtx.lineTo(px - 18, 198);
+    hpCtx.lineTo(px + 18, 198);
+    hpCtx.closePath();
+    hpCtx.fill();
+  });
+  const hearthPainting = finalizeTexture(hpC, 1, 1, true);
+
+  // 22. Santa's Workshop Toymaker List chalkboard
+  const [wbC, wbCtx] = makeCanvas(448, 256);
+  wbCtx.fillStyle = '#1b382d';
+  wbCtx.fillRect(0, 0, 448, 256);
+  wbCtx.strokeStyle = '#c99d5a';
+  wbCtx.lineWidth = 6;
+  wbCtx.strokeRect(12, 12, 424, 232);
+  wbCtx.fillStyle = '#f5e8cc';
+  wbCtx.font = 'bold 28px Georgia, serif';
+  wbCtx.textAlign = 'center';
+  wbCtx.fillText("TOYMAKER'S LIST", 224, 56);
+  wbCtx.font = '18px Georgia, serif';
+  wbCtx.textAlign = 'left';
+  ['✓ Painted Wooden Trains — 12', '✓ Plush Scarf Teddy Bears — 9', '✓ Starlight Music Boxes — 7', '✓ Pocket Snow Globes — 14', '★ Wrap Ribbons & Wax Seals!'].forEach((t, i) => {
+    wbCtx.fillStyle = i === 4 ? '#f2cb72' : '#ebe0c9';
+    wbCtx.fillText(t, 44, 102 + i * 30);
+  });
+  const workshopBoard = finalizeTexture(wbC, 1, 1, true);
+
+  // 23. Post Office framed vintage stamp chart
+  const [psC, psCtx] = makeCanvas(320, 224);
+  psCtx.fillStyle = '#efe3c8';
+  psCtx.fillRect(0, 0, 320, 224);
+  psCtx.strokeStyle = '#6b222e';
+  psCtx.lineWidth = 5;
+  psCtx.strokeRect(10, 10, 300, 204);
+  psCtx.fillStyle = '#3a221c';
+  psCtx.font = 'bold 18px Georgia, serif';
+  psCtx.textAlign = 'center';
+  psCtx.fillText('EVERMORE ROYAL POST', 160, 38);
+  const stCols = ['#681d2a', '#183b32', '#263850', '#9b6b2b'];
+  for (let i = 0; i < 4; i++) {
+    const sx = 34 + i * 66;
+    psCtx.fillStyle = stCols[i];
+    psCtx.fillRect(sx, 62, 52, 66);
+    psCtx.strokeStyle = '#faf3e4';
+    psCtx.lineWidth = 3;
+    psCtx.strokeRect(sx + 4, 66, 44, 58);
+    psCtx.fillStyle = '#f5e8cc';
+    psCtx.font = 'bold 16px Georgia, serif';
+    psCtx.fillText('✦', sx + 26, 100);
+  }
+  psCtx.fillStyle = '#5c3b2c';
+  psCtx.font = 'italic 14px Georgia, serif';
+  psCtx.fillText('Express Dispatch · Sealed with Wax', 160, 168);
+  psCtx.fillText('Est. 1894 — Grand Christmas Square', 160, 192);
+  const postStampChart = finalizeTexture(psC, 1, 1, true);
+
+  // 24. Central Station enameled burgundy-and-gold signboard
+  const [ssC, ssCtx] = makeCanvas(512, 128);
+  ssCtx.fillStyle = '#5a1622';
+  ssCtx.fillRect(0, 0, 512, 128);
+  ssCtx.strokeStyle = '#d9b164';
+  ssCtx.lineWidth = 8;
+  ssCtx.strokeRect(8, 8, 496, 112);
+  ssCtx.fillStyle = '#f7ecd6';
+  ssCtx.font = 'bold 42px Georgia, serif';
+  ssCtx.textAlign = 'center';
+  ssCtx.fillText('CENTRAL STATION', 256, 68);
+  ssCtx.fillStyle = '#e8c47a';
+  ssCtx.font = 'italic 18px Georgia, serif';
+  ssCtx.fillText('ALPINE EXPRESS · EST. 1894', 256, 100);
+  const stationSign = finalizeTexture(ssC, 1, 1, true);
+
+  // 25. Vintage railway departure timetable board
+  const [sbC, sbCtx] = makeCanvas(320, 224);
+  sbCtx.fillStyle = '#181e27';
+  sbCtx.fillRect(0, 0, 320, 224);
+  sbCtx.strokeStyle = '#c99d5a';
+  sbCtx.lineWidth = 6;
+  sbCtx.strokeRect(8, 8, 304, 208);
+  sbCtx.fillStyle = '#e8c47a';
+  sbCtx.font = 'bold 20px Georgia, serif';
+  sbCtx.textAlign = 'center';
+  sbCtx.fillText('DEPARTURES', 160, 38);
+  sbCtx.font = '16px Georgia, serif';
+  sbCtx.textAlign = 'left';
+  [['Central Station', 'LOOP'], ['Frostbell Halt', 'NEXT'], ['Whispering Pines', '14s'], ['Clocktower Viaduct', '28s']].forEach(([n, t], i) => {
+    sbCtx.fillStyle = '#f2e8d4';
+    sbCtx.fillText(n, 24, 80 + i * 34);
+    sbCtx.fillStyle = i === 1 ? '#ffd068' : '#b8c8dc';
+    sbCtx.textAlign = 'right';
+    sbCtx.fillText(t, 294, 80 + i * 34);
+    sbCtx.textAlign = 'left';
+  });
+  const stationBoard = finalizeTexture(sbC, 1, 1, true);
+
+  // 26. Hand-painted village direction signboards
+  const makeDirSign = (text: string) => {
+    const [c, ctx] = makeCanvas(320, 64);
+    ctx.fillStyle = '#efe2c8';
+    ctx.fillRect(0, 0, 320, 64);
+    ctx.strokeStyle = '#5c3824';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(3, 3, 314, 58);
+    ctx.fillStyle = '#331c16';
+    ctx.font = 'bold 22px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 160, 33);
+    return finalizeTexture(c, 1, 1, true);
+  };
+  const squareSignLeft = makeDirSign('← Café · The Hearth');
+  const squareSignRight = makeDirSign('Express · Pond →');
+
+  // 27. Cozy tartan plaid wool texture for throws & accent pillows
+  const [plC, plCtx] = makeCanvas(128, 128);
+  plCtx.fillStyle = '#681d2a';
+  plCtx.fillRect(0, 0, 128, 128);
+  plCtx.fillStyle = 'rgba(24, 59, 50, 0.72)';
+  plCtx.fillRect(0, 24, 128, 22);
+  plCtx.fillRect(24, 0, 22, 128);
+  plCtx.fillRect(0, 88, 128, 18);
+  plCtx.fillRect(88, 0, 18, 128);
+  plCtx.fillStyle = 'rgba(232, 196, 122, 0.78)';
+  plCtx.fillRect(0, 34, 128, 3);
+  plCtx.fillRect(34, 0, 3, 128);
+  plCtx.fillRect(0, 96, 128, 2);
+  plCtx.fillRect(96, 0, 2, 128);
+  const plaidFabric = finalizeTexture(plC, 2, 2, true);
+
+  // 28. Woven coir doormat with antique snowflake crest
+  const [dmC, dmCtx] = makeCanvas(256, 128);
+  dmCtx.fillStyle = '#78563a';
+  dmCtx.fillRect(0, 0, 256, 128);
+  dmCtx.strokeStyle = '#3b2416';
+  dmCtx.lineWidth = 8;
+  dmCtx.strokeRect(8, 8, 240, 112);
+  dmCtx.strokeStyle = '#d4aa62';
+  dmCtx.lineWidth = 3;
+  dmCtx.strokeRect(20, 20, 216, 88);
+  dmCtx.fillStyle = '#f2e4c8';
+  dmCtx.font = 'bold 26px Georgia, serif';
+  dmCtx.textAlign = 'center';
+  dmCtx.textBaseline = 'middle';
+  dmCtx.fillText('EVERMORE', 128, 66);
+  const doorMat = finalizeTexture(dmC, 1, 1, true);
+
   const all = [
     cobble, cobbleBump, snowBump, woodFloor, walnutDark, roofSlate, stoneWall,
     stoneBump, brickWall, pondIce, windowLit, windowArched, clockFace,
     awningRed, awningGreen, medallion, hearthRug, paperMap, softGlow,
-    snowflakeSprite, contactShadow,
+    snowflakeSprite, contactShadow, cafeMenuBoard, cafeTileFloor,
+    hearthPainting, workshopBoard, postStampChart, stationSign, stationBoard,
+    squareSignLeft, squareSignRight, plaidFabric, doorMat,
   ];
 
   return {
@@ -580,6 +971,17 @@ export function createTextureBundle(): TextureBundle {
     softGlow,
     snowflakeSprite,
     contactShadow,
+    cafeMenuBoard,
+    cafeTileFloor,
+    hearthPainting,
+    workshopBoard,
+    postStampChart,
+    stationSign,
+    stationBoard,
+    squareSignLeft,
+    squareSignRight,
+    plaidFabric,
+    doorMat,
     dispose: () => all.forEach((t) => t.dispose()),
   };
 }

@@ -1,0 +1,1016 @@
+# CHRISTMAS EVERMORE — V4 EXPANSION & REBUILD DIRECTIVE
+## Mobile Gameplay, Cozy Audio, Day/Night, English Village Architecture, Pets, Cinema & Living New Year Atmosphere
+
+**IMPORTANT: THIS DOCUMENT EXTENDS THE EXISTING V3 REBUILD MASTER PROMPT.**
+
+All requirements and preservation rules in V3 remain active. This document adds new mandatory requirements. Do not discard, simplify, replace or silently omit any previous V3 requirements.
+
+Your responsibility is to inspect the actual current version of Christmas Evermore, understand its real architecture, and implement these additions in the correct existing project.
+
+This is an implementation assignment, not a concept-design exercise.
+
+The desired result is a much more beautiful, welcoming, alive, accessible and emotionally engaging Christmas village.
+
+The user wants to open the game and genuinely feel:
+
+**"This is the most adorable little Christmas village. I want to explore every corner."**
+
+---
+
+# 1. FIRST: VERIFY THE ACTUAL GAME VERSION
+
+Before implementation:
+
+- Inspect the actual repository, branch, commit, project structure and running game.
+- Confirm that the source code corresponds to the version the user is currently reviewing.
+- Inspect the mobile build and reproduce the broken movement joystick.
+- Inspect the actual audio implementation and current background track.
+- Inspect the current lighting and day/night architecture.
+- Inspect all building models/assets and identify repetitive architecture.
+- Inspect character accessory rendering, especially the broken hat.
+- Inspect NPC navigation, animal support, interaction systems and collision.
+- Inspect the current map and camera architecture.
+- Inspect the current cinema or video playback capabilities, if any.
+
+Important architectural distinction:
+
+If the actual project uses Phaser and an isometric 2D camera, do not invent a 3D FPP/TPP system. If the actual target build is a separate 3D version, identify its real repository and work against it.
+
+Do not mix incompatible codebases or assume features exist because they were mentioned in an earlier report.
+
+Preserve working progress. Create a rollback point or dedicated branch before major changes.
+
+---
+
+# 2. FIX THE MOBILE MOVEMENT JOYSTICK — IT MUST REALLY WORK
+
+The mobile movement circle currently appears on screen but does not properly control the character.
+
+This is a critical gameplay defect.
+
+A joystick that looks interactive but does not move the player is unacceptable.
+
+## 2.1 Movement functionality
+
+Implement a fully working touch joystick.
+
+The player must be able to:
+
+- Move forward.
+- Move backward.
+- Move left.
+- Move right.
+- Move diagonally in all four diagonal directions.
+- Walk slowly with a small drag.
+- Reach normal movement speed with a larger drag.
+- Stop immediately and naturally when the finger is released.
+
+The joystick must:
+
+- Return to its neutral position after release.
+- Reset correctly when the finger is lifted outside the joystick.
+- Handle pointer cancellation.
+- Avoid stuck movement states.
+- Prevent diagonal movement from becoming faster than straight movement.
+- Respect movement speed limits.
+- Respect the actual world coordinate system.
+- Use the same movement controller and collision rules as desktop controls.
+
+Do not directly move the player by changing screen coordinates.
+
+Route touch input into the real movement system.
+
+## 2.2 Mobile input conflicts
+
+Prevent the joystick from:
+
+- Triggering world-click movement accidentally.
+- Opening a building when the player intended to move.
+- Activating buttons behind the joystick.
+- Interfering with the map.
+- Interfering with shop menus.
+- Interfering with dialogue.
+- Interfering with inventory or cinema controls.
+
+Support multiple simultaneous touches.
+
+For example, the player should be able to move with one thumb while using another finger to operate an appropriate interface control.
+
+Handle device rotation and viewport resizing.
+
+## 2.3 Joystick appearance
+
+Redesign its appearance to match the Evermore identity.
+
+Use:
+
+- Soft frosted-glass or parchment-like base.
+- Elegant ivory and muted gold accents.
+- A beautiful circular thumb control.
+- Subtle active feedback.
+- Appropriate transparency.
+- Clear visual boundaries.
+- Comfortable thumb positioning.
+
+It must not be oversized or cover important game content.
+
+Respect mobile safe areas, rounded corners and notches.
+
+## 2.4 Required mobile tests
+
+Test on an actual touch device, not only with a desktop mouse:
+
+1. Move forward.
+2. Move backward.
+3. Move left and right.
+4. Move diagonally.
+5. Release and confirm that movement stops.
+6. Drag outside the joystick.
+7. Lift the finger outside its boundary.
+8. Use two fingers simultaneously.
+9. Open and close interfaces while moving.
+10. Move against walls, trees and buildings.
+11. Enter and exit buildings.
+12. Rotate or resize the device.
+
+**Acceptance criterion:** A first-time mobile player can move naturally in every direction. The character responds immediately, stops on release and cannot pass through solid objects.
+
+Provide an actual mobile test recording.
+
+---
+
+# 3. REPLACE THE BACKGROUND MUSIC WITH GENTLE INSTRUMENTAL JINGLE BELLS
+
+The current background music is not suitable.
+
+Replace it with a sweet, gentle and mellow instrumental arrangement of **Jingle Bells**.
+
+The composition should be recognizable, but the overall feeling must be soft, cozy, magical and nostalgic.
+
+## 3.1 Musical direction
+
+Use a combination of:
+
+- Soft felt piano.
+- Delicate music-box or celesta accents.
+- Gentle strings.
+- Very soft sleigh bells.
+- Warm bass.
+- Calm rhythmic accompaniment.
+- Subtle melodic embellishments.
+
+The result should sound like a classic Christmas storybook village.
+
+Avoid:
+
+- Loud jingling.
+- Aggressive percussion.
+- EDM beats.
+- Fast, childish or chaotic arrangements.
+- Harsh brass.
+- Repetitive sound effects.
+- Sudden volume changes.
+
+The player should be able to wander around the village while comfortably listening to the soundtrack for a long time.
+
+## 3.2 Audio rights
+
+Use:
+
+- An original arrangement.
+- A verified public-domain arrangement or recording.
+- An appropriately licensed audio asset.
+
+Although Jingle Bells is a public-domain composition, a modern recording or arrangement may have separate rights.
+
+Do not use an unlicensed commercial recording.
+
+Keep a record of the audio asset and its rights basis.
+
+If no suitable recording is available, create or implement an original permitted instrumental arrangement.
+
+## 3.3 Audio implementation
+
+- Replace the existing background track.
+- Prevent overlapping duplicate music.
+- Add smooth fade-in and fade-out.
+- Ensure seamless looping.
+- Maintain comfortable volume.
+- Preserve the soundtrack across scene transitions according to the audio design.
+- Coordinate the global soundtrack with the radio room and cinema.
+- Do not allow radio music and global background music to play at full volume simultaneously by mistake.
+
+**Acceptance criterion:** The actual game plays the intended gentle instrumental Christmas soundtrack, with no duplicate audio or abrupt transitions.
+
+---
+
+# 4. INDEPENDENT WINTER AMBIENCE — SNOW AND COLD WEATHER SOUNDS
+
+Add an independent toggle for the ambient sound of the winter environment.
+
+Music and environmental ambience must NOT be controlled by one shared on/off switch.
+
+## 4.1 Separate settings
+
+Provide separate controls:
+
+- Background Music.
+- Winter Ambience.
+- Sound Effects.
+- Master Volume, if supported.
+
+The player must be able to:
+
+- Hear music without winter ambience.
+- Hear winter ambience without music.
+- Hear both.
+- Turn both off.
+
+These settings must be easy to find and understand on both desktop and mobile.
+
+## 4.2 Winter ambience design
+
+Use subtle layers:
+
+- Gentle winter wind.
+- Soft snowfall ambience.
+- Distant wind around buildings.
+- Quiet outdoor air.
+- Subtle snow movement.
+- Occasional delicate distant bells.
+- Soft interior-to-exterior ambience transitions.
+
+Avoid constant harsh wind or repetitive noisy loops.
+
+## 4.3 Location-aware ambience
+
+Each location should have an appropriate acoustic identity.
+
+**Village Square:** Gentle winter wind, subtle distant activity and soft bells.
+
+**Residential Streets:** Quiet winter air and occasional domestic ambience.
+
+**Enchanted Forest:** Soft wind through trees and restrained natural sounds.
+
+**Frozen Lake:** More open winter ambience.
+
+**Sugarplum Café:** Warm interior sounds, cups, coffee preparation and subtle conversation.
+
+**The Hearth:** Fireplace crackling and intimate room tone.
+
+**Toymaker's Workshop:** Paper, tools, wood and gentle crafting sounds.
+
+**Central Station:** Clock, distant train, station ambience and platform sounds.
+
+**Cinema:** Quiet foyer atmosphere and dedicated film audio during screenings.
+
+Sound levels must transition naturally when entering and exiting interiors.
+
+**Acceptance criterion:** Music and winter ambience can be independently switched off and on, and the correct audio sources remain active in each location.
+
+---
+
+# 5. REAL DAY AND NIGHT SYSTEM
+
+Add a clear, beautiful Day/Night toggle to the game interface.
+
+The player must be able to switch between a winter daytime village and a magical Christmas night.
+
+This must create real environmental differences, not merely a blue overlay.
+
+## 5.1 Daytime appearance
+
+During the day:
+
+- The sky feels bright, crisp and wintry.
+- Snow has soft daylight highlights.
+- Buildings remain clearly visible.
+- Artificial exterior lights are off or subdued.
+- Street lanterns are not glowing unnecessarily.
+- Shop window lights are reduced.
+- The village feels peaceful, fresh and inviting.
+
+## 5.2 Nighttime appearance
+
+At night:
+
+- The sky becomes a deep winter blue.
+- Subtle stars may appear.
+- Street lamps turn on.
+- Shop signs and lanterns illuminate.
+- Building windows glow warm amber.
+- Station lights turn on.
+- Christmas tree lights become more prominent.
+- Decorations emit subtle warm light.
+- Snow catches some of the warm illumination where supported.
+- The village feels magical, cozy and welcoming.
+
+Do not make night so dark that navigation or interactions become difficult.
+
+## 5.3 Lighting behaviour
+
+Lights must respond correctly to the selected state.
+
+Examples:
+
+- Day: exterior lamps off.
+- Night: exterior lamps on.
+- Day: decorative shop lights subdued.
+- Night: shop windows glow warmly.
+- Day: station lighting reduced.
+- Night: station hall and platform lamps illuminate.
+- Day: Christmas tree lights subdued.
+- Night: tree lights become a visual focal point.
+
+Indoor fireplaces and essential interior lights can remain active in both states.
+
+Use actual lighting, emissive materials or suitable scene effects supported by the real engine.
+
+Do not claim to have implemented physical 3D lighting if the actual engine uses a 2D/isometric rendering system.
+
+## 5.4 Smooth transitions
+
+- Use smooth transitions between states.
+- Avoid sudden full-screen colour changes.
+- Avoid flickering.
+- Preserve player position and movement.
+- Do not reset NPCs, train state, inventory or open gameplay state.
+- Update ambient audio where appropriate.
+- Ensure mobile and desktop controls both work.
+
+## 5.5 Subtle differences
+
+Introduce small day/night variations:
+
+- Different NPC routines.
+- Warmer café windows at night.
+- More prominent lanterns.
+- A magical village square at night.
+- A slightly calmer atmosphere in residential streets.
+- A few special nighttime NPC moments.
+
+Do not make the day/night switch a system that skips or breaks other activities.
+
+**Acceptance criterion:** The same village locations must be visually distinguishable between day and night. Lights must behave correctly, and gameplay must remain intact.
+
+---
+
+# 6. MORE ARCHITECTURAL DIVERSITY — CLASSIC ENGLISH VILLAGE AND OLD CASTLE CHARACTER
+
+The town still feels too repetitive.
+
+Buildings must not all look like the same generic house with different colours.
+
+Create a much richer architectural identity inspired by classic English villages, historic cottages, English manors and charming old castle-like buildings.
+
+## 6.1 Desired style
+
+Use:
+
+- Historic English stone cottages.
+- Half-timbered houses.
+- Cream plaster facades.
+- Brick Victorian storefronts.
+- Steep slate or shingle roofs.
+- Snow-covered chimneys.
+- Dormer windows.
+- Bay windows.
+- Leaded glass.
+- Stone archways.
+- Wrought-iron details.
+- Small turrets.
+- Decorative gables.
+- Timber porches.
+- Warm amber windows.
+- Beautiful painted doors.
+- Hanging shop signs.
+- Window boxes and wreaths.
+
+The result should feel like a charming, inhabited English Christmas village.
+
+Not a dark fortress.
+
+Not a generic fantasy castle.
+
+Not a row of cloned buildings.
+
+## 6.2 Different building families
+
+Create actual architectural differences between:
+
+1. Small timber-framed cottages.
+2. Stone English cottages.
+3. Brick Victorian shops.
+4. Tall narrow storefronts.
+5. Historic manor-like buildings.
+6. Compact turreted houses.
+7. Larger public halls.
+8. Workshop-style buildings with tall chimneys.
+9. Station architecture.
+10. A distinctive cinema building.
+
+For each building vary:
+
+- Width.
+- Height.
+- Roof silhouette.
+- Roof pitch.
+- Chimney position.
+- Window layout.
+- Door style.
+- Wall material.
+- Trim.
+- Exterior lighting.
+- Decorations.
+- Footprint and facade composition.
+
+Changing only colour does not count as architectural variation.
+
+## 6.3 Optional new location: Evermore Old Hall
+
+Where space and world design allow, add a compact historic manor or castle-inspired hall.
+
+It should contain a cozy interior such as:
+
+- A little reading room.
+- A winter memory gallery.
+- A community wish wall.
+- A New Year celebration corner.
+
+Make it visually memorable without overwhelming the village.
+
+## 6.4 Architectural quality checks
+
+- Buildings must be recognizable by silhouette.
+- Roofs, windows, doors and chimneys must be properly attached.
+- Snow must follow roof shapes.
+- Collision and navigation must remain correct.
+- No decorative geometry should block entrances.
+- Lighting must work in both day and night modes.
+
+**Acceptance criterion:** A collection of exterior screenshots should make it immediately obvious that the buildings have different architectural identities.
+
+---
+
+# 7. FIX THE HAT RENDERING BUG
+
+The current hat looks like a line across the character's face instead of a real hat on the head.
+
+Diagnose the actual rendering or attachment problem.
+
+Inspect:
+
+- Asset or model.
+- Attachment point.
+- Character head hierarchy.
+- Local position and rotation.
+- Scale.
+- Render depth.
+- UV mapping and material.
+- Hair/head interaction.
+- Character facing direction.
+- Camera mode.
+
+Do not merely move a texture or paint over the face.
+
+## If the actual game uses a 3D rig:
+
+- Attach the hat to the correct head bone or socket.
+- Position it above the hair.
+- Make it follow head rotation.
+- Avoid clipping into hair, face or forehead.
+- Support different hairstyles where possible.
+
+## If the actual game uses an isometric 2D character:
+
+- Use a correctly designed hat sprite/layer.
+- Align it to the head in every supported facing direction.
+- Use correct depth ordering.
+- Never draw a horizontal line across the face as a substitute.
+- Keep the actual face appearance unchanged.
+
+## Independent customization
+
+Changing the hat must not change:
+
+- Face.
+- Skin colour.
+- Hair colour.
+- Hairstyle.
+- Eyes.
+- Clothing.
+
+Test front, side, back, walking, turning, greeting and all relevant character variants.
+
+**Acceptance criterion:** The hat must look like a properly fitted hat from every relevant viewing direction. The face must remain unchanged.
+
+---
+
+# 8. ADD ADORABLE DOGS AND CATS TO THE VILLAGE
+
+The town needs small, charming animals that make it feel alive.
+
+Add a few dogs and cats with distinct appearances and behaviours.
+
+They must be living characters, not static decoration.
+
+## 8.1 Animal personalities
+
+Possible examples:
+
+- A fluffy little dog near the village square.
+- A sleepy cat near the café.
+- A curious cat wandering through a residential lane.
+- A small dog resting near an NPC's home.
+
+Give them:
+
+- Distinct fur colours and markings.
+- Recognizable silhouettes.
+- Natural movement.
+- Resting spots.
+- Cozy beds or blankets.
+- A small identity/personality where appropriate.
+
+Avoid filling the entire town with animals.
+
+## 8.2 Animal behaviour
+
+Animals should be able to:
+
+- Walk around.
+- Wander within their area.
+- Pause.
+- Sniff the ground.
+- Look around.
+- Sit.
+- Lie down.
+- Curl up and sleep.
+- Stretch and wake up.
+- React to nearby characters.
+- Move to a cozy resting spot.
+
+They must not:
+
+- Walk through walls.
+- Walk through furniture.
+- Enter unsafe railway areas.
+- Block important entrances.
+- Teleport between states.
+- Perform identical synchronized animations.
+
+Use appropriate navigation, collision and animation transitions.
+
+## 8.3 Petting interaction
+
+The player must be able to pet friendly animals.
+
+Complete flow:
+
+1. Approach the animal.
+2. Display a clear contextual interaction prompt.
+3. Choose Pet.
+4. Character faces the animal.
+5. Player performs a visible petting gesture.
+6. Animal reacts naturally.
+7. Show a small satisfying feedback moment.
+8. Return both characters to idle.
+
+Dog reactions:
+
+- Tail wagging.
+- Happy leaning.
+- Sitting excitedly.
+- Gentle friendly movement.
+
+Cat reactions:
+
+- Blinking.
+- Leaning into the hand.
+- Purring.
+- Stretching.
+- Curling up again.
+
+Sleeping animals may remain asleep. Busy animals can move away gently.
+
+Do not introduce complicated hunger or survival mechanics. This is a cozy game, not another chore system.
+
+## 8.4 Optional extra details
+
+- Pet beds near fireplaces.
+- Water bowls.
+- Blankets.
+- A small treat interaction.
+- NPCs reacting to their pets.
+- Petting memories in the journal.
+- Cute photo opportunities.
+
+**Acceptance criterion:** Dogs and cats roam, rest, sleep, wake and respond differently to petting. They remain within safe navigation areas.
+
+---
+
+# 9. NEW LOCATION: EVERMORE CHRISTMAS CINEMA
+
+Create a complete, beautiful, cozy village cinema.
+
+It must be a real explorable location where players can enter, sit and watch a Christmas film.
+
+It must not be a static screen inside an empty room.
+
+## 9.1 Exterior design
+
+Create an old English village picture house:
+
+- Elegant vintage marquee.
+- Warm decorative bulbs.
+- Cinema name sign.
+- Christmas film posters.
+- Ticket window.
+- Festive wreaths.
+- Snow-covered entrance.
+- Warm light spilling onto the street.
+- A beautiful display of current screenings.
+
+The cinema must have a recognizable silhouette.
+
+## 9.2 Foyer design
+
+Include:
+
+- Ticket counter.
+- Screening board.
+- Framed movie posters.
+- Vintage wall lights.
+- Carpet runner.
+- Waiting area.
+- Small concessions counter.
+- Popcorn and sweets display where feasible.
+- Festive decorations.
+- Beautiful warm material details.
+- Appropriate queue and navigation areas.
+
+## 9.3 Auditorium
+
+Create a complete interior with:
+
+- Proper projection screen.
+- Rows of upholstered seats.
+- Clear aisles.
+- Correct seat spacing.
+- Soft aisle lighting.
+- Warm wall sconces.
+- Detailed walls and ceiling.
+- Projector booth or visible projection device.
+- Appropriate acoustic treatment.
+- Screen glow.
+- Small dust particles only if performance permits.
+
+The room must be atmospheric but navigable.
+
+## 9.4 Complete cinema gameplay
+
+1. Player approaches cinema.
+2. Current screening is visible.
+3. Player enters the foyer.
+4. Player selects a Christmas screening.
+5. Price, if any, is visible before confirmation.
+6. Player confirms.
+7. Selection menu closes.
+8. Player enters the auditorium.
+9. Player chooses a seat.
+10. Character walks to the seat.
+11. Character sits with correct orientation and camera position.
+12. Film starts.
+13. Player can pause, resume and exit.
+14. Player can stand up and leave.
+15. Normal gameplay controls return correctly.
+
+No teleporting through walls.
+
+No invisible seats.
+
+No menus trapping the player.
+
+## 9.5 Film content and copyright
+
+Use only:
+
+- Original Christmas short films.
+- Verified public-domain films.
+- Properly licensed video content.
+
+Do not embed copyrighted commercial Christmas films without permission.
+
+Possible original short-film ideas:
+
+- A little robin finding a warm home.
+- A lost present finding its recipient.
+- A little snowflake's first winter.
+- A village preparing for New Year.
+- A train carrying an important letter.
+- A child's wish becoming true through kindness.
+
+If a complete film is not available, create a real short original animated screening using permitted content.
+
+Do not claim that a full movie library exists if the game contains only one short film.
+
+## 9.6 Cinema audio and controls
+
+- Play and pause.
+- Correct film aspect ratio.
+- Subtitles/captions where dialogue exists.
+- Independent volume control where possible.
+- Audio priority over normal background music.
+- Smooth exit.
+- Graceful playback failure handling.
+- Responsive layout on supported mobile devices.
+
+**Acceptance criterion:** The player can enter the cinema, inspect the foyer, select a screening, sit down, watch an actual permitted Christmas video/animation, pause it, resume it, stand and leave.
+
+---
+
+# 10. NEW YEAR ATMOSPHERE — HOPE, JOY, WISHES AND THE FEELING OF NEW BEGINNINGS
+
+This request is not simply about adding Happy New Year signs.
+
+The feeling of hope, joy, dreams, wishes, friendship and new beginnings must exist throughout the world.
+
+Especially inside the buildings.
+
+## 10.1 Visual atmosphere
+
+Introduce details such as:
+
+- Handwritten wishes.
+- New Year cards.
+- Small ribbons and stars.
+- Warm candlelight.
+- Paper snowflakes.
+- Memory notes.
+- Handmade gifts.
+- Village celebration decorations.
+- Community notice boards.
+- New Year clock details.
+- Small displays of personal memories.
+- Hopeful window decorations.
+
+Do not cover every surface with text.
+
+Tell stories through physical objects and thoughtful environmental composition.
+
+## 10.2 Location-specific emotional details
+
+**Sugarplum Café**
+- A New Year menu card.
+- Handwritten wishes.
+- Beautifully prepared tables.
+- A feeling of friends gathering.
+
+**The Hearth**
+- Memory wall.
+- Books.
+- Letters.
+- Warm blankets.
+- A cozy place to sit quietly.
+
+**Toymaker's Workshop**
+- Handmade gifts.
+- Notes from children.
+- A board of presents waiting to be delivered.
+
+**Central Station**
+- Travellers carrying parcels.
+- Winter travel posters.
+- A cozy "Home for the Holidays" detail.
+
+**Post Office**
+- New Year cards.
+- Letters.
+- Parcels.
+- Stamps and warm handwritten messages.
+
+**Radio Room**
+- A calm evening playlist.
+- A little request-note box.
+- Cozy music-listening space.
+
+**Dance Room**
+- A small New Year celebration corner.
+- Festive lights.
+- Group dancing.
+
+**Cinema**
+- A special winter friendship or new-beginnings screening.
+
+**Player's Home**
+- A memory shelf.
+- Gifts received.
+- Small keepsakes.
+- A place to display personal achievements and memories.
+
+## 10.3 Wishing interactions
+
+Where the game supports it:
+
+- The player can write a wish.
+- Choose a prompt or write a short personal message.
+- Attach the wish to a community tree or board.
+- Send a New Year greeting to an NPC.
+- Receive a warm response.
+- Keep a personal wish in the journal.
+
+Protect private messages.
+
+Do not expose player-written content to other users by default.
+
+## 10.4 NPC emotional life
+
+NPCs can:
+
+- Prepare gifts.
+- Write cards.
+- Gather near the tree.
+- Exchange presents.
+- Carry parcels.
+- Talk about hopes or dreams.
+- Prepare for a small celebration.
+- React warmly to greetings.
+
+Avoid making every NPC repeat the same generic dialogue.
+
+## 10.5 Gentle village celebration
+
+Add a small, optional New Year moment:
+
+- Warm lights across the square.
+- NPCs gathering.
+- Central Christmas tree illumination.
+- Soft instrumental music.
+- A gentle bell.
+- Characters cheering or clapping.
+- Subtle celebration particles or safe visual effects.
+
+The player can join or simply watch.
+
+The objective is warmth and belonging, not another mandatory quest.
+
+---
+
+# 11. MOBILE, AUDIO, DAY/NIGHT AND WORLD SYSTEMS MUST WORK TOGETHER
+
+Do not implement the features as isolated modules.
+
+Verify these combinations:
+
+- Mobile joystick continues working after changing day/night.
+- Mobile controls do not overlap the map, cinema or shop controls.
+- The music toggle and winter ambience toggle remain independent in every location.
+- Cinema playback takes priority over normal background music.
+- Radio-room playback does not create duplicate music.
+- Night lighting works in the cinema, station, shops and homes.
+- Pets remain visible in daytime and nighttime.
+- Map and accessories remain visually correct in both lighting states.
+- Settings do not reset the player position or inventory.
+- Opening a modal correctly locks movement when appropriate.
+- Closing it restores movement correctly.
+
+---
+
+# 12. PLAYER-FRIENDLY DESIGN — DO NOT TURN THESE FEATURES INTO MORE BORING TASKS
+
+The game already feels too much like a collection of disconnected tasks.
+
+Do not add more buttons without improving the actual experience.
+
+The world should invite discovery.
+
+Examples:
+
+- A soft melody leads the player toward the radio room.
+- A cat sleeping by the window invites the player to pet it.
+- A dog wanders toward a snowy resting spot.
+- A warm cinema marquee catches the player's attention.
+- The station bell rings when a train is arriving.
+- Warm lights guide the player through the village at night.
+- A New Year wish board shows a new community moment.
+- A shopkeeper waves from a window.
+
+Activities must be discoverable, optional and rewarding.
+
+Use the following gameplay structure:
+
+**Invitation → Curiosity → Clear interaction → Hands-on activity → Visible result → Emotional feedback → Optional next discovery.**
+
+Do not create a long tutorial.
+
+Teach the player naturally when an action becomes relevant.
+
+---
+
+# 13. IMPLEMENTATION ORDER
+
+Work in controlled phases:
+
+### Phase 1 — Reproduce and repair mobile joystick
+Fix touch handling, movement mapping, multi-touch, collision and release behaviour.
+
+### Phase 2 — Audio redesign
+Replace music with permitted gentle instrumental Jingle Bells. Add independent music, ambience and effects controls.
+
+### Phase 3 — Day/night cycle
+Implement a real world state and synchronized lighting.
+
+### Phase 4 — Architectural transformation
+Vary building silhouettes and introduce old English manor/castle-inspired buildings where appropriate.
+
+### Phase 5 — Character hat repair
+Correct the asset/rig/rendering attachment and verify all character appearance systems independently.
+
+### Phase 6 — Village animals
+Add roaming dogs and cats, resting spots, sleeping/waking and petting interactions.
+
+### Phase 7 — Christmas cinema
+Build exterior, foyer, auditorium, real permitted screening playback, seats and exit flow.
+
+### Phase 8 — New Year atmosphere
+Add wishes, memories, cards, interior details and optional social moments.
+
+### Phase 9 — Integration and regression
+Verify all systems work together on supported mobile and desktop devices.
+
+### Phase 10 — Final playable delivery
+Build the actual game, inspect the rendered result, test all relevant player journeys and deliver a playable version when supported.
+
+Do not stop after writing this plan.
+
+Execute the phases and maintain an implementation ledger.
+
+---
+
+# 14. RELEASE-BLOCKING ACCEPTANCE MATRIX
+
+Every requirement below must be reported separately.
+
+| Requirement | Evidence required |
+|---|---|
+| Mobile joystick movement | Real touch-device recording |
+| Movement stops on release | Real touch-device recording |
+| Multi-touch works | Touch test with joystick and UI control |
+| Jingle Bells music | Actual in-game listening check |
+| Music toggle | Demonstrated independently |
+| Winter ambience toggle | Demonstrated independently |
+| Day/night button | Day/night screenshots and gameplay |
+| Night lamps | Visible street, shop and station lights |
+| Daytime appearance | Artificial lights subdued as designed |
+| Different building architecture | Exterior comparison screenshots |
+| Old English manor/castle style | Actual in-game building views |
+| Hat bug fixed | Front/side/back and walking review |
+| Dogs and cats | Roaming, sleeping, waking and petting recording |
+| Cinema exterior | Actual gameplay screenshot |
+| Cinema foyer/auditorium | Actual gameplay screenshots |
+| Cinema playback | Real permitted film playback recording |
+| Cinema seating | Sit, watch, pause and leave walkthrough |
+| New Year atmosphere | Evidence from multiple interiors and the village square |
+| Mobile UX | Real phone-sized view with no control overlap |
+| Regression | Existing features still pass after changes |
+
+Status must use:
+
+- IMPLEMENTED.
+- AUTOMATED-TESTED.
+- VISUALLY-VERIFIED.
+- GAMEPLAY-VERIFIED.
+- BLOCKED.
+- NOT STARTED.
+
+Never claim completion without evidence.
+
+---
+
+# 15. FINAL EXPERIENCE STANDARD
+
+Christmas Evermore should feel like a classic English Christmas village filled with warmth, life, hope, music, friendship and tiny delightful discoveries.
+
+The player should be able to:
+
+- Walk naturally on mobile.
+- Enjoy a gentle instrumental Christmas soundtrack.
+- Turn winter ambience on or off independently.
+- Switch between a beautiful snowy day and a glowing Christmas night.
+- Discover different architectural styles and charming old English buildings.
+- Meet adorable dogs and cats.
+- Pet them and watch them sleep or wander.
+- Visit a cozy village cinema and watch a permitted Christmas story.
+- Discover New Year wishes and handwritten memories.
+- Explore beautiful, detailed interiors.
+- Enjoy a village that feels alive without being forced into a checklist.
+
+Do not solve this assignment by adding a collection of decorative buttons.
+
+Make the systems real, connected, accessible and delightful.
+
+Do not claim that anything is visually complete without inspecting the actual rendered game.
+
+Do not silently defer a requirement.
+
+**The intended reaction is: "WOW. I want to stay in this village."**

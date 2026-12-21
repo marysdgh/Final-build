@@ -292,7 +292,7 @@ export function createSnowGlobeAssembly(textures: TextureBundle, isSoftwareGl: b
   domeMesh.renderOrder = 25;
   root.add(domeMesh);
 
-  // Subtle dark contact vignette shadow ring under the pedestal on the table
+  // Subtle dark contact vignette shadow ring grounded on the static parlor tabletop
   const baseShadow = new THREE.Mesh(
     new THREE.PlaneGeometry(118, 118),
     new THREE.MeshBasicMaterial({
@@ -304,10 +304,11 @@ export function createSnowGlobeAssembly(textures: TextureBundle, isSoftwareGl: b
   );
   baseShadow.rotation.x = -Math.PI / 2;
   baseShadow.position.y = -20.4;
-  root.add(baseShadow);
 
-  // 5. Atmospheric Victorian Parlor Tabletop & Blurred Candlelit Backdrop (exterior mode only)
+  // 5. Atmospheric Victorian Parlor Tabletop & Blurred Candlelit Backdrop (STRICTLY STATIC — never inside globe.root!)
   const parlorGroup = new THREE.Group();
+  parlorGroup.name = 'evermore_static_parlor';
+  parlorGroup.add(baseShadow);
 
   // Very wide circular dark walnut parlor table so edges recede softly into darkness
   const tableMat = new THREE.MeshStandardMaterial({
@@ -320,8 +321,6 @@ export function createSnowGlobeAssembly(textures: TextureBundle, isSoftwareGl: b
   tabletop.position.set(0, -22.5, -18);
   tabletop.receiveShadow = true;
   parlorGroup.add(tabletop);
-
-  // Seamless dark atmospheric background — no hard vertical cylinder edges!
 
   // Soft out-of-focus glowing Victorian window panes in upper right background (matching reference!)
   const makeGlowPane = (x: number, y: number, z: number, w: number, h: number, op: number, col = '#ffbe66') => {
@@ -360,7 +359,7 @@ export function createSnowGlobeAssembly(textures: TextureBundle, isSoftwareGl: b
   for (const [bx, by, bz, bs, col, op] of bokehCoords) {
     makeGlowPane(bx, by, bz, bs * 1.9, bs * 1.9, op, col);
   }
-  root.add(parlorGroup);
+  root.name = 'evermore_globe_moving_root';
 
   const setExteriorOpacity = (factor: number) => {
     const f = Math.max(0, Math.min(1, factor));
