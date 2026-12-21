@@ -765,6 +765,29 @@ export function getVillageTreePositions(): Array<[number, number, number]> {
 }
 
 /**
+ * Single authoritative physical anchor for the Christmas Radio Parlour pavilion.
+ * Shared across the 3D builder (newDestinations.ts), collider, interactable, and canonical arrival.
+ */
+export const RADIO_PARLOUR_ANCHOR = {
+  x: 10.6,
+  z: -2.0,
+  rotationY: -Math.PI * 0.48,
+  arrivalOffset: 2.2,
+  interactionRadius: 2.8,
+} as const;
+
+const RADIO_ROOM_ARRIVAL_X = Number(
+  (RADIO_PARLOUR_ANCHOR.x + Math.sin(RADIO_PARLOUR_ANCHOR.rotationY) * RADIO_PARLOUR_ANCHOR.arrivalOffset).toFixed(2)
+);
+const RADIO_ROOM_ARRIVAL_Z = Number(
+  (RADIO_PARLOUR_ANCHOR.z + Math.cos(RADIO_PARLOUR_ANCHOR.rotationY) * RADIO_PARLOUR_ANCHOR.arrivalOffset).toFixed(2)
+);
+// Player forward vector is (-sin(yaw), 0, -cos(yaw)); compute yaw facing straight at pavilion center
+const RADIO_ROOM_ARRIVAL_YAW = Number(
+  Math.atan2(-(RADIO_PARLOUR_ANCHOR.x - RADIO_ROOM_ARRIVAL_X), -(RADIO_PARLOUR_ANCHOR.z - RADIO_ROOM_ARRIVAL_Z)).toFixed(4)
+);
+
+/**
  * SINGLE CANONICAL LOCATION REGISTRY — authoritative source of truth for world arrival coordinates,
  * Map Guide pins, destination metadata, fast-travel targets, stations, and future expansions.
  */
@@ -777,7 +800,7 @@ export const EVERMORE_LOCATIONS: CanonicalLocation[] = [
   { id: 'station', name: 'Central Station', x: 21.8, z: -9.0, yaw: -Math.PI / 2, desc: 'Covered platform & Alpine Express', category: 'station', available: true, stationId: 'st_central' },
   { id: 'pond', name: 'Frostbell Pond', x: 4.8, z: 13.4, yaw: -Math.PI / 2, desc: 'Frozen skating pond & pier bench', category: 'nature', available: true },
   { id: 'gift_shop', name: 'Evermore Gift Shop', x: -3.5, z: 8.6, yaw: 1.12, desc: 'Custom wrapped boutique gifts', category: 'building', available: true },
-  { id: 'radio_room', name: 'The Radio Room', x: 4.6, z: 4.2, yaw: 0.72, desc: 'Holly Gramophone & seasonal broadcasts', category: 'activity', available: true },
+  { id: 'radio_room', name: 'The Radio Room', x: RADIO_ROOM_ARRIVAL_X, z: RADIO_ROOM_ARRIVAL_Z, yaw: RADIO_ROOM_ARRIVAL_YAW, desc: 'Holly Gramophone & seasonal broadcasts', category: 'activity', available: true },
   { id: 'notice', name: 'Notice Board', x: 3.8, z: 9.2, yaw: 0, desc: 'Village quests, bulletins & Pip', category: 'activity', available: true },
   { id: 'dance', name: 'Dance Hall', x: 8.2, z: 7.2, yaw: -1.42, desc: 'Evergreen swing & festive dances', category: 'activity', available: true },
   { id: 'conservatory', name: 'Winter Conservatory', x: -2.2, z: -8.3, yaw: 0, desc: 'Frosted botanical glasshouse', category: 'nature', available: true },
@@ -934,15 +957,15 @@ export function buildWorldColliders(): BoxCollider[] {
     label: 'Winter Conservatory',
   });
 
-  // Radio Parlour kiosk (10.6, -2.0)
+  // Radio Parlour kiosk anchored to RADIO_PARLOUR_ANCHOR
   c.push({
     id: 'radio_parlour',
-    minX: 10.6 - 1.15,
-    maxX: 10.6 + 1.15,
+    minX: RADIO_PARLOUR_ANCHOR.x - 1.15,
+    maxX: RADIO_PARLOUR_ANCHOR.x + 1.15,
     minY: 0,
     maxY: 2.6,
-    minZ: -2.0 - 1.15,
-    maxZ: -2.0 + 1.15,
+    minZ: RADIO_PARLOUR_ANCHOR.z - 1.15,
+    maxZ: RADIO_PARLOUR_ANCHOR.z + 1.15,
     solidForPlayer: true,
     solidForCamera: true,
     label: 'Radio Parlour',
@@ -1652,10 +1675,10 @@ export function buildInteractables(): InteractableDef[] {
       kind: 'radio',
       label: 'Christmas Radio Parlour',
       promptAction: 'Tune vintage radio & vinyls',
-      x: 10.6,
+      x: RADIO_PARLOUR_ANCHOR.x,
       y: 1.0,
-      z: -2.0,
-      radius: 2.8,
+      z: RADIO_PARLOUR_ANCHOR.z,
+      radius: RADIO_PARLOUR_ANCHOR.interactionRadius,
     },
     {
       id: 'i_dance_hall',

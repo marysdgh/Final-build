@@ -4,6 +4,7 @@ import { DressingMats, makeGarlandSwag } from './interiorDressing';
 import { GiftShopStage, GiftShopWrapOptions, GiftSize, SnowmanState } from '../types';
 import { DEFAULT_SNOWMAN, GIFT_SIZE_META } from '../avatarLogic';
 import { createCharacterRig, CharacterRig } from './avatarBuilder';
+import { RADIO_PARLOUR_ANCHOR } from '../worldData';
 
 export interface NewDestinationHandles {
   updateSnowman: (state: SnowmanState) => void;
@@ -191,8 +192,8 @@ export function buildNewDestinations(
 
   // ── 2. CHRISTMAS RADIO PARLOUR PAVILION (10.6, 0, -2.0) ──
   const radioG = new THREE.Group();
-  radioG.position.set(10.6, 0, -2.0);
-  radioG.rotation.y = -Math.PI * 0.48;
+  radioG.position.set(RADIO_PARLOUR_ANCHOR.x, 0, RADIO_PARLOUR_ANCHOR.z);
+  radioG.rotation.y = RADIO_PARLOUR_ANCHOR.rotationY;
   const rDeck = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.16, 3.6), mats.darkWoodMat);
   rDeck.position.y = 0.08;
   const rRug = new THREE.Mesh(

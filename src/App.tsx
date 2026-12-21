@@ -530,47 +530,57 @@ export default function App() {
 
       {/* TITLE / EXTERIOR SNOW GLOBE SHOWCASE OVERLAY */}
       {hud.stage === 'globe' && (
-        <div className="pointer-events-none fixed inset-0 z-20 flex flex-col items-center justify-between px-6 py-4 md:py-5">
-          <div className="text-center">
-            <h1
-              className="font-display text-4xl font-semibold tracking-[0.18em] text-[#f5ecd9] md:text-6xl"
-              style={{ textShadow: '0 6px 28px rgba(6, 10, 18, 0.92)' }}
-            >
+        <div
+          className="pointer-events-none fixed inset-0 z-20 flex h-[100dvh] flex-col items-center justify-between px-5 sm:px-8"
+          style={{
+            paddingTop: 'max(1rem, env(safe-area-inset-top))',
+            paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+            background:
+              'radial-gradient(ellipse 68% 62% at 50% 52%, transparent 52%, rgba(7, 11, 20, 0.42) 100%)',
+          }}
+        >
+          <header className="flex flex-col items-center text-center">
+            <div className="mb-1 flex items-center gap-3 text-[#d9ba82]/80" aria-hidden="true">
+              <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#d9ba82]/75 sm:w-12" />
+              <span className="text-[11px] leading-none">✦</span>
+              <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#d9ba82]/75 sm:w-12" />
+            </div>
+            <h1 className="evermore-title-champagne font-display text-4xl font-semibold leading-none tracking-[0.22em] sm:text-5xl md:text-6xl">
               EVERMORE
             </h1>
             <p
-              className="mt-1 text-xs italic tracking-wide text-[#e5d5b6] md:text-sm"
-              style={{ textShadow: '0 2px 14px rgba(6, 10, 18, 0.92)' }}
+              className="mt-1.5 text-xs italic tracking-[0.06em] text-[#eadbc0] sm:text-[13px] md:text-sm"
+              style={{ textShadow: '0 2px 14px rgba(5, 9, 18, 0.92)' }}
             >
               A Little World of Christmas Magic
             </p>
-          </div>
+          </header>
 
           <div className="pointer-events-auto flex flex-col items-center gap-2">
-            <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
               <button
                 type="button"
                 data-start="true"
                 onClick={() => engineRef.current?.enterVillage()}
-                className="evermore-btn-burgundy rounded-md px-8 py-3 font-display text-xl font-semibold tracking-wider text-[#f7eedf]"
+                className="evermore-btn-burgundy min-h-[46px] rounded-md px-8 py-2.5 font-display text-xl font-semibold tracking-[0.09em] text-[#faf2e3] sm:px-9 sm:py-3"
               >
                 Enter Evermore
               </button>
               <button
                 type="button"
                 onClick={() => engineRef.current?.shakeGlobe()}
-                className="evermore-dark-panel flex items-center gap-2 rounded-md px-5 py-3 text-sm font-medium text-[#f1e8d9] transition-colors hover:border-[#c99d5a]"
+                className="evermore-btn-gold-ghost flex min-h-[40px] items-center gap-1.5 rounded-md px-4 py-2 text-xs font-medium tracking-[0.04em] sm:text-[13px]"
               >
-                <Sparkles className="h-4 w-4 text-[#e8b45c]" />
-                Shake Globe
+                <Sparkles className="h-3.5 w-3.5 text-[#e4c078]" />
+                <span>Shake Globe</span>
               </button>
             </div>
-            <div
-              className="text-xs tracking-wide text-[#d8cbb2]"
-              style={{ textShadow: '0 2px 10px rgba(6, 10, 18, 0.95)' }}
+            <p
+              className="text-center text-[11px] tracking-[0.03em] text-[#d8ccb5]/90 sm:text-xs"
+              style={{ textShadow: '0 2px 10px rgba(5, 9, 18, 0.96)' }}
             >
               Drag to inspect · Scroll to zoom · Press {keyLabel} inside to switch FPP / TPP
-            </div>
+            </p>
           </div>
         </div>
       )}

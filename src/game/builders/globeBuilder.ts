@@ -304,26 +304,43 @@ export function createSnowGlobeAssembly(textures: TextureBundle, isSoftwareGl: b
   );
   baseShadow.rotation.x = -Math.PI / 2;
   baseShadow.position.y = -20.4;
+  (baseShadow.material as THREE.MeshBasicMaterial).opacity = 0.88;
 
-  // 5. Atmospheric Victorian Parlor Tabletop & Blurred Candlelit Backdrop (STRICTLY STATIC — never inside globe.root!)
+  // 5. Minimal Luxury Cozy Victorian Parlor Backdrop (STRICTLY STATIC — never inside globe.root!)
+  // Leaves the approved snow globe, miniature village, glass dome, red velvet bow & medallion 100% untouched.
   const parlorGroup = new THREE.Group();
   parlorGroup.name = 'evermore_static_parlor';
   parlorGroup.add(baseShadow);
 
-  // Very wide circular dark walnut parlor table so edges recede softly into darkness
+  // Clean, uncluttered dark walnut tabletop grounding the globe naturally
   const tableMat = new THREE.MeshStandardMaterial({
-    color: '#d8b798',
+    color: '#8e6f56',
     map: textures.walnutDark,
-    roughness: 0.42,
-    metalness: 0.06,
+    roughness: 0.46,
+    metalness: 0.05,
   });
   const tabletop = new THREE.Mesh(new THREE.CylinderGeometry(240, 240, 4, 64), tableMat);
   tabletop.position.set(0, -22.5, -18);
   tabletop.receiveShadow = true;
   parlorGroup.add(tabletop);
 
-  // Soft out-of-focus glowing Victorian window panes in upper right background (matching reference!)
-  const makeGlowPane = (x: number, y: number, z: number, w: number, h: number, op: number, col = '#ffbe66') => {
+  // Whisper-subtle soft golden bounce reflection on the dark wood right beneath the pedestal rim
+  const tableBounce = new THREE.Mesh(
+    new THREE.PlaneGeometry(142, 118),
+    new THREE.MeshBasicMaterial({
+      map: textures.softGlow,
+      color: '#e6b873',
+      transparent: true,
+      opacity: 0.14,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  tableBounce.rotation.x = -Math.PI / 2;
+  tableBounce.position.set(4, -20.36, 4);
+  parlorGroup.add(tableBounce);
+
+  const makeGlowPane = (x: number, y: number, z: number, w: number, h: number, op: number, col: string, name?: string) => {
     const sp = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: textures.softGlow,
@@ -333,32 +350,96 @@ export function createSnowGlobeAssembly(textures: TextureBundle, isSoftwareGl: b
         depthWrite: false,
       })
     );
+    if (name) sp.name = name;
     sp.position.set(x, y, z);
     sp.scale.set(w, h, 1);
     parlorGroup.add(sp);
+    return sp;
   };
-  makeGlowPane(44, 52, -74, 34, 48, 0.46, '#f4a949');
-  makeGlowPane(62, 50, -70, 26, 42, 0.34, '#ffca7a');
-  makeGlowPane(-52, 46, -78, 30, 36, 0.2, '#8faed6');
 
-  // Delicate holiday fairy-light bokeh orbs scattered softly around parlor background
-  const bokehCoords = [
-    [-64, 24, -62, 14, '#e8a64c', 0.35],
-    [-46, 36, -68, 12, '#f0be74', 0.42],
-    [-26, 56, -76, 16, '#8bb0dc', 0.28],
-    [24, 62, -78, 14, '#f3c578', 0.38],
-    [54, 26, -60, 13, '#e89d45', 0.44],
-    [68, 12, -56, 11, '#f7c873', 0.36],
-    [-68, 6, -54, 10, '#d88c3f', 0.28],
-    [12, 16, -80, 15, '#e8a64c', 0.32],
-    [-8, 68, -82, 12, '#a9c4e6', 0.34],
-    [40, 14, -70, 10, '#ffd489', 0.38],
-    [-34, 10, -72, 12, '#cf8841', 0.28],
-  ] as const;
-
-  for (const [bx, by, bz, bs, col, op] of bokehCoords) {
-    makeGlowPane(bx, by, bz, bs * 1.9, bs * 1.9, op, col);
+  // Cool winter-blue softly illuminated snowy window tucked at the far LEFT edge
+  const leftWindow = new THREE.Group();
+  leftWindow.name = 'evermore_window_left';
+  parlorGroup.add(leftWindow);
+  const winGlowOuter = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: textures.softGlow,
+      color: '#9dc4eb',
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+    })
+  );
+  winGlowOuter.position.set(-84, 38, -96);
+  winGlowOuter.scale.set(66, 86, 1);
+  leftWindow.add(winGlowOuter);
+  // Subtle out-of-focus 2x2 arched window panes hinting at snowy winter daylight/twilight outside
+  for (const [wx, wy] of [[-94, 48], [-74, 48], [-94, 24], [-74, 24]]) {
+    const pane = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: textures.softGlow,
+        color: '#c7e0f7',
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false,
+      })
+    );
+    pane.position.set(wx, wy, -94);
+    pane.scale.set(22, 26, 1);
+    leftWindow.add(pane);
   }
+
+  // Restrained warm golden fireplace glow tucked at the far RIGHT edge (never overpowering/orange)
+  const fireplaceGlow = makeGlowPane(86, 8, -88, 72, 62, 0.34, '#e79642', 'evermore_fireplace_glow');
+  fireplaceGlow.renderOrder = -2;
+  makeGlowPane(92, -4, -84, 46, 36, 0.22, '#f5c06d');
+
+  // Softly blurred distant Christmas tree silhouette tucked toward the right-back edge with warm golden lights
+  const distantTree = new THREE.Group();
+  distantTree.name = 'evermore_distant_tree';
+  distantTree.position.set(56, 2, -108);
+  for (const [ty, tw, th] of [[-2, 40, 26], [14, 32, 24], [28, 24, 20], [40, 16, 16]]) {
+    const bough = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: textures.softGlow,
+        color: '#17382f',
+        transparent: true,
+        opacity: 0.48,
+        depthWrite: false,
+      })
+    );
+    bough.position.set(0, ty, 0);
+    bough.scale.set(tw, th, 1);
+    distantTree.add(bough);
+  }
+  const treeLights: Array<[number, number, number, string]> = [
+    [-8, 6, 4.2, '#ffd68a'],
+    [7, 10, 4.0, '#f5bf6b'],
+    [-4, 20, 3.8, '#ffe0a3'],
+    [6, 22, 3.5, '#f0b25c'],
+    [-3, 33, 3.4, '#ffd991'],
+    [3, 35, 3.2, '#f5c470'],
+    [0, 47, 5.2, '#ffe5a8'],
+  ];
+  for (const [lx, ly, ls, col] of treeLights) {
+    const orb = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: textures.softGlow,
+        color: col,
+        transparent: true,
+        opacity: 0.36,
+        depthWrite: false,
+      })
+    );
+    orb.position.set(lx, ly, 2);
+    orb.scale.set(ls * 2.2, ls * 2.2, 1);
+    distantTree.add(orb);
+  }
+  parlorGroup.add(distantTree);
+
+  // Faint atmospheric golden edge haze on upper-left/lower-right to frame the globe cleanly
+  makeGlowPane(-52, 12, -92, 42, 34, 0.08, '#95b9df');
+  makeGlowPane(62, -10, -82, 34, 26, 0.14, '#e5a055');
   root.name = 'evermore_globe_moving_root';
 
   const setExteriorOpacity = (factor: number) => {

@@ -32,6 +32,7 @@ import {
   getVillageTreePositions,
   getZoneNameAt,
   LANDMARK_ARRIVALS,
+  RADIO_PARLOUR_ANCHOR,
   SEAT_ANCHORS,
   TRAIN_WAYPOINTS,
 } from './worldData';
@@ -511,5 +512,101 @@ test('Master Prompt: sculpted 6-reindeer sleigh, articulated carriages, live sta
   assert.ok(appSrc.includes('Desktop Simplified 6-Control Bar'), 'Desktop top bar must be simplified to 6 controls');
   assert.ok(appSrc.includes('Memory Tree') && appSrc.includes('Radio Room'), 'Menu drawer must retain access to Memory Tree & Radio Room');
 });
+
+test('Targeted Fix: Radio Room canonical arrival aligns with physical pavilion, collider, and interactable', async () => {
+  const radioLoc = EVERMORE_LOCATIONS.find((l) => l.id === 'radio_room');
+  assert.ok(radioLoc, 'EVERMORE_LOCATIONS must contain radio_room');
+  const arrivalFromList = LANDMARK_ARRIVALS.find((l) => l.id === 'radio_room');
+  assert.ok(arrivalFromList, 'LANDMARK_ARRIVALS must derive radio_room from EVERMORE_LOCATIONS');
+  assert.equal(arrivalFromList.x, radioLoc.x);
+  assert.equal(arrivalFromList.z, radioLoc.z);
+
+  const interactables = buildInteractables();
+  const radioInt = interactables.find((i) => i.id === 'i_radio_parlour');
+  assert.ok(radioInt, 'i_radio_parlour interactable must exist');
+  assert.equal(radioInt.x, RADIO_PARLOUR_ANCHOR.x);
+  assert.equal(radioInt.z, RADIO_PARLOUR_ANCHOR.z);
+
+  const dist = Math.hypot(radioLoc.x - radioInt.x, radioLoc.z - radioInt.z);
+  assert.ok(
+    dist <= radioInt.radius,
+    `Radio Room arrival (${radioLoc.x}, ${radioLoc.z}) is ${dist.toFixed(2)}m from interactable (${radioInt.x}, ${radioInt.z}), exceeding radius ${radioInt.radius}m`
+  );
+
+  // Arrival point must be outside the solid radio_parlour collider and remain collision-safe
+  const cols = buildWorldColliders();
+  const radioCol = cols.find((c) => c.id === 'radio_parlour' && c.solidForPlayer);
+  assert.ok(radioCol, 'radio_parlour solid collider must exist');
+  const insideCol =
+    radioLoc.x >= radioCol.minX - 0.35 &&
+    radioLoc.x <= radioCol.maxX + 0.35 &&
+    radioLoc.z >= radioCol.minZ - 0.35 &&
+    radioLoc.z <= radioCol.maxZ + 0.35;
+  assert.equal(insideCol, false, 'Radio Room arrival must stand clearly outside the solid pavilion collider');
+
+  const safe = resolveSafeArrival(radioLoc.x, radioLoc.z, radioLoc.yaw, cols);
+  assert.ok(Math.hypot(safe.x - radioLoc.x, safe.z - radioLoc.z) < 0.05, 'Radio Room arrival must not be displaced by colliders');
+
+  // Player yaw must face toward the physical pavilion center (within 5 degrees)
+  const fx = -Math.sin(radioLoc.yaw);
+  const fz = -Math.cos(radioLoc.yaw);
+  const toX = (radioInt.x - radioLoc.x) / dist;
+  const toZ = (radioInt.z - radioLoc.z) / dist;
+  const facingDot = fx * toX + fz * toZ;
+  assert.ok(facingDot > 0.99, `Radio Room arrival yaw must face pavilion front (dot=${facingDot.toFixed(3)})`);
+
+  // Confirm 3D builder references the exact same anchor constant instead of a separate hardcoded coord
+  const fs = await import('node:fs');
+  const ndSrc = fs.readFileSync(new URL('./builders/newDestinations.ts', import.meta.url), 'utf8');
+  assert.ok(ndSrc.includes('RADIO_PARLOUR_ANCHOR.x') && ndSrc.includes('RADIO_PARLOUR_ANCHOR.z'), 'newDestinations.ts must use RADIO_PARLOUR_ANCHOR');
+  assert.ok(ndSrc.includes('RADIO_PARLOUR_ANCHOR.rotationY'), 'newDestinations.ts must use RADIO_PARLOUR_ANCHOR.rotationY');
+
+  // Confirm one-click map handler still navigates and closes without second confirm step
+  const modalSrc = fs.readFileSync(new URL('../components/GameModals.tsx', import.meta.url), 'utf8');
+  assert.ok(modalSrc.includes('onClick={() => goTo(lm)}'), 'Map pins and legend entries must call one-click goTo');
+  assert.ok(modalSrc.includes('onTeleport(lm.x, lm.z, lm.yaw, lm.name);\n            onClose();'), 'goTo must immediately teleport and close modal');
+});
+
+test('Targeted Fix: reusable canonical-to-interactable consistency check across anchored destinations', () => {
+  const interactables = buildInteractables();
+  // Destinations with an unambiguous 1:1 exterior interactable anchor
+  const anchorPairs: Array<{ locId: string; interactableId: string; maxExtraMargin?: number }> = [
+    { locId: 'radio_room', interactableId: 'i_radio_parlour' },
+    { locId: 'gift_shop', interactableId: 'i_gift_shop' },
+    { locId: 'notice', interactableId: 'i_notice_board' },
+    { locId: 'dance', interactableId: 'i_dance_hall' },
+    { locId: 'conservatory', interactableId: 'i_conservatory' },
+    { locId: 'photo', interactableId: 'i_photo_booth' },
+    { locId: 'snowman', interactableId: 'i_snowman_garden' },
+    { locId: 'old_hall', interactableId: 'i_wish_wall' },
+    { locId: 'cinema', interactableId: 'i_cinema', maxExtraMargin: 0.25 },
+  ];
+  for (const pair of anchorPairs) {
+    const loc = EVERMORE_LOCATIONS.find((l) => l.id === pair.locId);
+    const inter = interactables.find((i) => i.id === pair.interactableId);
+    assert.ok(loc && inter, `Missing location/interactable pair ${pair.locId} -> ${pair.interactableId}`);
+    const dist = Math.hypot(loc.x - inter.x, loc.z - inter.z);
+    const allowed = inter.radius + (pair.maxExtraMargin ?? 0);
+    assert.ok(
+      dist <= allowed,
+      `Destination "${loc.id}" arrival (${loc.x}, ${loc.z}) drifted ${dist.toFixed(2)}m from "${inter.id}" (${inter.x}, ${inter.z}); allowed <= ${allowed.toFixed(2)}m`
+    );
+  }
+});
+
+test('Main Menu Refinement: preserves existing globe assembly and keeps exact subtitle & handlers', async () => {
+  const fs = await import('node:fs');
+  const gbSrc = fs.readFileSync(new URL('./builders/globeBuilder.ts', import.meta.url), 'utf8');
+  assert.ok(gbSrc.includes('evermore_globe_moving_root') && gbSrc.includes('evermore_static_parlor'), 'Globe and static parlor separation must stay intact');
+  assert.ok(gbSrc.includes('textures.medallion') && gbSrc.includes('makePleatedLoop') && gbSrc.includes('makeNotchedTail'), 'Red velvet bow & snowflake medallion must remain untouched');
+  assert.ok(gbSrc.includes('domeUniforms') && gbSrc.includes('uRimColor'), 'Optical Fresnel glass dome shader must remain untouched');
+  assert.ok(gbSrc.includes('evermore_window_left') && gbSrc.includes('evermore_fireplace_glow'), 'Refined landing backdrop must place cool window on left and subtle fireplace glow on right');
+
+  const appSrc = fs.readFileSync(new URL('../App.tsx', import.meta.url), 'utf8');
+  assert.ok(appSrc.includes('A Little World of Christmas Magic'), 'Exact subtitle must be preserved');
+  assert.ok(appSrc.includes('engineRef.current?.enterVillage()'), 'Enter Evermore handler must be preserved');
+  assert.ok(appSrc.includes('engineRef.current?.shakeGlobe()'), 'Shake Globe handler must be preserved');
+});
+
 
 
