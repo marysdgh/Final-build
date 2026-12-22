@@ -43,6 +43,7 @@ interface EnchantedVillageMapProps {
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
   onNavigate: (loc: CanonicalLocation) => void;
+  onSetWaypoint?: (loc: CanonicalLocation) => void;
   onOpenMailbox?: () => void;
 }
 
@@ -51,22 +52,22 @@ const BASE_VIEW_SPAN = 82;
 // Gentle visual-only nudge offsets so clustered pins never overlap each other or building crests.
 // Real navigation & golden route lines ALWAYS target exact canonical (lm.x, lm.z)!
 const MARKER_OFFSETS: Record<string, [number, number]> = {
-  square: [0, 5.8],
-  cafe: [-4.6, 2.2],
-  hearth: [-3.4, 0.9],
-  post: [-3.1, -0.2],
-  workshop: [0.8, -3.1],
-  station: [0.8, 1.3],
-  pond: [3.2, 1.5],
-  gift_shop: [-2.6, 1.8],
-  radio_room: [1.9, -0.6],
-  notice: [1.8, 2.3],
-  dance: [2.4, -0.8],
-  conservatory: [-2.6, -2.0],
-  photo: [1.2, 1.9],
-  snowman: [-1.1, 2.9],
-  cinema: [2.9, -1.7],
-  old_hall: [-2.2, -1.8],
+  square: [0, 6.8],
+  cafe: [-6.4, 3.0],
+  hearth: [-6.2, -1.0],
+  post: [-5.6, -4.4],
+  workshop: [1.4, -5.2],
+  station: [2.2, 2.0],
+  pond: [5.4, 2.4],
+  gift_shop: [-4.6, 5.2],
+  radio_room: [4.2, -1.8],
+  notice: [3.2, 4.8],
+  dance: [5.2, -4.4],
+  conservatory: [-4.2, -4.6],
+  photo: [2.4, 5.4],
+  snowman: [-2.2, 5.4],
+  cinema: [5.2, -3.4],
+  old_hall: [-3.4, -4.8],
 };
 
 function getLocationIcon(id: string) {
@@ -365,6 +366,7 @@ export const EnchantedVillageMap: React.FC<EnchantedVillageMapProps> = ({
   onSelect,
   onHover,
   onNavigate,
+  onSetWaypoint,
   onOpenMailbox,
 }) => {
   const [zoom, setZoom] = useState(1);
@@ -1127,16 +1129,16 @@ export const EnchantedVillageMap: React.FC<EnchantedVillageMapProps> = ({
                         strokeWidth="0.2"
                       />
                       <circle
-                        r="1.78"
+                        r="1.58"
                         fill={isSel ? '#244A38' : '#762638'}
                         stroke="#C5A267"
-                        strokeWidth="0.38"
+                        strokeWidth="0.34"
                       />
-                      <circle r="1.4" fill="none" stroke="#FFFDF7" strokeWidth="0.12" opacity="0.7" />
+                      <circle r="1.24" fill="none" stroke="#FFFDF7" strokeWidth="0.11" opacity="0.72" />
                       <text
-                        y="0.56"
+                        y="0.52"
                         textAnchor="middle"
-                        fontSize="1.5"
+                        fontSize="1.36"
                         fontWeight="bold"
                         fill="#FFFDF7"
                         fontFamily="Georgia, serif"
@@ -1202,18 +1204,31 @@ export const EnchantedVillageMap: React.FC<EnchantedVillageMapProps> = ({
                     </p>
                   </div>
                 </div>
-                <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#C5A267]/45 pt-2">
+                <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-[#C5A267]/45 pt-2">
                   <span className="truncate text-[10px] font-medium text-[#244A38]">
                     {hud.trainDoorsOpen ? 'Express doors open' : `Train: ${hud.trainNextStationName ?? 'Central Station'}`}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleTravel(preview)}
-                    className="flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border border-[#C5A267] bg-[#762638] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#FFFDF7] shadow-sm transition hover:brightness-110 active:scale-95"
-                  >
-                    <span>{preview.enterable ? 'Enter' : 'Visit'}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {onSetWaypoint && (
+                      <button
+                        type="button"
+                        onClick={() => onSetWaypoint(preview)}
+                        title="Walk there with a compact compass pin"
+                        className="flex min-h-[34px] items-center gap-1 rounded-full border border-[#C5A267] bg-[#F7EBD5] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#244A38] transition hover:bg-[#244A38] hover:text-[#FFFDF7]"
+                      >
+                        <Compass className="h-3 w-3" />
+                        <span>Guide</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleTravel(preview)}
+                      className="flex min-h-[34px] items-center gap-1 rounded-full border border-[#C5A267] bg-[#762638] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#FFFDF7] shadow-sm transition hover:brightness-110 active:scale-95"
+                    >
+                      <span>{preview.enterable ? 'Enter' : 'Visit'}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -1254,14 +1269,27 @@ export const EnchantedVillageMap: React.FC<EnchantedVillageMapProps> = ({
                       #{previewIndex}
                       <PreviewIcon className="h-2.5 w-2.5 text-[#F6D587]" />
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => handleTravel(preview)}
-                      className="flex min-h-[34px] shrink-0 items-center gap-1 rounded-full border border-[#C5A267] bg-[#762638] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#FFFDF7] shadow-sm active:scale-95"
-                    >
-                      <span>{preview.enterable ? 'Enter' : 'Visit'}</span>
-                      <ArrowRight className="h-3 w-3" />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      {onSetWaypoint && (
+                        <button
+                          type="button"
+                          onClick={() => onSetWaypoint(preview)}
+                          aria-label={`Guide me to ${preview.name}`}
+                          className="flex min-h-[34px] items-center gap-1 rounded-full border border-[#C5A267] bg-[#F7EBD5] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#244A38] active:scale-95"
+                        >
+                          <Compass className="h-3 w-3" />
+                          <span>Guide</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleTravel(preview)}
+                        className="flex min-h-[34px] shrink-0 items-center gap-1 rounded-full border border-[#C5A267] bg-[#762638] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#FFFDF7] shadow-sm active:scale-95"
+                      >
+                        <span>{preview.enterable ? 'Enter' : 'Visit'}</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                    </div>
                   </div>
                   <div className="mt-1 truncate font-display text-[18px] font-semibold leading-tight text-[#762638]">
                     {preview.name}

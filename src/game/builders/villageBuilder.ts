@@ -9,13 +9,16 @@ import {
   ALPINE_MOUNTAIN_PEAKS,
   ALPINE_MOUNTAIN_RIDGE_BASE_R,
   BUILDINGS,
+  COBBLESTONE_LANES,
   COLLECTIBLES,
   domeHorizontalRadiusAtY,
+  getVillageLowGreeneryPositions,
   getVillageTreePositions,
   POND_CENTER,
   POSTBOX_LOCATIONS,
   SANTA_LANDING_POS,
   TRAIN_WAYPOINTS,
+  VILLAGE_LAMP_COORDS,
   VILLAGE_RADIUS,
 } from '../worldData';
 import { BuildingDef, HeldItemType } from '../types';
@@ -735,15 +738,7 @@ export function buildVillageScene(textures: TextureBundle): VillageSceneHandles 
   root.add(treeTopRail, treeMidRail);
 
   // Curving cobblestone lanes radiating to Café, Hearth, Post Office, Workshop, Station, Pond
-  const laneSpecs = [
-    { x: -7.5, z: 3.0, w: 6.8, d: 3.0, ry: 0 },
-    { x: -6.8, z: 11.2, w: 3.0, d: 7.8, ry: -0.45 },
-    { x: -8.5, z: -6.0, w: 3.0, d: 9.2, ry: 0.72 },
-    { x: 0.8, z: -10.2, w: 3.4, d: 8.6, ry: -0.1 },
-    { x: 11.5, z: -6.2, w: 12.2, d: 3.0, ry: 0.32 },
-    { x: 4.5, z: 10.0, w: 2.8, d: 6.0, ry: -0.62 },
-  ];
-  for (const l of laneSpecs) {
+  for (const l of COBBLESTONE_LANES) {
     const lane = new THREE.Mesh(new THREE.BoxGeometry(l.w, 0.07, l.d), plazaMat);
     lane.position.set(l.x, 0.02, l.z);
     lane.rotation.y = l.ry;
@@ -1888,6 +1883,73 @@ export function buildVillageScene(textures: TextureBundle): VillageSceneHandles 
     root.add(inst);
   });
 
+  // 11b. Low Snow-Dusted Evergreen Shrubs & Frosted Alpine Granite Boulders (soft landscape transitions!)
+  const lowGreenery = getVillageLowGreeneryPositions();
+  const shrubItems = lowGreenery.filter((g) => g.kind === 'shrub');
+  const boulderItems = lowGreenery.filter((g) => g.kind === 'boulder');
+  if (shrubItems.length > 0) {
+    const shrubBaseGeo = new THREE.DodecahedronGeometry(0.46, 1);
+    const shrubCapGeo = new THREE.DodecahedronGeometry(0.36, 1);
+    const shrubMat = new THREE.MeshStandardMaterial({ color: '#1b4737', roughness: 0.92, flatShading: true });
+    const shrubInst = new THREE.InstancedMesh(shrubBaseGeo, shrubMat, shrubItems.length);
+    const shrubSnowInst = new THREE.InstancedMesh(shrubCapGeo, mats.snowRoofMat, shrubItems.length);
+    const gDummy = new THREE.Object3D();
+    const gTint = new THREE.Color();
+    shrubItems.forEach((item, i) => {
+      gDummy.position.set(item.x, 0.24 * item.scale, item.z);
+      gDummy.rotation.set(0, item.rotY, 0);
+      gDummy.scale.set(item.scale * 1.18, item.scale * 0.72, item.scale * 1.05);
+      gDummy.updateMatrix();
+      shrubInst.setMatrixAt(i, gDummy.matrix);
+
+      gDummy.position.set(item.x, 0.42 * item.scale, item.z);
+      gDummy.scale.set(item.scale * 0.98, item.scale * 0.42, item.scale * 0.88);
+      gDummy.updateMatrix();
+      shrubSnowInst.setMatrixAt(i, gDummy.matrix);
+
+      gTint.setHSL(0.41 + (i % 4) * 0.01, 0.34, 0.17 + (i % 3) * 0.03);
+      shrubInst.setColorAt(i, gTint);
+    });
+    [shrubInst, shrubSnowInst].forEach((inst) => {
+      inst.receiveShadow = true;
+      inst.instanceMatrix.needsUpdate = true;
+      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+      inst.computeBoundingSphere();
+      root.add(inst);
+    });
+  }
+  if (boulderItems.length > 0) {
+    const boulderGeo = new THREE.DodecahedronGeometry(0.52, 0);
+    const bSnowGeo = new THREE.DodecahedronGeometry(0.38, 0);
+    const boulderMat = new THREE.MeshStandardMaterial({ color: '#5c6678', roughness: 0.88, metalness: 0.04, flatShading: true });
+    const boulderInst = new THREE.InstancedMesh(boulderGeo, boulderMat, boulderItems.length);
+    const bSnowInst = new THREE.InstancedMesh(bSnowGeo, mats.snowRoofMat, boulderItems.length);
+    const bDummy = new THREE.Object3D();
+    const bTint = new THREE.Color();
+    boulderItems.forEach((item, i) => {
+      bDummy.position.set(item.x, 0.22 * item.scale, item.z);
+      bDummy.rotation.set(0.18 * (i % 3), item.rotY, 0.12 * (i % 2));
+      bDummy.scale.set(item.scale * 1.24, item.scale * 0.68, item.scale * 0.96);
+      bDummy.updateMatrix();
+      boulderInst.setMatrixAt(i, bDummy.matrix);
+
+      bDummy.position.set(item.x, 0.39 * item.scale, item.z);
+      bDummy.scale.set(item.scale * 0.96, item.scale * 0.34, item.scale * 0.78);
+      bDummy.updateMatrix();
+      bSnowInst.setMatrixAt(i, bDummy.matrix);
+
+      bTint.setHSL(0.60, 0.10, 0.38 + (i % 3) * 0.05);
+      boulderInst.setColorAt(i, bTint);
+    });
+    [boulderInst, bSnowInst].forEach((inst) => {
+      inst.receiveShadow = true;
+      inst.instanceMatrix.needsUpdate = true;
+      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+      inst.computeBoundingSphere();
+      root.add(inst);
+    });
+  }
+
   // 12. Starlight Overlook raised wooden deck
   const overlook = new THREE.Group();
   overlook.position.set(-22.8, 0, 6.0);
@@ -1906,12 +1968,7 @@ export function buildVillageScene(textures: TextureBundle): VillageSceneHandles 
   root.add(overlook);
 
   // 13. Ornate Victorian Street Lanterns with Evergreen Wreaths & Warm Glow Halos (matching Panel 6!)
-  const lampCoords: Array<[number, number]> = [
-    [-4.8, 4.8], [4.8, 4.8], [-4.8, -4.8], [4.8, -4.8],
-    [-8.6, 1.2], [-8.6, 4.8], [-6.8, 13.6], [7.2, 13.2],
-    [16.2, 13.5], [16.5, -4.2], [-10.2, -9.2], [2.2, -12.6],
-    [1.8, 8.8], [-1.8, 15.6],
-  ];
+  const lampCoords = VILLAGE_LAMP_COORDS;
   const lampSprites: THREE.Sprite[] = [];
   const lampPools: THREE.Mesh[] = [];
   const lampGlowMat = new THREE.MeshStandardMaterial({

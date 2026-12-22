@@ -815,8 +815,8 @@ export const BUILDINGS: BuildingDef[] = [
   {
     id: 'clock_tower',
     name: 'Evermore Clock Tower',
-    centerX: 12.2,
-    centerZ: -16.2,
+    centerX: 11.4,
+    centerZ: -17.8,
     width: 5.4,
     depth: 5.4,
     height: 15.8,
@@ -842,42 +842,313 @@ export const BUILDINGS: BuildingDef[] = [
     trimColor: '#e7d9c2',
     style: 'station',
   },
-  // Surrounding Victorian Alpine Townhouses for rich skyline & miniature density
-  { id: 'house_w1', name: 'Holly Gables', centerX: -20.5, centerZ: -1.8, width: 5.6, depth: 5.6, height: 6.2, roofHeight: 3.6, rotationY: 0.25, wallColor: '#d8cbb5', roofColor: '#363b47', trimColor: '#39251f', style: 'victorian' },
-  { id: 'house_w2', name: 'Bramble House', centerX: -20.2, centerZ: -16.5, width: 5.8, depth: 5.4, height: 5.8, roofHeight: 3.5, rotationY: 0.55, wallColor: '#9d745a', roofColor: '#2d3741', trimColor: '#e8dcc7', style: 'timber' },
-  { id: 'house_nw1', name: 'Tinsel Bakery', centerX: -9.2, centerZ: -17.5, width: 5.8, depth: 5.4, height: 6.8, roofHeight: 3.9, rotationY: 0.15, wallColor: '#cdb298', roofColor: '#323642', trimColor: '#4a2b20', style: 'shop', awningColor: '#183b32' },
-  { id: 'house_sw1', name: 'Velvet Tailor', centerX: -19.2, centerZ: 14.2, width: 5.2, depth: 5.2, height: 5.4, roofHeight: 3.2, rotationY: -0.35, wallColor: '#8d473d', roofColor: '#30343f', trimColor: '#efe6d5', style: 'chalet' },
-  { id: 'house_s1', name: 'Pinecone Cottage', centerX: -2.5, centerZ: 21.8, width: 5.2, depth: 4.8, height: 4.2, roofHeight: 2.9, rotationY: 0.1, wallColor: '#c9b59e', roofColor: '#2f3d3b', trimColor: '#39251f', style: 'chalet' },
-  { id: 'house_e1', name: 'Lantern Inn', centerX: 19.6, centerZ: 2.8, width: 5.6, depth: 6.0, height: 6.4, roofHeight: 3.7, rotationY: -0.2, wallColor: '#c69a74', roofColor: '#343844', trimColor: '#3e261f', style: 'victorian' },
-  { id: 'house_e2', name: 'Caroler Hall', centerX: 19.2, centerZ: 17.5, width: 5.4, depth: 5.2, height: 5.0, roofHeight: 3.1, rotationY: -0.5, wallColor: '#b99b82', roofColor: '#313640', trimColor: '#5c232d', style: 'timber' },
-  { id: 'house_ne1', name: 'Nutcracker Shop', centerX: 16.5, centerZ: -20.5, width: 5.2, depth: 5.0, height: 6.1, roofHeight: 3.5, rotationY: -0.35, wallColor: '#7d3f35', roofColor: '#2f3845', trimColor: '#efe5d2', style: 'shop', awningColor: '#681d2a' },
-  { id: 'house_n1', name: 'Starlight Chalet', centerX: -14.8, centerZ: -21.2, width: 5.6, depth: 5.0, height: 5.2, roofHeight: 3.4, rotationY: 0.3, wallColor: '#dfcfb7', roofColor: '#3a3438', trimColor: '#482d22', style: 'chalet' },
-  { id: 'house_mid_w', name: 'Candleworks', centerX: -8.2, centerZ: -5.2, width: 4.8, depth: 4.6, height: 5.6, roofHeight: 3.2, rotationY: 0.4, wallColor: '#cab59b', roofColor: '#323744', trimColor: '#3a241b', style: 'shop', awningColor: '#681d2a' },
+  // Surrounding Victorian Alpine Townhouses — spaced with generous pedestrian lanes (>=2.1m) and railway clearances (>=3.1m)
+  { id: 'house_w1', name: 'Holly Gables', centerX: -22.2, centerZ: -2.4, width: 4.4, depth: 4.4, height: 6.0, roofHeight: 3.4, rotationY: 0.14, wallColor: '#d8cbb5', roofColor: '#363b47', trimColor: '#39251f', style: 'victorian' },
+  { id: 'house_w2', name: 'Bramble House', centerX: -17.0, centerZ: -19.2, width: 4.4, depth: 4.2, height: 5.6, roofHeight: 3.3, rotationY: 0.38, wallColor: '#9d745a', roofColor: '#2d3741', trimColor: '#e8dcc7', style: 'timber' },
+  { id: 'house_nw1', name: 'Tinsel Bakery', centerX: -2.4, centerZ: -24.4, width: 4.0, depth: 3.6, height: 6.2, roofHeight: 3.5, rotationY: 0.06, wallColor: '#cdb298', roofColor: '#323642', trimColor: '#4a2b20', style: 'shop', awningColor: '#183b32' },
+  { id: 'house_sw1', name: 'Velvet Tailor', centerX: -19.4, centerZ: 15.0, width: 4.0, depth: 3.8, height: 5.1, roofHeight: 3.0, rotationY: -0.22, wallColor: '#8d473d', roofColor: '#30343f', trimColor: '#efe6d5', style: 'chalet' },
+  { id: 'house_s1', name: 'Pinecone Cottage', centerX: 0.8, centerZ: 22.4, width: 4.4, depth: 4.0, height: 4.2, roofHeight: 2.8, rotationY: 0.05, wallColor: '#c9b59e', roofColor: '#2f3d3b', trimColor: '#39251f', style: 'chalet' },
+  { id: 'house_e1', name: 'Lantern Inn', centerX: 18.2, centerZ: 2.2, width: 4.6, depth: 4.6, height: 6.1, roofHeight: 3.5, rotationY: -0.1, wallColor: '#c69a74', roofColor: '#343844', trimColor: '#3e261f', style: 'victorian' },
+  { id: 'house_e2', name: 'Caroler Hall', centerX: 14.0, centerZ: 21.6, width: 4.0, depth: 3.6, height: 4.7, roofHeight: 2.9, rotationY: -0.3, wallColor: '#b99b82', roofColor: '#313640', trimColor: '#5c232d', style: 'timber' },
+  { id: 'house_ne1', name: 'Nutcracker Shop', centerX: 19.0, centerZ: -18.2, width: 3.8, depth: 3.6, height: 5.6, roofHeight: 3.2, rotationY: -0.45, wallColor: '#7d3f35', roofColor: '#2f3845', trimColor: '#efe5d2', style: 'shop', awningColor: '#681d2a' },
+  { id: 'house_n1', name: 'Starlight Chalet', centerX: -9.8, centerZ: -22.0, width: 4.2, depth: 4.0, height: 5.0, roofHeight: 3.2, rotationY: 0.2, wallColor: '#dfcfb7', roofColor: '#3a3438', trimColor: '#482d22', style: 'chalet' },
+  { id: 'house_mid_w', name: 'Candleworks', centerX: -22.8, centerZ: -10.8, width: 4.0, depth: 4.0, height: 5.2, roofHeight: 3.0, rotationY: 0.2, wallColor: '#cab59b', roofColor: '#323744', trimColor: '#3a241b', style: 'shop', awningColor: '#681d2a' },
 ];
+
+/** Maximum scalloped lower-bough radius of a pine tree at scale `s` (matches villageBuilder createScallopedPineTierGeo(1.72)). */
+export const PINE_FOLIAGE_RADIUS_FACTOR = 1.72 * 1.12;
+
+function sampleTrackLoop(subPerSeg = 12): Vec3[] {
+  const catmull = (p0: number, p1: number, p2: number, p3: number, t: number) => {
+    const t2 = t * t;
+    const t3 = t2 * t;
+    return (
+      0.5 *
+      (2 * p1 +
+        (-p0 + p2) * t +
+        (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+        (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+    );
+  };
+  const wpCount = TRAIN_WAYPOINTS.length;
+  const total = wpCount * subPerSeg;
+  const pts: Vec3[] = [];
+  for (let i = 0; i < total; i++) {
+    const u = i / subPerSeg;
+    const seg = Math.floor(u) % wpCount;
+    const f = u - Math.floor(u);
+    const p0 = TRAIN_WAYPOINTS[(seg - 1 + wpCount) % wpCount];
+    const p1 = TRAIN_WAYPOINTS[seg];
+    const p2 = TRAIN_WAYPOINTS[(seg + 1) % wpCount];
+    const p3 = TRAIN_WAYPOINTS[(seg + 2) % wpCount];
+    pts.push({
+      x: catmull(p0.x, p1.x, p2.x, p3.x, f),
+      y: catmull(p0.y, p1.y, p2.y, p3.y, f),
+      z: catmull(p0.z, p1.z, p2.z, p3.z, f),
+    });
+  }
+  return pts;
+}
+
+function distToBuildingFootprint(x: number, z: number, b: BuildingDef): number {
+  const dx = x - b.centerX;
+  const dz = z - b.centerZ;
+  const ry = b.rotationY ?? 0;
+  const lx = dx * Math.cos(ry) - dz * Math.sin(ry);
+  const lz = dx * Math.sin(ry) + dz * Math.cos(ry);
+  const ox = Math.abs(lx) - b.width / 2;
+  const oz = Math.abs(lz) - b.depth / 2;
+  return ox > 0 || oz > 0 ? Math.hypot(Math.max(ox, 0), Math.max(oz, 0)) : Math.max(ox, oz);
+}
+
+/** Single source of truth for cobblestone pathways radiating from Grand Christmas Square. */
+export const COBBLESTONE_LANES: Array<{ x: number; z: number; w: number; d: number; ry: number }> = [
+  { x: -7.5, z: 3.0, w: 6.8, d: 3.0, ry: 0 },
+  { x: -6.8, z: 11.2, w: 3.0, d: 7.8, ry: -0.45 },
+  { x: -8.5, z: -6.0, w: 3.0, d: 9.2, ry: 0.72 },
+  { x: 0.8, z: -10.2, w: 3.4, d: 8.6, ry: -0.1 },
+  { x: 11.5, z: -6.2, w: 12.2, d: 3.0, ry: 0.32 },
+  { x: 4.5, z: 10.0, w: 2.8, d: 6.0, ry: -0.62 },
+];
+
+/** Single source of truth for ornate Victorian street lanterns across Evermore. */
+export const VILLAGE_LAMP_COORDS: Array<[number, number]> = [
+  [-4.8, 4.8], [4.8, 4.8], [-4.8, -4.8], [4.8, -4.8],
+  [-8.6, 1.2], [-8.6, 4.8], [-6.8, 13.6], [7.2, 13.2],
+  [16.2, 13.5], [16.5, -4.2], [-10.2, -9.2], [2.2, -12.6],
+  [1.8, 8.8], [-1.8, 15.6],
+];
+
+function distToOrientedRect(x: number, z: number, rx: number, rz: number, w: number, d: number, ry: number): number {
+  const dx = x - rx;
+  const dz = z - rz;
+  const lx = dx * Math.cos(ry) - dz * Math.sin(ry);
+  const lz = dx * Math.sin(ry) + dz * Math.cos(ry);
+  const ox = Math.abs(lx) - w / 2;
+  const oz = Math.abs(lz) - d / 2;
+  return ox > 0 || oz > 0 ? Math.hypot(Math.max(ox, 0), Math.max(oz, 0)) : Math.max(ox, oz);
+}
+
+let cachedVillageTrees: Array<[number, number, number]> | null = null;
 
 /**
  * Single source of truth for village pine tree placements — shared by renderer & colliders.
+ * Composed as irregular, multi-scale Alpine clusters (tall anchor + medium + petite sapling)
+ * with generous negative-space meadows. Every tree satisfies strict foliage-level clearance
+ * against the railway corridor, rotated building footprints, cobblestone lanes, street lanterns,
+ * landmarks, pond shoreline, mountain collar, glass dome, and neighboring pines.
  */
 export function getVillageTreePositions(): Array<[number, number, number]> {
-  const treeCoords: Array<[number, number, number]> = [];
-  for (let i = 0; i < 74; i++) {
-    const angle = (i / 74) * Math.PI * 2 + (i % 3) * 0.07;
-    const dist = 25.5 + ((i * 7) % 10);
-    const tx = Math.cos(angle) * dist;
-    const tz = Math.sin(angle) * dist;
-    if (tz > 18.5 && Math.abs(tx) < 10.5) continue;
-    if (Math.hypot(tx - 22.5, tz + 9) < 6.8) continue;
-    if (Math.hypot(tx - POND_CENTER.x, tz - POND_CENTER.z) < 9.2) continue;
-    treeCoords.push([tx, tz, 0.8 + ((i * 13) % 10) * 0.08]);
-  }
-  const extraTrees: Array<[number, number, number]> = [
-    [-23, 2, 1.15], [-25, -4, 1.28], [-26, 9, 1.18], [-24, 14, 1.05], [-16, 20.5, 0.98],
-    [-8, 22, 0.92], [4, 21.5, 0.86], [16, 22.5, 1.05], [22, 12.2, 0.95], [8, -22, 1.18],
-    [-5, -23, 1.24], [-18, -12, 0.9], [15, -13, 0.88], [-21.5, 22, 1.1], [27, 2, 1.05],
-    [-5.8, 19.6, 0.82], [5.8, 19.8, 0.86], [-14.2, 22.5, 1.02],
+  if (cachedVillageTrees) return cachedVillageTrees;
+
+  const trackPts = sampleTrackLoop(16);
+  const distToTrack = (x: number, z: number) => {
+    let best = Infinity;
+    for (const p of trackPts) {
+      const d = Math.hypot(x - p.x, z - p.z);
+      if (d < best) best = d;
+    }
+    return best;
+  };
+
+  // Deliberate no-tree zones: central square, decks, pavilions, bridge, stalls, postboxes, station exits & arrivals
+  const clearZones: Array<{ x: number; z: number; r: number }> = [
+    { x: 0, z: 0, r: 7.4 }, // Grand Tree square
+    { x: -22.8, z: 6.0, r: 4.5 }, // Starlight Overlook deck
+    { x: 7.9, z: 20.6, r: 3.2 }, // Arched stone creek bridge
+    { x: 10.6, z: -2.0, r: 2.6 }, // Radio Parlour
+    { x: 10.8, z: 6.8, r: 3.2 }, // Dance Hall
+    { x: -2.2, z: -10.8, r: 2.8 }, // Winter Conservatory
+    { x: 2.4, z: 15.6, r: 2.2 }, // Photo Atelier
+    { x: -3.2, z: 16.5, r: 2.6 }, // Snowman Garden
+    { x: 11.2, z: 2.2, r: 2.8 }, // Gazebo
+    { x: 6.6, z: -9.6, r: 3.6 }, // Christmas Cinema
+    { x: -7.2, z: -11.4, r: 3.2 }, // Old Hall & Wish Wall
+    { x: -5.8, z: 7.4, r: 2.2 }, // Market stall SW
+    { x: 5.8, z: 7.2, r: 2.2 }, // Market stall SE
+    { x: 5.8, z: -5.6, r: 2.2 }, // Market stall NE
+    ...POSTBOX_LOCATIONS.map((pb) => ({ x: pb.x, z: pb.z, r: 1.6 })),
+    ...TRAIN_STATIONS.map((st) => ({ x: st.exitX, z: st.exitZ, r: 3.2 })),
+    ...EVERMORE_LOCATIONS.map((loc) => ({ x: loc.x, z: loc.z, r: 2.2 })),
   ];
-  treeCoords.push(...extraTrees);
-  return treeCoords;
+
+  // Clearances: foliage tip must sit well outside viaduct edge (1.39m), building walls, lanes, lanterns & other trunks
+  const MIN_TRACK_BRANCH_CLEAR = ALPINE_VIADUCT_HALF_WIDTH + 0.55; // >= 1.94m from track centerline beyond foliage tip
+  const MIN_BUILDING_BRANCH_CLEAR = 0.95;
+
+  const placed: Array<[number, number, number]> = [];
+  const tryPlace = (tx: number, tz: number, s: number): boolean => {
+    const fr = PINE_FOLIAGE_RADIUS_FACTOR * s;
+    const r = Math.hypot(tx, tz);
+    // Keep front-south sightline to Grand Tree open
+    if (tz > 18.5 && Math.abs(tx) < 9.5) return false;
+    // Stay inside mountain inner toe (north/west/east arc) and inside snow globe front glass wall
+    let ang = Math.atan2(tz, tx);
+    if (ang < 0) ang += Math.PI * 2;
+    const inMountainArc =
+      ang >= ALPINE_MOUNTAIN_ARC_START && ang <= ALPINE_MOUNTAIN_ARC_START + ALPINE_MOUNTAIN_ARC_SPAN;
+    const maxR = inMountainArc ? ALPINE_MOUNTAIN_INNER_MIN_R - fr - 0.15 : 37.5 - fr;
+    if (r > maxR) return false;
+    // Strictly clear railway corridor & viaduct outer edge
+    if (distToTrack(tx, tz) - fr < MIN_TRACK_BRANCH_CLEAR) return false;
+    // Strictly clear Frostbell Pond shoreline & wooden fence
+    const pondEx = (tx - POND_CENTER.x) / (POND_CENTER.rx + 1.55 + fr);
+    const pondEz = (tz - POND_CENTER.z) / (POND_CENTER.rz + 1.55 + fr);
+    if (pondEx * pondEx + pondEz * pondEz < 1.0) return false;
+    // Strictly clear rotated building footprints
+    for (const b of BUILDINGS) {
+      if (distToBuildingFootprint(tx, tz, b) - fr < MIN_BUILDING_BRANCH_CLEAR) return false;
+    }
+    // Keep cobblestone walkways completely unobstructed (allow subtle overhead canopy tip only outside trunk + 0.9m)
+    for (const l of COBBLESTONE_LANES) {
+      if (distToOrientedRect(tx, tz, l.x, l.z, l.w, l.d, l.ry) < Math.max(0.85, fr * 0.65)) return false;
+    }
+    // Keep Victorian street lanterns bright and unobstructed
+    for (const [lx, lz] of VILLAGE_LAMP_COORDS) {
+      if (Math.hypot(tx - lx, tz - lz) - fr < 0.75) return false;
+    }
+    // Strictly clear landmarks, decks, doorways, stalls & postboxes
+    for (const z of clearZones) {
+      if (Math.hypot(tx - z.x, tz - z.z) - fr < z.r) return false;
+    }
+    // Natural airy tree-to-tree separation (no stacked trunks or crowded walls of foliage)
+    for (const [px, pz, ps] of placed) {
+      const minPair = Math.max(3.05, 0.78 * (fr + PINE_FOLIAGE_RADIUS_FACTOR * ps));
+      if (Math.hypot(tx - px, tz - pz) < minPair) return false;
+    }
+    placed.push([Number(tx.toFixed(2)), Number(tz.toFixed(2)), Number(s.toFixed(2))]);
+    return true;
+  };
+
+  // Hand-composed organic multi-scale Alpine clusters (tall anchor + medium companion + petite sapling)
+  // arranged irregularly across all 4 quadrants to eliminate circular soldier rings and balance NW/NE/SW/SE.
+  const organicClusters: Array<[number, number, number]> = [
+    // NW Inner Meadow & Post Office Backdrop (balancing the previously bare NW quadrant!)
+    [-16.2, -3.4, 0.72], [-18.6, -6.2, 0.56], [-11.0, -15.4, 0.68], [-8.0, -15.0, 0.52],
+    [-12.6, -13.6, 0.48], [-16.6, -13.8, 0.54], [-13.4, -18.2, 0.56],
+    // NW Outer Mountain & Viaduct Framing Cluster
+    [-22.2, -16.8, 0.62], [-24.4, -14.2, 0.50], [-21.8, -19.8, 0.54],
+    [-16.2, -23.8, 0.58], [-12.4, -25.8, 0.52], [-4.2, -34.0, 0.56], [-1.0, -34.1, 0.48],
+    [-33.8, -4.4, 0.66], [-33.6, -1.0, 0.52], [-32.2, -8.2, 0.54],
+
+    // NE North Viaduct & Clock Tower Skyline Clusters (clear of Central Station cobblestone lane!)
+    [6.4, -22.8, 0.84], [3.6, -24.6, 0.54], [9.6, -24.2, 0.60],
+    [13.8, -23.8, 0.76], [16.8, -25.0, 0.52], [11.2, -11.9, 0.72], [14.2, -12.6, 0.50],
+    [1.6, -27.4, 0.56], [5.8, -27.0, 0.64], [10.4, -26.4, 0.50],
+    [29.8, -12.8, 0.86], [31.8, -9.8, 0.62], [32.6, -6.2, 0.72], [33.4, -2.4, 0.54],
+
+    // East Promenade & Frostbell Pond Outer Banks
+    [22.4, 4.6, 0.68], [20.0, 7.6, 0.88], [21.9, 12.2, 0.74], [21.2, 16.4, 0.62], [20.6, 19.6, 0.50],
+    [32.2, 1.4, 0.84], [33.6, 5.2, 0.64], [31.2, 8.8, 0.56], [33.0, 12.2, 0.76],
+    [30.6, 16.0, 0.62], [34.4, 15.8, 0.54], [32.4, 19.4, 0.72],
+
+    // SE Rim Entrance & Pond Vista Framing Clusters
+    [28.6, 22.8, 0.90], [25.6, 25.4, 0.64], [22.2, 28.4, 0.82], [18.8, 30.8, 0.58],
+    [15.4, 32.8, 0.74], [11.6, 33.8, 0.54],
+
+    // SW Hearth Meadow & Starlight Overlook Backdrop
+    [-15.2, 20.6, 0.78], [-11.8, 21.8, 0.62], [-18.4, 19.8, 0.50],
+    [-25.8, 21.6, 0.86], [-27.8, 22.8, 0.66], [-29.4, 18.8, 0.56], [-22.4, 26.8, 0.66], [-28.8, 17.6, 0.72],
+    [-32.8, 12.6, 0.60], [-33.0, 9.6, 0.58], [-32.4, 5.8, 0.74], [-33.4, 2.2, 0.54],
+    [-19.4, 29.8, 0.62], [-17.2, 28.6, 0.84], [-13.6, 30.8, 0.58], [-10.4, 32.6, 0.70],
+  ];
+  for (const [tx, tz, s] of organicClusters) {
+    tryPlace(tx, tz, s);
+  }
+
+  cachedVillageTrees = placed;
+  return placed;
+}
+
+export interface LowGreeneryItem {
+  x: number;
+  z: number;
+  scale: number;
+  kind: 'shrub' | 'boulder';
+  rotY: number;
+}
+
+let cachedLowGreenery: LowGreeneryItem[] | null = null;
+
+/**
+ * Curated low snow-dusted juniper shrubs & frosted Alpine granite boulders softening
+ * building corners, pine cluster edges, pond banks, and overlook stone bases.
+ * Strictly non-blocking & cleared from railway tracks, doorways, lanes, and arrivals.
+ */
+export function getVillageLowGreeneryPositions(): LowGreeneryItem[] {
+  if (cachedLowGreenery) return cachedLowGreenery;
+
+  const trackPts = sampleTrackLoop(12);
+  const distToTrack = (x: number, z: number) => {
+    let best = Infinity;
+    for (const p of trackPts) {
+      const d = Math.hypot(x - p.x, z - p.z);
+      if (d < best) best = d;
+    }
+    return best;
+  };
+
+  const candidates: Array<[number, number, number, 'shrub' | 'boulder']> = [
+    // Cottage foundation softening pairs (skipping doorway sides!)
+    [-17.4, 6.2, 0.95, 'shrub'], [-17.4, 0.0, 0.85, 'shrub'], [-15.2, 11.4, 0.88, 'shrub'],
+    [-15.1, 17.8, 0.92, 'shrub'], [-18.0, -7.2, 0.86, 'shrub'], [-18.0, -12.6, 0.80, 'shrub'],
+    [-3.4, -19.8, 0.92, 'shrub'], [6.2, -19.6, 0.94, 'shrub'],
+    [8.2, -15.4, 0.92, 'shrub'], [14.6, -15.6, 0.85, 'boulder'],
+    [-20.4, -4.9, 0.90, 'shrub'], [-24.2, -0.4, 0.88, 'boulder'],
+    [-20.5, -12.6, 0.82, 'shrub'], [-24.6, -9.2, 0.92, 'boulder'],
+    [-14.6, -19.8, 0.88, 'shrub'], [-7.4, -22.8, 0.84, 'shrub'], [-0.2, -25.4, 0.86, 'boulder'],
+    [16.2, 4.8, 0.92, 'shrub'], [16.4, -0.4, 0.82, 'shrub'],
+    [12.0, 21.8, 0.88, 'shrub'], [16.2, 22.4, 0.84, 'boulder'],
+    [-1.8, 22.8, 0.90, 'shrub'], [3.4, 22.2, 0.82, 'shrub'],
+    [-17.4, 16.4, 0.84, 'shrub'], [-21.6, 13.8, 0.92, 'boulder'],
+    [17.4, -19.6, 0.86, 'boulder'], [20.8, -16.8, 0.78, 'shrub'],
+    // Starlight Overlook stone base & garden edge
+    [-19.5, 4.4, 0.92, 'shrub'], [-19.4, 7.6, 0.85, 'boulder'], [-25.6, 3.6, 0.96, 'boulder'],
+    // Frostbell Pond shoreline accents & Arched Creek Bridge abutments
+    [5.8, 19.6, 0.96, 'boulder'], [10.0, 19.8, 0.92, 'boulder'], [6.6, 20.9, 0.80, 'shrub'], [9.4, 21.0, 0.78, 'shrub'],
+    [18.8, 11.4, 0.92, 'boulder'], [18.4, 15.6, 0.88, 'shrub'], [15.4, 18.8, 0.86, 'shrub'],
+    [4.4, 17.6, 0.82, 'shrub'], [14.2, 8.2, 0.84, 'boulder'],
+    // Pine grove understory accents (NW, NE, SW, SE meadow edges)
+    [-15.0, -4.6, 0.90, 'shrub'], [-17.4, -3.2, 0.74, 'boulder'],
+    [-9.8, -15.2, 0.84, 'shrub'], [-12.2, -16.2, 0.76, 'boulder'],
+    [5.2, -22.4, 0.92, 'shrub'], [7.8, -22.6, 0.80, 'boulder'],
+    [12.4, -11.4, 0.84, 'shrub'], [19.4, 9.0, 0.90, 'shrub'],
+    [-14.2, 20.0, 0.88, 'shrub'], [-10.4, 22.0, 0.82, 'boulder'],
+    [-21.2, 19.4, 0.94, 'boulder'], [-23.4, -15.6, 0.88, 'boulder'],
+    [22.4, 13.6, 0.92, 'boulder'], [21.8, 17.6, 0.82, 'shrub'],
+    // Subtle meadow stones framing open South & West snowfields
+    [-6.2, 22.6, 0.85, 'boulder'], [-16.6, 9.2, 0.78, 'boulder'], [16.8, -13.6, 0.76, 'boulder'],
+    [-15.8, -16.6, 0.76, 'shrub'], [-19.4, -17.6, 0.78, 'shrub'],
+  ];
+
+  const placed: LowGreeneryItem[] = [];
+  for (let i = 0; i < candidates.length; i++) {
+    const [x, z, scale, kind] = candidates[i];
+    // Strictly clear railway corridor & viaduct outer edge
+    if (distToTrack(x, z) < ALPINE_VIADUCT_HALF_WIDTH + 1.15) continue;
+    // Strictly clear cobblestone walkways & Grand Tree central square
+    if (Math.hypot(x, z) < 5.6) continue;
+    if (COBBLESTONE_LANES.some((l) => distToOrientedRect(x, z, l.x, l.z, l.w, l.d, l.ry) < 0.7)) continue;
+    // Never sit inside buildings or on pond ice
+    if (BUILDINGS.some((b) => distToBuildingFootprint(x, z, b) < 0.45)) continue;
+    const pondEx = (x - POND_CENTER.x) / (POND_CENTER.rx + 0.55);
+    const pondEz = (z - POND_CENTER.z) / (POND_CENTER.rz + 0.55);
+    if (pondEx * pondEx + pondEz * pondEz < 1.0) continue;
+    // Avoid overlapping canonical arrival points & doorway interactables
+    if (EVERMORE_LOCATIONS.some((loc) => Math.hypot(x - loc.x, z - loc.z) < 1.65)) continue;
+    // Keep clean separation from each other
+    if (placed.some((p) => Math.hypot(x - p.x, z - p.z) < 1.15)) continue;
+    placed.push({
+      x: Number(x.toFixed(2)),
+      z: Number(z.toFixed(2)),
+      scale: Number(scale.toFixed(2)),
+      kind,
+      rotY: Number(((i * 1.618) % (Math.PI * 2)).toFixed(2)),
+    });
+  }
+
+  cachedLowGreenery = placed;
+  return placed;
 }
 
 /**
@@ -913,7 +1184,7 @@ export const EVERMORE_LOCATIONS: CanonicalLocation[] = [
   { id: 'hearth', name: 'The Hearth', x: -5.4, z: 14.5, yaw: Math.PI / 2, desc: 'Cozy fireplace lounge & gatherings', category: 'building', available: true, enterable: true, interiorId: 'hearth' },
   { id: 'post', name: 'Evermore Post Office', x: -9.5, z: -9.8, yaw: Math.PI / 2, desc: 'Letters, keepsakes & owner mail', category: 'building', available: true, enterable: true, interiorId: 'post' },
   { id: 'workshop', name: "Santa's Workshop", x: 1.4, z: -12.1, yaw: 0, desc: 'Craft, wrap & ribbon gifts', category: 'building', available: true, enterable: true, interiorId: 'workshop' },
-  { id: 'station', name: 'Central Station', x: 21.8, z: -9.0, yaw: -Math.PI / 2, desc: 'Covered platform & Alpine Express', category: 'station', available: true, stationId: 'st_central' },
+  { id: 'station', name: 'Central Station', x: 22.1, z: -9.0, yaw: -Math.PI / 2, desc: 'Covered platform & Alpine Express', category: 'station', available: true, stationId: 'st_central' },
   { id: 'pond', name: 'Frostbell Pond', x: 4.8, z: 13.4, yaw: -Math.PI / 2, desc: 'Frozen skating pond & pier bench', category: 'nature', available: true },
   { id: 'gift_shop', name: 'Evermore Gift Shop', x: -3.5, z: 8.6, yaw: 1.12, desc: 'Custom wrapped boutique gifts', category: 'building', available: true },
   { id: 'radio_room', name: 'The Radio Room', x: RADIO_ROOM_ARRIVAL_X, z: RADIO_ROOM_ARRIVAL_Z, yaw: RADIO_ROOM_ARRIVAL_YAW, desc: 'Holly Gramophone & seasonal broadcasts', category: 'activity', available: true },
@@ -922,7 +1193,7 @@ export const EVERMORE_LOCATIONS: CanonicalLocation[] = [
   { id: 'conservatory', name: 'Winter Conservatory', x: -2.2, z: -8.3, yaw: 0, desc: 'Frosted botanical glasshouse', category: 'nature', available: true },
   { id: 'photo', name: 'Photo Atelier', x: 2.4, z: 13.5, yaw: Math.PI, desc: 'Live WebGL postcard snapshots', category: 'activity', available: true },
   { id: 'snowman', name: 'Snowman Garden', x: -3.2, z: 14.1, yaw: Math.PI, desc: 'Build & style a custom snowman', category: 'activity', available: true },
-  { id: 'cinema', name: 'Christmas Cinema', x: 5.1, z: -6.4, yaw: -0.52, desc: 'Enterable 3D picture house & shorts', category: 'building', available: true, enterable: true, interiorId: 'cinema_auditorium' },
+  { id: 'cinema', name: 'Christmas Cinema', x: 4.6, z: -7.1, yaw: -0.52, desc: 'Enterable 3D picture house & shorts', category: 'building', available: true, enterable: true, interiorId: 'cinema_auditorium' },
   { id: 'old_hall', name: 'Old Hall & Wish Wall', x: -5.8, z: -8.8, yaw: 0.48, desc: 'New Year wishes & stone manor', category: 'building', available: true },
 ];
 

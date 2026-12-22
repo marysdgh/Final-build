@@ -156,21 +156,76 @@ export function resolveCameraObstruction(
   if (dist < 1e-4) return { ...anchor };
 
   const dir: Vec3 = { x: dx / dist, y: dy / dist, z: dz / dist };
+
+  // Build orthonormal right/up basis for 4 near-plane frustum corner whiskers
+  const upRefY = Math.abs(dir.y) > 0.92 ? 0 : 1;
+  const upRefZ = Math.abs(dir.y) > 0.92 ? 1 : 0;
+  let rx = dir.y * upRefZ - dir.z * upRefY;
+  let ry = dir.z * 0 - dir.x * upRefZ;
+  let rz = dir.x * upRefY - dir.y * 0;
+  const rLen = Math.hypot(rx, ry, rz) || 1;
+  rx /= rLen;
+  ry /= rLen;
+  rz /= rLen;
+  const ux = ry * dir.z - rz * dir.y;
+  const uy = rz * dir.x - rx * dir.z;
+  const uz = rx * dir.y - ry * dir.x;
+
+  const whisker = 0.2;
+  const sampleOffsets: Array<[number, number]> = [
+    [0, 0],
+    [whisker, whisker * 0.65],
+    [-whisker, whisker * 0.65],
+    [whisker, -whisker * 0.65],
+    [-whisker, -whisker * 0.65],
+  ];
+
   let closest = dist;
 
-  for (const box of colliders) {
-    if (!box.solidForCamera) continue;
-    const hit = rayIntersectBox(anchor, dir, closest, box, padding);
-    if (hit !== null && hit < closest) {
-      closest = Math.max(minClearDist, hit - 0.1);
+  for (const [ox, oy] of sampleOffsets) {
+    const rayOrigin: Vec3 = {
+      x: anchor.x + rx * ox + ux * oy,
+      y: anchor.y + ry * ox + uy * oy,
+      z: anchor.z + rz * ox + uz * oy,
+    };
+    for (const box of colliders) {
+      if (!box.solidForCamera) continue;
+      const hit = rayIntersectBox(rayOrigin, dir, closest, box, ox === 0 && oy === 0 ? padding : padding * 0.72);
+      if (hit !== null && hit < closest) {
+        closest = Math.max(minClearDist, hit - 0.12);
+      }
     }
   }
 
-  return {
+  const out: Vec3 = {
     x: anchor.x + dir.x * closest,
     y: Math.max(0.5, anchor.y + dir.y * closest),
     z: anchor.z + dir.z * closest,
   };
+
+  // Final point-in-AABB safety ejection: never return a camera position inside a solidForCamera box
+  for (let pass = 0; pass < 3; pass++) {
+    let pushed = false;
+    for (const box of colliders) {
+      if (!box.solidForCamera) continue;
+      if (
+        out.x > box.minX - 0.04 &&
+        out.x < box.maxX + 0.04 &&
+        out.y > box.minY - 0.04 &&
+        out.y < box.maxY + 0.04 &&
+        out.z > box.minZ - 0.04 &&
+        out.z < box.maxZ + 0.04
+      ) {
+        out.x = out.x + (anchor.x - out.x) * 0.55;
+        out.y = Math.max(0.5, out.y + (anchor.y - out.y) * 0.55);
+        out.z = out.z + (anchor.z - out.z) * 0.55;
+        pushed = true;
+      }
+    }
+    if (!pushed) break;
+  }
+
+  return out;
 }
 
 export interface CameraFrameResult {
@@ -283,7 +338,7 @@ export function computeDualCameraFrame(
         0.2,
         0.0
       )
-    : resolveCameraObstruction(centerOrigin, desiredRawPos, colliders, 0.34, 0.42);
+    : resolveCameraObstruction(centerOrigin, desiredRawPos, colliders, 0.34, 0.02);
 
   // Instant pull-in when an obstacle is closer (ZERO wall clipping frames!), smooth ease-out when clear!
   const hitDist = Math.hypot(resolved.x - centerOrigin.x, resolved.y - centerOrigin.y, resolved.z - centerOrigin.z);

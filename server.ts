@@ -89,15 +89,21 @@ const ownerSubmissions: StoredSubmission[] = [
   },
 ];
 
-// Simple sliding-window rate limiter for gift code attempts
-const codeAttempts = new Map<string, number[]>();
-function isRateLimited(ip: string): boolean {
+// Simple sliding-window rate limiters for auth, codes, and private mailbox actions
+const rateBuckets = new Map<string, number[]>();
+function isBucketRateLimited(key: string, maxRequests: number, windowMs = 60_000): boolean {
   const now = Date.now();
-  const list = (codeAttempts.get(ip) || []).filter((t) => now - t < 60_000);
-  codeAttempts.set(ip, list);
-  if (list.length >= 10) return true;
+  const list = (rateBuckets.get(key) || []).filter((t) => now - t < windowMs);
+  if (list.length >= maxRequests) {
+    rateBuckets.set(key, list);
+    return true;
+  }
   list.push(now);
+  rateBuckets.set(key, list);
   return false;
+}
+function isRateLimited(ip: string): boolean {
+  return isBucketRateLimited(`code:${ip}`, 10, 60_000);
 }
 
 // Mystery Gift Machine transparent probabilities across Small, Medium & Large gift boxes
@@ -248,6 +254,10 @@ app.post('/api/gift/redeem', (req, res) => {
 
 // Member -> Owner private submission (no readback of inbox!)
 app.post('/api/post-office/submit', (req, res) => {
+  const ip = req.ip || 'local';
+  if (isBucketRateLimited(`post:${ip}`, 10, 60_000)) {
+    return res.status(429).json({ ok: false, message: 'Too many sealed letters sent right now. Please pause a moment.' });
+  }
   const { senderName, anonymous, kind, subject, message, itemName } = req.body as Partial<StoredSubmission>;
   if (!message || typeof message !== 'string' || message.trim().length < 2) {
     return res.status(400).json({ ok: false, message: 'Please write a short note before sealing your letter.' });
@@ -277,6 +287,10 @@ app.post('/api/post-office/submit', (req, res) => {
 
 // Owner Login
 app.post('/api/owner/login', (req, res) => {
+  const ip = req.ip || 'local';
+  if (isBucketRateLimited(`owner:${ip}`, 8, 60_000)) {
+    return res.status(429).json({ ok: false, message: 'Too many login attempts. Please wait a minute before trying again.' });
+  }
   const { passcode } = req.body as { passcode?: string };
   if (typeof passcode !== 'string' || passcode.trim() !== OWNER_PASSCODE) {
     return res.status(401).json({ ok: false, message: 'Incorrect owner passcode.' });
@@ -526,6 +540,10 @@ function getUnreadCountFor(handle: string): number {
 }
 
 app.post('/api/mailbox/session', (req, res) => {
+  const ip = req.ip || 'local';
+  if (isBucketRateLimited(`mbox_auth:${ip}`, 15, 60_000)) {
+    return res.status(429).json({ ok: false, message: 'Too many mailbox unlock attempts. Please wait a minute.' });
+  }
   const body = (req.body ?? {}) as { handle?: unknown; displayName?: unknown; passphrase?: unknown };
   const rawHandle = typeof body.handle === 'string' ? body.handle : '';
   const handle = normalizeHandle(rawHandle);
@@ -636,6 +654,9 @@ app.post('/api/mailbox/open', (req, res) => {
 app.post('/api/mailbox/send', (req, res) => {
   const session = getMailboxSession(req);
   if (!session) return res.status(401).json({ ok: false, message: 'Please unlock your personal mailbox first.' });
+  if (isBucketRateLimited(`mbox_send:${session.handle}`, 20, 60_000)) {
+    return res.status(429).json({ ok: false, message: 'You are sending mail very quickly. Please wait a moment.' });
+  }
 
   const body = (req.body ?? {}) as {
     recipientHandle?: unknown;
@@ -663,6 +684,9 @@ app.post('/api/mailbox/send', (req, res) => {
 
   if (recipientHandle.length < 2 || recipientHandle.length > 20) {
     return res.status(400).json({ ok: false, message: 'Enter a valid recipient handle (2–20 chars).' });
+  }
+  if (kind === 'gift' && recipientHandle === session.handle) {
+    return res.status(400).json({ ok: false, message: 'Please pick a friend’s postbox handle to send a wrapped gift.' });
   }
   if (!mailboxAccounts.has(recipientHandle)) {
     return res.status(404).json({

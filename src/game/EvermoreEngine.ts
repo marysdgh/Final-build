@@ -136,10 +136,10 @@ export class EvermoreEngine {
   private toastMessage: string | null = null;
   private toastTimer = 0;
 
-  // Globe inspection orbit (cleanly frames entire dome + base + bow between title and CTA buttons)
+  // Globe inspection orbit (cleanly frames entire dome + base + bow below title with zero crown overlap)
   private globeYaw = 0.04;
-  private globePitch = 0.2;
-  private globeDist = 160;
+  private globePitch = 0.19;
+  private globeDist = 180;
   private snowSwirl = 0;
   private globeShakeAmp = 0;
   private globeShakePhase = 0;
@@ -658,7 +658,7 @@ export class EvermoreEngine {
   private handleWheel = (e: WheelEvent) => {
     if (this.modalOpen) return;
     if (this.stage === 'globe') {
-      this.globeDist = Math.max(76, Math.min(178, this.globeDist + e.deltaY * 0.05));
+      this.globeDist = Math.max(82, Math.min(200, this.globeDist + e.deltaY * 0.05));
     } else if (this.stage === 'playing' && this.rig.mode === 'TPP') {
       this.settings.tppDistance = Math.max(2.6, Math.min(7.5, this.settings.tppDistance + e.deltaY * 0.004));
     }
@@ -1632,7 +1632,7 @@ export class EvermoreEngine {
     this.village.cinema.setActive(false);
     this.audio.setCinemaActive(false);
     this.audio.playDoorToggle(true);
-    const safe = resolveSafeArrival(5.1, -6.4, -0.52, this.colliders);
+    const safe = resolveSafeArrival(4.6, -7.1, -0.52, this.colliders);
     this.player.x = safe.x;
     this.player.y = 0;
     this.player.z = safe.z;
@@ -2797,31 +2797,31 @@ export class EvermoreEngine {
         this.player.z = _tmpVec.z;
         this.player.isSeated = true;
         const trainYaw = this.village.carriageGroups[seatEntry?.carriageIndex ?? this.activeCarriageIndex]?.rotation.y ?? this.village.trainGroup.rotation.y;
-        const camFrame = computeDualCameraFrame(
-          this.rig,
-          { x: _tmpVec.x, y: _tmpVec.y - 1.05, z: _tmpVec.z },
-          0,
-          true,
-          true,
-          false,
-          { ...this.settings, tppDistance: Math.min(this.settings.tppDistance, 3.6) },
-          [],
-          dt,
-          _outPos,
-          _outLook,
-          true
-        );
-        // Apply carriage world yaw gently so camera views panoramic window naturally
+        const seatWorldPos = { x: _tmpVec.x, y: _tmpVec.y, z: _tmpVec.z };
         if (this.rig.mode === 'FPP') {
-          this.camera.position.set(_tmpVec.x, _tmpVec.y, _tmpVec.z);
+          this.camera.position.set(seatWorldPos.x, seatWorldPos.y + 0.04, seatWorldPos.z);
           this.camera.lookAt(
-            _tmpVec.x - Math.sin(this.rig.yaw + trainYaw) * 10,
-            _tmpVec.y + Math.sin(this.rig.pitch) * 10,
-            _tmpVec.z - Math.cos(this.rig.yaw + trainYaw) * 10
+            seatWorldPos.x - Math.sin(this.rig.yaw + trainYaw) * 12,
+            seatWorldPos.y + Math.sin(this.rig.pitch) * 10,
+            seatWorldPos.z - Math.cos(this.rig.yaw + trainYaw) * 12
           );
         } else {
-          this.camera.position.set(camFrame.position.x, camFrame.position.y + 0.5, camFrame.position.z);
-          this.camera.lookAt(camFrame.lookTarget.x, camFrame.lookTarget.y, camFrame.lookTarget.z);
+          const camFrame = computeDualCameraFrame(
+            this.rig,
+            { x: seatWorldPos.x, y: seatWorldPos.y + 0.55, z: seatWorldPos.z },
+            0,
+            true,
+            true,
+            false,
+            { ...this.settings, tppDistance: Math.min(this.settings.tppDistance, 3.8) },
+            this.colliders,
+            dt,
+            _outPos,
+            _outLook,
+            false
+          );
+          this.camera.position.set(camFrame.position.x, Math.max(seatWorldPos.y + 0.9, camFrame.position.y), camFrame.position.z);
+          this.camera.lookAt(seatWorldPos.x, seatWorldPos.y + 0.15, seatWorldPos.z);
         }
         this.localAvatar.root.visible = false;
         this.fpArms.root.visible = this.rig.mode === 'FPP';

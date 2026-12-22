@@ -206,6 +206,7 @@ interface GameModalsProps {
   onToggleTimeOfDay?: () => void;
   onCinemaScreeningChange?: (active: boolean) => void;
   onWishPinned?: (text: string) => void;
+  onSetWaypoint?: (loc: (typeof EVERMORE_LOCATIONS)[number]) => void;
   onOpenMailbox?: () => void;
 }
 
@@ -259,6 +260,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
   onToggleTimeOfDay,
   onCinemaScreeningChange,
   onWishPinned,
+  onSetWaypoint,
   onOpenMailbox,
 }) => {
   // Local form states
@@ -584,10 +586,13 @@ export const GameModals: React.FC<GameModalsProps> = ({
 
             <div className="evermore-ornament-rule my-4" />
 
-            {/* Consolidated World Atmosphere & Audio / Radio Controls */}
+            {/* Consolidated Local Comfort/Audio & World Atmosphere Controls */}
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-3 rounded-md border border-[#a77a45]/35 bg-[#fbf5e9]/75 p-3">
-                <div className="text-xs font-semibold tracking-wider text-[#681d2a] uppercase">World Atmosphere</div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold tracking-wider text-[#681d2a] uppercase">World Atmosphere</span>
+                  <span className="rounded-full border border-[#a77a45]/40 bg-[#f7eedf] px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#664b3d]">Local view</span>
+                </div>
                 {onToggleTimeOfDay && (
                   <div>
                     <div className="mb-1.5 text-[11px] font-semibold text-[#5a3d31]">Time of Day</div>
@@ -751,6 +756,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
               onSelect={setSelectedMapId}
               onHover={setHoveredMapId}
               onNavigate={goTo}
+              onSetWaypoint={onSetWaypoint ? (loc) => { onSetWaypoint(loc); onClose(); } : undefined}
               onOpenMailbox={onOpenMailbox}
             />
           );
@@ -1012,15 +1018,27 @@ export const GameModals: React.FC<GameModalsProps> = ({
                     className="w-full rounded border border-[#a77a45]/50 bg-[#fbf5e9] px-3 py-2 text-sm text-[#2b1d17]"
                   />
                 </div>
-                <button
-                  type="button"
-                  disabled={isWrapping}
-                  onClick={startWrapSequence}
-                  className="evermore-btn-forest flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-sm font-semibold disabled:opacity-60"
-                >
-                  <Gift className="h-4 w-4" />
-                  {isWrapping ? 'Wrapping Your Gift…' : 'Wrap & Hold Gift Box'}
-                </button>
+                <div className="grid gap-2 sm:grid-cols-[1.25fr_1fr]">
+                  <button
+                    type="button"
+                    disabled={isWrapping}
+                    onClick={startWrapSequence}
+                    className="evermore-btn-forest flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-sm font-semibold disabled:opacity-60"
+                  >
+                    <Gift className="h-4 w-4" />
+                    {isWrapping ? 'Wrapping Your Gift…' : 'Wrap & Hold Gift Box'}
+                  </button>
+                  {onOpenMailbox && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenMailbox()}
+                      className="evermore-btn-burgundy flex w-full items-center justify-center gap-2 rounded-md px-3 py-2.5 text-xs font-semibold"
+                    >
+                      <Mail className="h-4 w-4" />
+                      Send to a Friend’s Postbox
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           );
@@ -1877,27 +1895,27 @@ export const GameModals: React.FC<GameModalsProps> = ({
                     key={ch.id}
                     type="button"
                     onClick={() => onSetRadioChannel(ch.id)}
-                    className={`rounded-md border p-3 text-left transition-colors ${
+                    className={`rounded-md border p-3 text-left transition-opacity ${
                       active
-                        ? 'border-[#681d2a] bg-[#681d2a] text-[#f7eedf]'
-                        : 'border-[#a77a45]/40 bg-[#f7eedf] text-[#3a251c] hover:bg-[#eadbc0]'
+                        ? 'border-[#681d2a] bg-[#681d2a] text-[#fffdf7] shadow-sm'
+                        : 'border-[#a77a45]/60 bg-[#fffdf7] text-[#2b1d17] hover:bg-[#f4e8d0]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-sm font-semibold">
                       <span>{ch.name}</span>
-                      {active && <span className="text-[10px] uppercase tracking-wider opacity-90">{hud.radioPlaying ? 'Playing' : 'Paused'}</span>}
+                      {active && <span className="text-[10px] font-bold uppercase tracking-wider text-[#f6d587]">{hud.radioPlaying ? 'Playing' : 'Paused'}</span>}
                     </div>
-                    <div className={`mt-1 text-xs ${active ? 'text-[#f0e4ce]' : 'text-[#664b3d]'}`}>{ch.mood}</div>
-                    <div className={`mt-0.5 text-[10px] uppercase tracking-wider ${active ? 'text-[#e8c47a]' : 'text-[#87654a]'}`}>{ch.location}</div>
+                    <div className={`mt-1 text-xs ${active ? 'text-[#f7eedf]' : 'text-[#5a3f32]'}`}>{ch.mood}</div>
+                    <div className={`mt-0.5 text-[10px] font-semibold uppercase tracking-wider ${active ? 'text-[#e8c47a]' : 'text-[#762536]/80'}`}>{ch.location}</div>
                   </button>
                 );
               })}
             </div>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={onToggleRadio}
-                className="evermore-btn-forest flex items-center gap-2 rounded px-5 py-2 text-sm font-semibold"
+                className="evermore-btn-forest flex items-center gap-2 rounded px-4 py-2 text-xs font-semibold sm:text-sm"
               >
                 {hud.radioPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 {hud.radioPlaying ? 'Pause Record' : 'Play Record'}
@@ -1905,10 +1923,10 @@ export const GameModals: React.FC<GameModalsProps> = ({
               <button
                 type="button"
                 onClick={() => onUpdateAudioSettings({ ...audioSettings, musicEnabled: !(audioSettings.musicEnabled ?? true) })}
-                className={`flex items-center gap-1.5 rounded border px-3.5 py-2 text-xs font-semibold ${
+                className={`flex items-center gap-1.5 rounded border px-3 py-2 text-xs font-semibold ${
                   (audioSettings.musicEnabled ?? true)
                     ? 'border-[#183b32] bg-[#183b32] text-[#f7eedf]'
-                    : 'border-[#a77a45]/40 bg-[#f6ecda] text-[#5c4030]'
+                    : 'border-[#a77a45]/50 bg-[#f6ecda] text-[#5c4030]'
                 }`}
               >
                 <Music className="h-3.5 w-3.5" /> Music: {(audioSettings.musicEnabled ?? true) ? 'On' : 'Off'}
@@ -1916,29 +1934,42 @@ export const GameModals: React.FC<GameModalsProps> = ({
               <button
                 type="button"
                 onClick={() => onUpdateAudioSettings({ ...audioSettings, ambienceEnabled: !(audioSettings.ambienceEnabled ?? true) })}
-                className={`flex items-center gap-1.5 rounded border px-3.5 py-2 text-xs font-semibold ${
+                className={`flex items-center gap-1.5 rounded border px-3 py-2 text-xs font-semibold ${
                   (audioSettings.ambienceEnabled ?? true)
                     ? 'border-[#183b32] bg-[#183b32] text-[#f7eedf]'
-                    : 'border-[#a77a45]/40 bg-[#f6ecda] text-[#5c4030]'
+                    : 'border-[#a77a45]/50 bg-[#f6ecda] text-[#5c4030]'
                 }`}
               >
                 <Wind className="h-3.5 w-3.5" /> Ambience: {(audioSettings.ambienceEnabled ?? true) ? 'On' : 'Off'}
               </button>
               <button
                 type="button"
+                onClick={() => onUpdateAudioSettings({ ...audioSettings, voiceEnabled: !(audioSettings.voiceEnabled ?? true) })}
+                className={`flex items-center gap-1.5 rounded border px-3 py-2 text-xs font-semibold ${
+                  (audioSettings.voiceEnabled ?? true)
+                    ? 'border-[#183b32] bg-[#183b32] text-[#f7eedf]'
+                    : 'border-[#a77a45]/50 bg-[#f6ecda] text-[#5c4030]'
+                }`}
+              >
+                Voices: {(audioSettings.voiceEnabled ?? true) ? 'On' : 'Off'}
+              </button>
+              <button
+                type="button"
                 onClick={() => onUpdateAudioSettings({ ...audioSettings, muted: !audioSettings.muted })}
-                className="evermore-btn-burgundy flex items-center gap-2 rounded px-5 py-2 text-sm font-semibold"
+                className="evermore-btn-burgundy flex items-center gap-2 rounded px-4 py-2 text-xs font-semibold sm:text-sm"
               >
                 <Volume2 className="h-4 w-4" /> {audioSettings.muted ? 'Unmute All' : 'Mute All'}
               </button>
             </div>
-            <div className="mx-auto mt-5 grid max-w-lg gap-3 sm:grid-cols-3">
+            <div className="mx-auto mt-5 grid max-w-2xl gap-3 sm:grid-cols-2 md:grid-cols-4">
               <SliderRow label="Music" value={audioSettings.musicVolume} min={0} max={1} step={0.05}
                 onChange={(v) => onUpdateAudioSettings({ ...audioSettings, musicVolume: v })} />
               <SliderRow label="Ambience" value={audioSettings.ambienceVolume} min={0} max={1} step={0.05}
                 onChange={(v) => onUpdateAudioSettings({ ...audioSettings, ambienceVolume: v })} />
               <SliderRow label="SFX" value={audioSettings.sfxVolume} min={0} max={1} step={0.05}
                 onChange={(v) => onUpdateAudioSettings({ ...audioSettings, sfxVolume: v })} />
+              <SliderRow label="NPC Voices" value={audioSettings.voiceVolume ?? 0.85} min={0} max={1} step={0.05}
+                onChange={(v) => onUpdateAudioSettings({ ...audioSettings, voiceVolume: v })} />
             </div>
           </div>
         )}

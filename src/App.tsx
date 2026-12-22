@@ -50,6 +50,7 @@ import {
   AvatarAppearance,
   CameraMode,
   CameraSettings,
+  CanonicalLocation,
   GiftShopWrapOptions,
   GiftSize,
   HudSnapshot,
@@ -185,7 +186,18 @@ export default function App() {
   // Kept strictly in React memory (never persisted to localStorage) for account-private mailbox access
   const [mailboxSession, setMailboxSession] = useState<MailboxSessionState | null>(null);
   const [unreadMailCount, setUnreadMailCount] = useState(0);
+  const [waypoint, setWaypoint] = useState<CanonicalLocation | null>(null);
   const giftTimersRef = useRef<number[]>([]);
+
+  // Auto-dismiss compact waypoint pin once the player arrives nearby
+  useEffect(() => {
+    if (!waypoint) return;
+    const dist = Math.hypot(waypoint.x - hud.playerX, waypoint.z - hud.playerZ);
+    if (dist < 4.2) {
+      setWaypoint(null);
+      engineRef.current?.showToast(`Arrived at ${waypoint.name}`);
+    }
+  }, [waypoint, hud.playerX, hud.playerZ]);
 
   // Refresh unread count whenever the mailbox session authenticates or changes
   useEffect(() => {
@@ -747,8 +759,8 @@ export default function App() {
         <div
           className="pointer-events-none fixed inset-0 z-20 flex h-[100dvh] flex-col items-center justify-between px-5 sm:px-8"
           style={{
-            paddingTop: 'max(1.25rem, env(safe-area-inset-top))',
-            paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+            paddingTop: 'max(0.65rem, env(safe-area-inset-top))',
+            paddingBottom: 'max(0.9rem, env(safe-area-inset-bottom))',
             background:
               'radial-gradient(ellipse 70% 64% at 50% 54%, transparent 50%, rgba(8, 7, 12, 0.36) 100%)',
           }}
@@ -780,7 +792,7 @@ export default function App() {
               </svg>
               <span className="h-px w-16 bg-gradient-to-l from-transparent via-[#d8b16a]/85 to-[#f5deab] sm:w-28" />
             </div>
-            <h1 className="evermore-title-champagne font-display text-5xl font-semibold leading-[0.95] tracking-[0.2em] sm:text-6xl md:text-[4.25rem]">
+            <h1 className="evermore-title-champagne font-display text-4xl font-semibold leading-[0.94] tracking-[0.22em] sm:text-5xl md:text-[3.5rem]">
               EVERMORE
             </h1>
             <p
@@ -979,6 +991,48 @@ export default function App() {
               </div>
             </div>
           </div>
+
+          {/* Compact On-Screen Waypoint Compass Pill (walk to destinations without reopening full map) */}
+          {waypoint && !modal && !menuOpen && (() => {
+            const dx = waypoint.x - hud.playerX;
+            const dz = waypoint.z - hud.playerZ;
+            const dist = Math.round(Math.hypot(dx, dz));
+            const targetAngle = Math.atan2(-dx, -dz);
+            const relDeg = ((hud.playerYaw - targetAngle) * 180) / Math.PI;
+            return (
+              <div
+                data-testid="waypoint-compass-pill"
+                className="evermore-hud-glass-parchment pointer-events-auto absolute flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-semibold text-[#254B3A]"
+                style={{
+                  top: 'calc(max(10px, env(safe-area-inset-top)) + 60px)',
+                  left: 'max(12px, env(safe-area-inset-left))',
+                  maxWidth: 'min(260px, 78vw)',
+                }}
+              >
+                <span
+                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#762536] text-[11px] font-bold text-[#F6D587]"
+                  style={{ transform: `rotate(${relDeg.toFixed(0)}deg)` }}
+                  aria-hidden="true"
+                >
+                  ↑
+                </span>
+                <span className="truncate font-display text-[14px] font-semibold text-[#762536]">
+                  {waypoint.name}
+                </span>
+                <span className="shrink-0 tabular-nums text-[10px] font-bold text-[#254B3A]">
+                  {dist}m
+                </span>
+                <button
+                  type="button"
+                  aria-label="Clear waypoint"
+                  onClick={() => setWaypoint(null)}
+                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[#762536]/80 hover:bg-black/10 hover:text-[#762536]"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            );
+          })()}
 
           {/* Categorized Storybook Parchment Drawer (Desktop + Mobile/Tablet — zero backdrop blur, one section visible at a time) */}
           {menuOpen && !modal && (
@@ -1329,7 +1383,7 @@ export default function App() {
                 {[
                   { label: 'Sugarplum Café', x: -6.4, z: 3.0, yaw: Math.PI / 2 },
                   { label: 'Gift Shop', x: -3.5, z: 8.6, yaw: 1.12 },
-                  { label: 'Central Station', x: 21.8, z: -9.0, yaw: -Math.PI / 2 },
+                  { label: 'Central Station', x: 22.1, z: -9.0, yaw: -Math.PI / 2 },
                   { label: 'Snowman Garden', x: -3.2, z: 14.1, yaw: Math.PI },
                 ].map((dest) => (
                   <button
@@ -1657,13 +1711,15 @@ export default function App() {
             );
           })()}
 
-          {/* Subtle Desktop Control Hint Strip with readable dark backing */}
-          <div
-            className="pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md px-3.5 py-1 text-[11px] tracking-wide text-[#f0e4ce] md:block"
-            style={{ background: 'rgba(14, 20, 32, 0.72)', border: '1px solid rgba(201, 157, 90, 0.25)' }}
-          >
-            WASD Move · Shift Run · Space Jump · Drag Look · {keyLabel} Switch FPP/TPP · E Interact · M Map · Esc Settings
-          </div>
+          {/* Subtle Desktop Control Hint Strip (hidden when train ride card occupies lower center) */}
+          {!hud.isOnTrain && (
+            <div
+              className="pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md px-3.5 py-1 text-[11px] tracking-wide text-[#f0e4ce] md:block"
+              style={{ background: 'rgba(14, 20, 32, 0.72)', border: '1px solid rgba(201, 157, 90, 0.25)' }}
+            >
+              WASD Move · Shift Run · Space Jump · Drag Look · {keyLabel} Switch FPP/TPP · E Interact · M Map · Esc Settings
+            </div>
+          )}
 
           {/* Mobile Responsive Touch Controls */}
           {!modal && (
@@ -1808,6 +1864,10 @@ export default function App() {
         onWishPinned={(text) => {
           setWishes((prev) => [{ id: `ny_${Date.now()}`, text, date: new Date().toISOString() }, ...prev]);
           engineRef.current?.showToast('Wish pinned to Evermore Old Hall!');
+        }}
+        onSetWaypoint={(loc) => {
+          setWaypoint(loc);
+          engineRef.current?.showToast(`Compass pinned to ${loc.name}`);
         }}
         onOpenMailbox={() => openModal('mailbox')}
       />

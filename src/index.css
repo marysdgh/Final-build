@@ -325,13 +325,13 @@ input[type="range"].evermore-range::-moz-range-thumb {
 
 .evermore-map-canvas-frame {
   aspect-ratio: 1 / 1;
-  max-height: min(68dvh, 620px);
+  max-height: min(62dvh, 520px);
 }
 
 @media (min-width: 1024px) {
   .evermore-map-canvas-frame {
-    aspect-ratio: 4 / 3.45;
-    max-height: min(74dvh, 640px);
+    aspect-ratio: 4 / 3.25;
+    max-height: min(64dvh, 540px);
   }
 }
 

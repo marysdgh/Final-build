@@ -30,6 +30,7 @@ import {
   BUILDINGS,
   buildInteractables,
   buildWorldColliders,
+  COBBLESTONE_LANES,
   DEFAULT_AVATAR,
   DEFAULT_CAMERA_SETTINGS,
   domeHorizontalRadiusAtY,
@@ -37,18 +38,21 @@ import {
   EYE_HEIGHT_SEATED,
   EYE_HEIGHT_STANDING,
   getTrainSchedule,
+  getVillageLowGreeneryPositions,
   getVillageTreePositions,
   getZoneNameAt,
   isInSnowCollectionZone,
   LANDMARK_ARRIVALS,
   NPC_DEFINITIONS,
   NPC_VOICE_PROFILES,
+  PINE_FOLIAGE_RADIUS_FACTOR,
   POSTBOX_LOCATIONS,
   RADIO_PARLOUR_ANCHOR,
   SEAT_ANCHORS,
   SNOW_COLLECTION_ZONES,
   TRAIN_STATIONS,
   TRAIN_WAYPOINTS,
+  VILLAGE_LAMP_COORDS,
 } from './worldData';
 import { EMOTE_LIST, patchAvatarField } from './avatarLogic';
 
@@ -956,6 +960,169 @@ test('Mobile HUD Overhaul: safe-area top bar, unified contextual card, and icon-
   assert.ok(appSrc.includes('HollyCornerAccent'), 'Top HUD and contextual card must include delicate holly accents');
   const cssSrc = fs.readFileSync(new URL('../index.css', import.meta.url), 'utf8');
   assert.ok(cssSrc.includes('orientation: landscape') && cssSrc.includes('evermore-hud-slide-up'), 'CSS must handle landscape mobile card slot and entrance animation');
+});
+
+test('Final Audit Hardening: frustum whisker camera, train collider, rate limits, waypoint pill & audio/gift links', async () => {
+  const fs = await import('node:fs');
+  const camSrc = fs.readFileSync(new URL('./cameraLogic.ts', import.meta.url), 'utf8');
+  assert.ok(camSrc.includes('sampleOffsets') && camSrc.includes('whisker'), 'Camera obstruction sweep must sample near-plane corner whiskers');
+
+  const engSrc = fs.readFileSync(new URL('./EvermoreEngine.ts', import.meta.url), 'utf8');
+  assert.ok(engSrc.includes('seatWorldPos') && engSrc.includes('this.colliders'), 'Train ride camera must use real world colliders and clean seat framing');
+  assert.ok(!engSrc.includes('camFrame.position.y + 0.5'), 'Train TPP camera must not force a rogue +0.5 roof-clipping offset');
+
+  const srvSrc = fs.readFileSync(new URL('../../server.ts', import.meta.url), 'utf8');
+  for (const key of ['post:${ip}', 'owner:${ip}', 'mbox_auth:${ip}', 'mbox_send:${session.handle}']) {
+    assert.ok(srvSrc.includes(key), `Server must apply sliding-window rate limiter key ${key}`);
+  }
+
+  const appSrc = fs.readFileSync(new URL('../App.tsx', import.meta.url), 'utf8');
+  assert.ok(appSrc.includes('data-testid="waypoint-compass-pill"'), 'App must render compact on-screen waypoint compass pill');
+  assert.ok(appSrc.includes('{!hud.isOnTrain &&'), 'Desktop bottom hint strip must hide when train ride card is active');
+
+  const modalSrc = fs.readFileSync(new URL('../components/GameModals.tsx', import.meta.url), 'utf8');
+  assert.ok(modalSrc.includes('Send to a Friend’s Postbox'), 'Workshop must link directly to private player-to-player gift postbox');
+  assert.ok(modalSrc.includes('Voices:') && modalSrc.includes('Local view'), 'Gramophone must expose independent NPC Voice controls and Settings must label local view controls');
+});
+
+test('Final Verification: zero TPP camera penetrations across all 16 destinations x 16 yaw angles', () => {
+  const cols = buildWorldColliders();
+  for (const loc of EVERMORE_LOCATIONS) {
+    const player = createPlayerState(loc.x, 0, loc.z, loc.yaw);
+    for (let i = 0; i < 16; i++) {
+      const yaw = (i / 16) * Math.PI * 2;
+      const rig = createCameraRigState('TPP', yaw);
+      const frame = computeDualCameraFrame(rig, player, 0, true, false, false, DEFAULT_CAMERA_SETTINGS, cols, 0.05);
+      for (const box of cols) {
+        if (!box.solidForCamera) continue;
+        const inside =
+          frame.position.x > box.minX + 0.02 &&
+          frame.position.x < box.maxX - 0.02 &&
+          frame.position.y > box.minY + 0.02 &&
+          frame.position.y < box.maxY - 0.02 &&
+          frame.position.z > box.minZ + 0.02 &&
+          frame.position.z < box.maxZ - 0.02;
+        assert.equal(
+          inside,
+          false,
+          `Camera penetrated ${box.id} at ${loc.id} yaw=${yaw.toFixed(2)} cam=(${frame.position.x.toFixed(2)},${frame.position.y.toFixed(2)},${frame.position.z.toFixed(2)})`
+        );
+      }
+    }
+  }
+});
+
+test('Physical World Spacing Redesign: zero foliage/building/railway overlaps and generous pedestrian lanes', () => {
+  const trees = getVillageTreePositions();
+  assert.ok(trees.length >= 40 && trees.length <= 65, `Expected balanced 40-65 scenic pines, got ${trees.length}`);
+
+  const trackPts = Array.from({ length: 360 }, (_, i) => getTrainSplinePosition(TRAIN_WAYPOINTS, i / 360).pos);
+  const distToTrack = (x: number, z: number) => {
+    let best = Infinity;
+    for (const p of trackPts) best = Math.min(best, Math.hypot(x - p.x, z - p.z));
+    return best;
+  };
+  const distPointToOBB = (x: number, z: number, b: (typeof BUILDINGS)[number]) => {
+    const dx = x - b.centerX;
+    const dz = z - b.centerZ;
+    const ry = b.rotationY ?? 0;
+    const lx = dx * Math.cos(ry) - dz * Math.sin(ry);
+    const lz = dx * Math.sin(ry) + dz * Math.cos(ry);
+    const ox = Math.abs(lx) - b.width / 2;
+    const oz = Math.abs(lz) - b.depth / 2;
+    return ox > 0 || oz > 0 ? Math.hypot(Math.max(ox, 0), Math.max(oz, 0)) : Math.max(ox, oz);
+  };
+
+  for (let i = 0; i < trees.length; i++) {
+    const [tx, tz, s] = trees[i];
+    const fr = PINE_FOLIAGE_RADIUS_FACTOR * s;
+    const trackClear = distToTrack(tx, tz) - fr - ALPINE_VIADUCT_HALF_WIDTH;
+    assert.ok(trackClear >= 0.5, `Pine #${i} (${tx}, ${tz}) foliage intrudes near viaduct (${trackClear.toFixed(2)}m)`);
+    for (const b of BUILDINGS) {
+      const bClear = distPointToOBB(tx, tz, b) - fr;
+      assert.ok(bClear >= 0.9, `Pine #${i} (${tx}, ${tz}) foliage too close to ${b.id} (${bClear.toFixed(2)}m)`);
+    }
+    for (let j = i + 1; j < trees.length; j++) {
+      const d = Math.hypot(tx - trees[j][0], tz - trees[j][1]);
+      assert.ok(d >= 3.0, `Pines #${i} and #${j} too close (${d.toFixed(2)}m)`);
+    }
+  }
+
+  for (let i = 0; i < BUILDINGS.length; i++) {
+    for (let j = i + 1; j < BUILDINGS.length; j++) {
+      const a = BUILDINGS[i];
+      const b = BUILDINGS[j];
+      const rya = a.rotationY ?? 0;
+      const ryb = b.rotationY ?? 0;
+      let minGap = Infinity;
+      for (let u = -1; u <= 1; u += 0.25) {
+        for (let v = -1; v <= 1; v += 0.25) {
+          const lx = (u * a.width) / 2;
+          const lz = (v * a.depth) / 2;
+          minGap = Math.min(minGap, distPointToOBB(a.centerX + lx * Math.cos(rya) + lz * Math.sin(rya), a.centerZ - lx * Math.sin(rya) + lz * Math.cos(rya), b));
+          const mx = (u * b.width) / 2;
+          const mz = (v * b.depth) / 2;
+          minGap = Math.min(minGap, distPointToOBB(b.centerX + mx * Math.cos(ryb) + mz * Math.sin(ryb), b.centerZ - mx * Math.sin(ryb) + mz * Math.cos(ryb), a));
+        }
+      }
+      assert.ok(minGap >= 2.0, `Buildings ${a.id} and ${b.id} crowd pedestrian lane (${minGap.toFixed(2)}m)`);
+    }
+  }
+});
+
+test('Level Design Polish: clear cobblestone lanes & lanterns, balanced quadrants, organic scale variety & low greenery', () => {
+  const trees = getVillageTreePositions();
+  const trackPts = Array.from({ length: 360 }, (_, i) => getTrainSplinePosition(TRAIN_WAYPOINTS, i / 360).pos);
+  const distToTrack = (x: number, z: number) => {
+    let best = Infinity;
+    for (const p of trackPts) best = Math.min(best, Math.hypot(x - p.x, z - p.z));
+    return best;
+  };
+  const distToRect = (x: number, z: number, l: (typeof COBBLESTONE_LANES)[number]) => {
+    const dx = x - l.x;
+    const dz = z - l.z;
+    const lx = dx * Math.cos(l.ry) - dz * Math.sin(l.ry);
+    const lz = dx * Math.sin(l.ry) + dz * Math.cos(l.ry);
+    const ox = Math.abs(lx) - l.w / 2;
+    const oz = Math.abs(lz) - l.d / 2;
+    return ox > 0 || oz > 0 ? Math.hypot(Math.max(ox, 0), Math.max(oz, 0)) : Math.max(ox, oz);
+  };
+
+  // Zero trees standing on cobblestone pathways or swallowing street lanterns
+  for (let i = 0; i < trees.length; i++) {
+    const [tx, tz, s] = trees[i];
+    const fr = PINE_FOLIAGE_RADIUS_FACTOR * s;
+    for (const lane of COBBLESTONE_LANES) {
+      const d = distToRect(tx, tz, lane);
+      assert.ok(d >= 0.8, `Pine #${i} (${tx}, ${tz}) intrudes on cobblestone lane (${d.toFixed(2)}m)`);
+    }
+    for (const [lx, lz] of VILLAGE_LAMP_COORDS) {
+      const d = Math.hypot(tx - lx, tz - lz) - fr;
+      assert.ok(d >= 0.7, `Pine #${i} (${tx}, ${tz}) foliage obscures street lantern (${lx}, ${lz}) (${d.toFixed(2)}m)`);
+    }
+  }
+
+  // Healthy quadrant balance (no lopsided bare corner) & multi-scale Alpine skyline variety
+  const q = { NW: 0, NE: 0, SW: 0, SE: 0 };
+  for (const [tx, tz] of trees) {
+    const key = `${tz < 0 ? 'N' : 'S'}${tx < 0 ? 'W' : 'E'}` as keyof typeof q;
+    q[key]++;
+  }
+  const vals = Object.values(q);
+  const ratio = Math.max(...vals) / Math.max(1, Math.min(...vals));
+  assert.ok(ratio <= 1.6, `Quadrant tree balance skewed (${JSON.stringify(q)}, ratio=${ratio.toFixed(2)})`);
+  const scales = trees.map((t) => t[2]);
+  assert.ok(Math.max(...scales) - Math.min(...scales) >= 0.35, 'Pines must vary organically from saplings to tall anchors');
+
+  // Low greenery & winter boulders stay clear of tracks, lanes, and arrivals
+  const low = getVillageLowGreeneryPositions();
+  assert.ok(low.some((g) => g.kind === 'shrub') && low.some((g) => g.kind === 'boulder'), 'Low shrubs and winter boulders must exist');
+  for (const g of low) {
+    assert.ok(distToTrack(g.x, g.z) >= ALPINE_VIADUCT_HALF_WIDTH + 1.1, `Low greenery (${g.x}, ${g.z}) too close to railway`);
+    for (const lane of COBBLESTONE_LANES) {
+      assert.ok(distToRect(g.x, g.z, lane) >= 0.65, `Low greenery (${g.x}, ${g.z}) intrudes on cobblestone lane`);
+    }
+  }
 });
 
 
