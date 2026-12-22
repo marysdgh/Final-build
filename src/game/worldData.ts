@@ -320,12 +320,12 @@ export const NPC_DEFINITIONS: NpcDefinition[] = [
     prop: 'gift_box',
     speed: 1.05,
     route: [
-      { x: 3.8, y: 0, z: 5.5 },
-      { x: 6.5, y: 0, z: 0.8 },
-      { x: 4.5, y: 0, z: -4.2 },
-      { x: -3.2, y: 0, z: -3.8 },
-      { x: -4.8, y: 0, z: 2.2 },
-      { x: -2.6, y: 0, z: 6.6 },
+      { x: 4.5, y: 0, z: 5.5 },
+      { x: 6.8, y: 0, z: 1.0 },
+      { x: 5.6, y: 0, z: -4.4 },
+      { x: -3.8, y: 0, z: -4.9 },
+      { x: -5.8, y: 0, z: 2.2 },
+      { x: -3.2, y: 0, z: 6.6 },
     ],
     greetings: [
       'Good evening! The tree looks breathtaking tonight.',
@@ -347,12 +347,12 @@ export const NPC_DEFINITIONS: NpcDefinition[] = [
     prop: 'bag',
     speed: 1.0,
     route: [
-      { x: 4.5, y: 0, z: 5.8 },
-      { x: 7.2, y: 0, z: 1.2 },
-      { x: 5.1, y: 0, z: -3.5 },
-      { x: -2.4, y: 0, z: -3.2 },
-      { x: -4.1, y: 0, z: 2.8 },
-      { x: -1.9, y: 0, z: 7.1 },
+      { x: 5.4, y: 0, z: 5.8 },
+      { x: 7.7, y: 0, z: 1.2 },
+      { x: 6.4, y: 0, z: -3.6 },
+      { x: -2.4, y: 0, z: -6.0 },
+      { x: -6.6, y: 0, z: 2.8 },
+      { x: -2.0, y: 0, z: 7.3 },
     ],
     greetings: [
       'Nothing compares to fresh snow under gaslight.',
@@ -426,10 +426,12 @@ export const NPC_DEFINITIONS: NpcDefinition[] = [
     prop: 'none',
     speed: 1.35,
     route: [
-      { x: -3.4, y: 0, z: -2.4 },
-      { x: -2.5, y: 0, z: 3.2 },
-      { x: 2.8, y: 0, z: 3.2 },
-      { x: 3.2, y: 0, z: -2.6 },
+      { x: -5.2, y: 0, z: -4.2 },
+      { x: -5.6, y: 0, z: 1.2 },
+      { x: -2.2, y: 0, z: 5.6 },
+      { x: 3.4, y: 0, z: 5.4 },
+      { x: 6.2, y: 0, z: 0.4 },
+      { x: 3.8, y: 0, z: -5.4 },
     ],
     greetings: [
       'Look how high the star reaches!',
@@ -587,26 +589,140 @@ export const POND_CENTER = { x: 11.2, z: 13.6, rx: 7.4, rz: 5.3 };
 // gently curving past Central Station (x~20, z~-11) at ground boarding height,
 // around the outer perimeter!
 export const TRAIN_WAYPOINTS: Vec3[] = [
-  { x: -29.0, y: 4.8, z: -17.5 },
-  { x: -16.0, y: 5.6, z: -28.0 },
-  { x: 0, y: 5.9, z: -30.5 },
-  { x: 16.5, y: 5.6, z: -28.5 },
-  { x: 26.8, y: 3.4, z: -20.5 },
+  { x: -27.6, y: 3.15, z: -17.0 },
+  { x: -16.0, y: 3.45, z: -28.0 },
+  { x: 0, y: 3.6, z: -30.5 },
+  { x: 16.5, y: 3.25, z: -28.5 },
+  { x: 25.4, y: 2.05, z: -19.2 },
   { x: 25.0, y: 0.9, z: -9 }, // Central Station boarding platform
   { x: 25.8, y: 0.9, z: 5.5 },
-  { x: 26.2, y: 1.3, z: 19.5 },
-  { x: 14.5, y: 1.2, z: 27.5 },
-  { x: -3.0, y: 1.1, z: 28.5 },
-  { x: -19.5, y: 1.5, z: 23.5 },
-  { x: -28.5, y: 2.2, z: 11.5 },
-  { x: -29.8, y: 3.4, z: -3.0 },
+  { x: 26.2, y: 1.05, z: 19.5 },
+  { x: 14.5, y: 1.0, z: 27.5 },
+  { x: -3.0, y: 0.95, z: 28.5 },
+  { x: -19.5, y: 1.15, z: 23.5 },
+  { x: -28.5, y: 1.65, z: 11.5 },
+  { x: -29.2, y: 2.45, z: -3.0 },
 ];
 
 export const TRAIN_STATIONS: TrainStation[] = [
-  { id: 'central', name: 'Central Station', t: 0.39, x: 24.5, y: 0.9, z: -9, exitX: 22.0, exitY: 0.65, exitZ: -9.0 },
-  { id: 'pond', name: 'Frostbell Halt', t: 0.62, x: 12, y: 1.2, z: 26, exitX: 12.0, exitY: 0.0, exitZ: 22.4 },
-  { id: 'pines', name: 'Whispering Pines', t: 0.85, x: -27.5, y: 2.2, z: 11, exitX: -23.5, exitY: 0.0, exitZ: 11.0 },
-  { id: 'viaduct', name: 'Clocktower Viaduct', t: 0.16, x: 0, y: 5.9, z: -29, exitX: 0, exitY: 0.0, exitZ: -21.8 },
+  { id: 'central', name: 'Central Station', t: 0.375, x: 25.0, y: 0.9, z: -8.87, exitX: 22.0, exitY: 0.65, exitZ: -9.0 },
+  { id: 'pond', name: 'Frostbell Halt', t: 0.62, x: 9.72, y: 1.0, z: 28.49, exitX: 12.0, exitY: 0.0, exitZ: 22.4 },
+  { id: 'pines', name: 'Whispering Pines', t: 0.85, x: -28.37, y: 1.65, z: 11.85, exitX: -23.5, exitY: 0.0, exitZ: 11.0 },
+  { id: 'viaduct', name: 'Clocktower Viaduct', t: 0.16, x: -1.17, y: 3.6, z: -30.48, exitX: 0, exitY: 0.0, exitZ: -21.8 },
+];
+
+// Designated open snow-play zones where players can scoop realistic snowballs
+// (NOT cobblestone square, NOT wooden decks, NOT station platform, NOT frozen pond, NOT indoors!)
+export interface SnowCollectionZone {
+  id: string;
+  name: string;
+  x: number;
+  z: number;
+  radius: number;
+}
+
+export const SNOW_COLLECTION_ZONES: SnowCollectionZone[] = [
+  { id: 'snowman_garden', name: 'Snowman Garden', x: -3.2, z: 16.5, radius: 5.5 },
+  { id: 'south_meadow', name: 'South Snow Meadow', x: -10.5, z: 21.5, radius: 6.2 },
+  { id: 'west_pines', name: 'Whispering Pines Clearing', x: -22.5, z: 10.5, radius: 6.0 },
+  { id: 'east_bank', name: 'Frostbell East Snowbank', x: 19.5, z: 10.2, radius: 4.6 },
+  { id: 'north_drift', name: 'North Lantern Drift', x: 2.5, z: -13.5, radius: 4.2 },
+  { id: 'nw_meadow', name: 'Post Office Snowfield', x: -18.5, z: -9.5, radius: 4.8 },
+];
+
+export function isInSnowCollectionZone(x: number, z: number): SnowCollectionZone | null {
+  for (const zone of SNOW_COLLECTION_ZONES) {
+    if (Math.hypot(x - zone.x, z - zone.z) <= zone.radius) return zone;
+  }
+  return null;
+}
+
+export function getNearestSnowZoneName(x: number, z: number): string {
+  let best = SNOW_COLLECTION_ZONES[0];
+  let bestD = Infinity;
+  for (const zone of SNOW_COLLECTION_ZONES) {
+    const d = Math.hypot(x - zone.x, z - zone.z);
+    if (d < bestD) {
+      bestD = d;
+      best = zone;
+    }
+  }
+  return best.name;
+}
+
+// Per-character voice identities for browser speech synthesis dialogue audio
+export interface VoiceProfile {
+  pitch: number;
+  rate: number;
+  preferFemale: boolean;
+  style: string;
+}
+
+export const NPC_VOICE_PROFILES: Record<string, VoiceProfile> = {
+  npc_eleanor: { pitch: 1.08, rate: 0.96, preferFemale: true, style: 'Warm & welcoming' },
+  npc_arthur: { pitch: 0.88, rate: 0.94, preferFemale: false, style: 'Gentle & calm' },
+  npc_mabel: { pitch: 1.12, rate: 1.02, preferFemale: true, style: 'Bright & friendly' },
+  npc_theodore: { pitch: 0.82, rate: 0.88, preferFemale: false, style: 'Elderly & thoughtful' },
+  npc_clara_child: { pitch: 1.38, rate: 1.12, preferFemale: true, style: 'Cheerful & energetic' },
+  npc_postmaster: { pitch: 0.94, rate: 1.04, preferFemale: false, style: 'Crisp & lively' },
+  npc_station_guard: { pitch: 0.78, rate: 0.92, preferFemale: false, style: 'Deep & steady' },
+  npc_beatrice: { pitch: 1.16, rate: 1.06, preferFemale: true, style: 'Breezy & joyful' },
+  santa: { pitch: 0.72, rate: 0.88, preferFemale: false, style: 'Jolly & warm' },
+  mina: { pitch: 1.1, rate: 1.0, preferFemale: true, style: 'Warm café owner' },
+  player: { pitch: 1.04, rate: 1.0, preferFemale: true, style: 'Natural player voice' },
+};
+
+// Single source of truth for the closed 3D Alpine mountain massif & secondary peaks
+// keeping EVERY inner toe strictly outside the railway/viaduct AND every crest inside the glass dome!
+export const ALPINE_DOME_RADIUS = 40.9;
+export const ALPINE_DOME_CENTER_Y = 6.2;
+export const ALPINE_VIADUCT_HALF_WIDTH = 1.39; // slab 1.325 + parapet outer edge 1.39
+export const ALPINE_TRAIN_HALF_WIDTH = 1.05;
+export const ALPINE_MOUNTAIN_ARC_START = Math.PI * 0.85;
+export const ALPINE_MOUNTAIN_ARC_SPAN = Math.PI * 1.3;
+export const ALPINE_MOUNTAIN_BASE_Y = -1.6;
+export const ALPINE_MOUNTAIN_INNER_MIN_R = 35.6;
+export const ALPINE_MOUNTAIN_RIDGE_BASE_R = 37.3;
+export const ALPINE_MOUNTAIN_OUTER_BASE_R = 39.2;
+export const ALPINE_MOUNTAIN_MAX_CREST_Y = 20.6;
+
+export interface AlpinePeakSpec {
+  angle: number;
+  r: number;
+  tangentialRadius: number;
+  radialRadius: number;
+  height: number;
+  sides: number;
+}
+
+export const ALPINE_MOUNTAIN_PEAKS: AlpinePeakSpec[] = [
+  { angle: Math.PI * 1.06, r: 37.35, tangentialRadius: 5.2, radialRadius: 1.5, height: 14.5, sides: 7 },
+  { angle: Math.PI * 1.24, r: 37.45, tangentialRadius: 6.2, radialRadius: 1.55, height: 19.6, sides: 8 },
+  { angle: Math.PI * 1.42, r: 37.4, tangentialRadius: 5.8, radialRadius: 1.55, height: 18.2, sides: 7 },
+  { angle: Math.PI * 1.61, r: 37.45, tangentialRadius: 6.0, radialRadius: 1.55, height: 20.4, sides: 8 },
+  { angle: Math.PI * 1.79, r: 37.4, tangentialRadius: 5.5, radialRadius: 1.5, height: 17.6, sides: 7 },
+  { angle: Math.PI * 1.94, r: 37.25, tangentialRadius: 4.8, radialRadius: 1.4, height: 13.4, sides: 7 },
+];
+
+export function domeHorizontalRadiusAtY(y: number): number {
+  const dy = y - ALPINE_DOME_CENTER_Y;
+  const sq = ALPINE_DOME_RADIUS * ALPINE_DOME_RADIUS - dy * dy;
+  return sq > 0 ? Math.sqrt(sq) : 0;
+}
+
+export interface PostboxDef {
+  id: string;
+  label: string;
+  x: number;
+  z: number;
+  yaw: number;
+}
+
+// Iconic deep-red Victorian Royal Post cast-iron pillar boxes placed outside main walkways
+export const POSTBOX_LOCATIONS: PostboxDef[] = [
+  { id: 'pb_post_office', label: 'Post Office Pillar Box', x: -11.55, z: -6.95, yaw: 0.35 },
+  { id: 'pb_cafe_corner', label: 'Sugarplum Corner Postbox', x: -7.95, z: 6.85, yaw: 0.95 },
+  { id: 'pb_station_square', label: 'Station Forecourt Postbox', x: 19.35, z: -12.85, yaw: -1.1 },
 ];
 
 // Santa walking path around the Grand Christmas Square
@@ -836,19 +952,52 @@ export const LANDMARK_ARRIVALS: LandmarkArrival[] = EVERMORE_LOCATIONS.map(({ id
 export function buildWorldColliders(): BoxCollider[] {
   const c: BoxCollider[] = [];
 
-  // Central Christmas tree trunk + gift mound
-  c.push({
-    id: 'tree_trunk',
-    minX: -1.75,
-    maxX: 1.75,
-    minY: 0,
-    maxY: 6.0,
-    minZ: -1.75,
-    maxZ: 1.75,
-    solidForPlayer: true,
-    solidForCamera: true,
-    label: 'Grand Christmas Tree',
-  });
+  // Central Grand Memory Tree protective stone curb & brass/iron fence (visual railRad = 4.35m, stone curb = 4.40m!)
+  // 12 overlapping radial slabs (half 4.25 × 1.12 -> outer corner r = 4.395m) fill the entire circular disk
+  // solidly for BOTH players and NPCs with ZERO protruding square corners into the promenade (r >= 4.85m clear!).
+  const slabCount = 12;
+  for (let fi = 0; fi < slabCount; fi++) {
+    c.push({
+      id: fi === 0 ? 'tree_trunk' : fi === 1 ? 'tree_trunk_diag' : `tree_fence_${fi}`,
+      minX: -4.25,
+      maxX: 4.25,
+      minY: 0,
+      maxY: fi < 2 ? 6.8 : 1.45,
+      minZ: -1.12,
+      maxZ: 1.12,
+      rotationY: (fi * Math.PI) / slabCount,
+      solidForPlayer: true,
+      solidForCamera: true,
+      label: 'Grand Christmas Tree Fence',
+    });
+  }
+
+  // Frostbell Pond wooden shoreline fence (leaves west pier entry wide open!)
+  const pondPostCount = 13;
+  for (let i = 0; i < pondPostCount; i++) {
+    const a0 = -Math.PI * 0.28 + (i / pondPostCount) * Math.PI * 1.12;
+    const a1 = -Math.PI * 0.28 + ((i + 1) / pondPostCount) * Math.PI * 1.12;
+    const x0 = POND_CENTER.x + Math.cos(a0) * (POND_CENTER.rx + 0.15);
+    const z0 = POND_CENTER.z + Math.sin(a0) * (POND_CENTER.rz + 0.15);
+    const x1 = POND_CENTER.x + Math.cos(a1) * (POND_CENTER.rx + 0.15);
+    const z1 = POND_CENTER.z + Math.sin(a1) * (POND_CENTER.rz + 0.15);
+    const mx = (x0 + x1) * 0.5;
+    const mz = (z0 + z1) * 0.5;
+    const span = Math.hypot(x1 - x0, z1 - z0);
+    c.push({
+      id: `pond_fence_${i}`,
+      minX: mx - 0.16,
+      maxX: mx + 0.16,
+      minY: 0,
+      maxY: 1.05,
+      minZ: mz - span * 0.52,
+      maxZ: mz + span * 0.52,
+      rotationY: Math.atan2(x1 - x0, z1 - z0),
+      solidForPlayer: true,
+      solidForCamera: true,
+      label: 'Pond Fence',
+    });
+  }
 
   // Gazebo / fountain pillar center (right-middle)
   c.push({
@@ -881,7 +1030,7 @@ export function buildWorldColliders(): BoxCollider[] {
       maxZ: s.z + s.d / 2,
       rotationY: s.ry,
       solidForPlayer: true,
-      solidForCamera: false,
+      solidForCamera: true,
       label: 'Market Stall',
     });
   }
@@ -994,7 +1143,7 @@ export function buildWorldColliders(): BoxCollider[] {
       minZ: pz - 0.22,
       maxZ: pz + 0.22,
       solidForPlayer: true,
-      solidForCamera: false,
+      solidForCamera: true,
       label: 'Pavilion Post',
     });
   }
@@ -1023,7 +1172,7 @@ export function buildWorldColliders(): BoxCollider[] {
     minZ: 7.2 - 0.35,
     maxZ: 7.2 + 0.35,
     solidForPlayer: true,
-    solidForCamera: false,
+    solidForCamera: true,
     label: 'Notice Board',
   });
 
@@ -1037,7 +1186,7 @@ export function buildWorldColliders(): BoxCollider[] {
     minZ: 16.5 - 0.78,
     maxZ: 16.5 + 0.78,
     solidForPlayer: true,
-    solidForCamera: false,
+    solidForCamera: true,
     label: 'Snowman',
   });
 
@@ -1062,7 +1211,7 @@ export function buildWorldColliders(): BoxCollider[] {
       pushWall('w1', x0, x0 + t, z0, b.centerZ - doorHalf);
       pushWall('w2', x0, x0 + t, b.centerZ + doorHalf, z1);
       c.push({ id: `${b.id}_w_lintel`, minX: x0, maxX: x0 + t, minY: 2.75, maxY: h, minZ: b.centerZ - doorHalf, maxZ: b.centerZ + doorHalf, solidForPlayer: false, solidForCamera: true });
-      c.push({ id: `${b.id}_door_col`, minX: x0, maxX: x0 + t, minY: 0, maxY: 2.75, minZ: b.centerZ - doorHalf, maxZ: b.centerZ + doorHalf, solidForPlayer: false, solidForCamera: false, isDoor: true, doorId: b.id, label: `${b.name} Door` });
+      c.push({ id: `${b.id}_door_col`, minX: x0, maxX: x0 + t, minY: 0, maxY: 2.75, minZ: b.centerZ - doorHalf, maxZ: b.centerZ + doorHalf, solidForPlayer: true, solidForCamera: true, isDoor: true, doorId: b.id, label: `${b.name} Door` });
     }
 
     if (b.doorSide !== 'east') pushWall('e', x1 - t, x1, z0, z1);
@@ -1070,7 +1219,7 @@ export function buildWorldColliders(): BoxCollider[] {
       pushWall('e1', x1 - t, x1, z0, b.centerZ - doorHalf);
       pushWall('e2', x1 - t, x1, b.centerZ + doorHalf, z1);
       c.push({ id: `${b.id}_e_lintel`, minX: x1 - t, maxX: x1, minY: 2.75, maxY: h, minZ: b.centerZ - doorHalf, maxZ: b.centerZ + doorHalf, solidForPlayer: false, solidForCamera: true });
-      c.push({ id: `${b.id}_door_col`, minX: x1 - t, maxX: x1, minY: 0, maxY: 2.75, minZ: b.centerZ - doorHalf, maxZ: b.centerZ + doorHalf, solidForPlayer: false, solidForCamera: false, isDoor: true, doorId: b.id, label: `${b.name} Door` });
+      c.push({ id: `${b.id}_door_col`, minX: x1 - t, maxX: x1, minY: 0, maxY: 2.75, minZ: b.centerZ - doorHalf, maxZ: b.centerZ + doorHalf, solidForPlayer: true, solidForCamera: true, isDoor: true, doorId: b.id, label: `${b.name} Door` });
     }
 
     if (b.doorSide !== 'north') pushWall('n', x0, x1, z0, z0 + t);
@@ -1078,7 +1227,7 @@ export function buildWorldColliders(): BoxCollider[] {
       pushWall('n1', x0, b.centerX - doorHalf, z0, z0 + t);
       pushWall('n2', b.centerX + doorHalf, x1, z0, z0 + t);
       c.push({ id: `${b.id}_n_lintel`, minX: b.centerX - doorHalf, maxX: b.centerX + doorHalf, minY: 2.75, maxY: h, minZ: z0, maxZ: z0 + t, solidForPlayer: false, solidForCamera: true });
-      c.push({ id: `${b.id}_door_col`, minX: b.centerX - doorHalf, maxX: b.centerX + doorHalf, minY: 0, maxY: 2.75, minZ: z0, maxZ: z0 + t, solidForPlayer: false, solidForCamera: false, isDoor: true, doorId: b.id, label: `${b.name} Door` });
+      c.push({ id: `${b.id}_door_col`, minX: b.centerX - doorHalf, maxX: b.centerX + doorHalf, minY: 0, maxY: 2.75, minZ: z0, maxZ: z0 + t, solidForPlayer: true, solidForCamera: true, isDoor: true, doorId: b.id, label: `${b.name} Door` });
     }
 
     if (b.doorSide !== 'south') pushWall('s', x0, x1, z1 - t, z1);
@@ -1086,7 +1235,7 @@ export function buildWorldColliders(): BoxCollider[] {
       pushWall('s1', x0, b.centerX - doorHalf, z1 - t, z1);
       pushWall('s2', b.centerX + doorHalf, x1, z1 - t, z1);
       c.push({ id: `${b.id}_s_lintel`, minX: b.centerX - doorHalf, maxX: b.centerX + doorHalf, minY: 2.75, maxY: h, minZ: z1 - t, maxZ: z1, solidForPlayer: false, solidForCamera: true });
-      c.push({ id: `${b.id}_door_col`, minX: b.centerX - doorHalf, maxX: b.centerX + doorHalf, minY: 0, maxY: 2.75, minZ: z1 - t, maxZ: z1, solidForPlayer: false, solidForCamera: false, isDoor: true, doorId: b.id, label: `${b.name} Door` });
+      c.push({ id: `${b.id}_door_col`, minX: b.centerX - doorHalf, maxX: b.centerX + doorHalf, minY: 0, maxY: 2.75, minZ: z1 - t, maxZ: z1, solidForPlayer: true, solidForCamera: true, isDoor: true, doorId: b.id, label: `${b.name} Door` });
     }
 
     // Ceiling collider prevents camera clipping upward through roof
@@ -1242,61 +1391,108 @@ export function buildWorldColliders(): BoxCollider[] {
 
   // Village pine tree trunk colliders (single source of truth matching visual InstancedMesh!)
   getVillageTreePositions().forEach(([tx, tz, s], idx) => {
-    const r = 0.28 + s * 0.14;
+    const r = 0.34 + s * 0.16;
     c.push({
       id: `pine_${idx}`,
       minX: tx - r,
       maxX: tx + r,
       minY: 0,
-      maxY: 3.4 * s,
+      maxY: 4.2 * s,
       minZ: tz - r,
       maxZ: tz + r,
       solidForPlayer: true,
-      solidForCamera: false,
+      solidForCamera: true,
+      label: 'Pine Tree',
     });
   });
 
-  // Railway tracks & viaduct stone barrier segments (leaves Central Station boarding platform open!)
+  // Railway tracks, sleepers, embankments & viaduct restricted corridor — dense oriented segments
+  // along the exact closed Catmull-Rom loop so players can NEVER step or jump onto rails/sleepers.
+  const catmull = (p0: number, p1: number, p2: number, p3: number, t: number) => {
+    const t2 = t * t;
+    const t3 = t2 * t;
+    return (
+      0.5 *
+      (2 * p1 +
+        (-p0 + p2) * t +
+        (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+        (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+    );
+  };
   const wpCount = TRAIN_WAYPOINTS.length;
-  for (let i = 0; i < wpCount; i++) {
-    const a = TRAIN_WAYPOINTS[i];
-    const b = TRAIN_WAYPOINTS[(i + 1) % wpCount];
-    const segSamples = 3;
-    for (let s = 0; s < segSamples; s++) {
-      const t = (s + 0.5) / segSamples;
-      const sx = a.x + (b.x - a.x) * t;
-      const sz = a.z + (b.z - a.z) * t;
-      const sy = a.y + (b.y - a.y) * t;
-      // Keep Central Station passenger platform side walkable (x=20.5..24.1, z=-13.5..-4.5)
-      if (sx > 22.8 && sz > -14.2 && sz < -3.8) continue;
-      // Only block tracks/viaduct when near ground level or viaduct piers
-      const half = sy > 2.8 ? 1.1 : 1.05;
-      c.push({
-        id: `track_${i}_${s}`,
-        minX: sx - half,
-        maxX: sx + half,
-        minY: 0,
-        maxY: Math.max(2.2, sy + 0.8),
-        minZ: sz - half,
-        maxZ: sz + half,
-        solidForPlayer: true,
-        solidForCamera: false,
-        label: sy > 2.8 ? 'Railway Viaduct' : 'Railway Track',
-      });
-    }
+  const subPerSeg = 6;
+  const totalSamples = wpCount * subPerSeg;
+  const sampledTrack: Vec3[] = [];
+  for (let i = 0; i < totalSamples; i++) {
+    const u = i / subPerSeg;
+    const seg = Math.floor(u) % wpCount;
+    const f = u - Math.floor(u);
+    const p0 = TRAIN_WAYPOINTS[(seg - 1 + wpCount) % wpCount];
+    const p1 = TRAIN_WAYPOINTS[seg];
+    const p2 = TRAIN_WAYPOINTS[(seg + 1) % wpCount];
+    const p3 = TRAIN_WAYPOINTS[(seg + 2) % wpCount];
+    sampledTrack.push({
+      x: catmull(p0.x, p1.x, p2.x, p3.x, f),
+      y: catmull(p0.y, p1.y, p2.y, p3.y, f),
+      z: catmull(p0.z, p1.z, p2.z, p3.z, f),
+    });
+  }
+  for (let i = 0; i < totalSamples; i++) {
+    const a = sampledTrack[i];
+    const b = sampledTrack[(i + 1) % totalSamples];
+    const mx = (a.x + b.x) * 0.5;
+    const mz = (a.z + b.z) * 0.5;
+    const my = (a.y + b.y) * 0.5;
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const segLen = Math.hypot(dx, dz);
+    const rotY = Math.atan2(dx, dz);
+    // Keep Central Station passenger platform strictly walkable up to x = 23.4 while blocking rails at x >= 23.6
+    const halfWidth = mx > 22.8 && mz > -14.2 && mz < -3.6 ? 1.38 : 1.72;
+    const halfLen = segLen * 0.58 + 0.12;
+    c.push({
+      id: `track_${i}`,
+      minX: mx - halfWidth,
+      maxX: mx + halfWidth,
+      minY: 0,
+      maxY: Math.max(3.6, my + 1.8),
+      minZ: mz - halfLen,
+      maxZ: mz + halfLen,
+      rotationY: rotY,
+      solidForPlayer: true,
+      solidForCamera: false,
+      label: my > 2.8 ? 'Railway Viaduct' : 'Railway Track',
+    });
   }
 
-  // ── 3D Cinema Auditorium interior walls, screen stage & seat rows around (120, 0, 0) ──
+  // Iconic Victorian Royal Post cylindrical pillar box colliders
+  for (const pb of POSTBOX_LOCATIONS) {
+    c.push({
+      id: `col_${pb.id}`,
+      minX: pb.x - 0.42,
+      maxX: pb.x + 0.42,
+      minY: 0,
+      maxY: 1.9,
+      minZ: pb.z - 0.42,
+      maxZ: pb.z + 0.42,
+      solidForPlayer: true,
+      solidForCamera: true,
+      label: pb.label,
+    });
+  }
+
+  // ── 3D Cinema Auditorium interior walls, screen stage & SOLID seat rows around (120, 0, 0) ──
+  // Seat colliders reach maxY = 2.85 so players can walk the aisle and sit via interaction, NEVER stand on cushions!
   const CX = 120;
   c.push(
     { id: 'cin_w', minX: CX - 6.7, maxX: CX - 6.3, minY: 0, maxY: 6.2, minZ: -9.7, maxZ: 9.7, solidForPlayer: true, solidForCamera: true },
     { id: 'cin_e', minX: CX + 6.3, maxX: CX + 6.7, minY: 0, maxY: 6.2, minZ: -9.7, maxZ: 9.7, solidForPlayer: true, solidForCamera: true },
     { id: 'cin_stage', minX: CX - 6.5, maxX: CX + 6.5, minY: 0, maxY: 6.2, minZ: -9.7, maxZ: -7.1, solidForPlayer: true, solidForCamera: true },
     { id: 'cin_back', minX: CX - 6.5, maxX: CX + 6.5, minY: 0, maxY: 6.2, minZ: 9.3, maxZ: 9.7, solidForPlayer: true, solidForCamera: true },
-    { id: 'cin_row1_l', minX: CX - 3.9, maxX: CX - 1.35, minY: 0, maxY: 1.25, minZ: -1.0, maxZ: -0.15, solidForPlayer: true, solidForCamera: false },
-    { id: 'cin_row1_r', minX: CX + 1.35, maxX: CX + 3.9, minY: 0, maxY: 1.25, minZ: -1.0, maxZ: -0.15, solidForPlayer: true, solidForCamera: false },
-    { id: 'cin_row2_l', minX: CX - 3.9, maxX: CX - 1.35, minY: 0, maxY: 1.5, minZ: 2.1, maxZ: 2.95, solidForPlayer: true, solidForCamera: false },
-    { id: 'cin_row2_r', minX: CX + 1.35, maxX: CX + 3.9, minY: 0, maxY: 1.5, minZ: 2.1, maxZ: 2.95, solidForPlayer: true, solidForCamera: false },
+    { id: 'cin_row1_l', minX: CX - 3.95, maxX: CX - 1.4, minY: 0, maxY: 2.85, minZ: -1.15, maxZ: -0.05, solidForPlayer: true, solidForCamera: false, label: 'Cinema Seats' },
+    { id: 'cin_row1_r', minX: CX + 1.4, maxX: CX + 3.95, minY: 0, maxY: 2.85, minZ: -1.15, maxZ: -0.05, solidForPlayer: true, solidForCamera: false, label: 'Cinema Seats' },
+    { id: 'cin_row2_l', minX: CX - 3.95, maxX: CX - 1.4, minY: 0, maxY: 2.85, minZ: 1.95, maxZ: 3.05, solidForPlayer: true, solidForCamera: false, label: 'Cinema Seats' },
+    { id: 'cin_row2_r', minX: CX + 1.4, maxX: CX + 3.95, minY: 0, maxY: 2.85, minZ: 1.95, maxZ: 3.05, solidForPlayer: true, solidForCamera: false, label: 'Cinema Seats' },
   );
 
   return c;
@@ -1794,11 +1990,21 @@ export function buildInteractables(): InteractableDef[] {
       radius: 2.4,
       npcId: 'snowdrop',
     },
+    ...POSTBOX_LOCATIONS.map((pb) => ({
+      id: `i_${pb.id}`,
+      kind: 'postbox' as const,
+      label: pb.label,
+      promptAction: 'Open personal mail & gifts',
+      x: pb.x,
+      y: 1.05,
+      z: pb.z,
+      radius: 2.2,
+    })),
     // Cinema Auditorium interior seat & exit interactables
     { id: 'i_cinema_exit', kind: 'cinema', label: 'Cinema Exit Door', promptAction: 'Return to Evermore Square', x: 120, y: 1.2, z: 8.6, radius: 2.4, interiorId: 'cinema_auditorium' },
     ...['cinema_A1', 'cinema_A2', 'cinema_A3', 'cinema_A4', 'cinema_B1', 'cinema_B2', 'cinema_B3', 'cinema_B4'].map((sid) => {
       const s = SEAT_ANCHORS.find((a) => a.id === sid)!;
-      return { id: `i_seat_${sid}`, kind: 'seat' as const, label: s.label, promptAction: 'Sit to watch short film', x: s.x, y: s.y + 0.6, z: s.z, radius: 1.65, seatId: sid, interiorId: 'cinema_auditorium' };
+      return { id: `i_seat_${sid}`, kind: 'seat' as const, label: s.label, promptAction: 'Sit to watch short film', x: s.x, y: s.y + 0.6, z: s.z, radius: 1.85, seatId: sid, interiorId: 'cinema_auditorium' };
     }),
   );
 
