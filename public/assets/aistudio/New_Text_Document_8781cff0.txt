@@ -1,0 +1,264 @@
+# EVERMORE — INTERIOR ART DIRECTION OVERHAUL
+## Premium Storybook Christmas Interiors — No Generic 3D Rooms
+
+Act as an exceptional senior environment artist, architectural designer, and art director for a premium indie adventure game.
+
+The current building interiors look visually poor and do not meet the artistic quality expected from EVERMORE.
+
+We need a serious visual redesign.
+
+This is NOT a request to simply add furniture, Christmas decorations, or more objects.
+
+The objective is to create genuinely beautiful, cohesive, professionally designed miniature environments.
+
+## 1. FIRST: UNDERSTAND THE DESIRED ART STYLE
+
+EVERMORE's visual identity is:
+
+- Victorian Christmas.
+- Enchanting European Alpine village.
+- Luxury handcrafted miniature.
+- Cozy storybook atmosphere.
+- Warm, romantic winter evening.
+- Beautifully detailed Christmas dollhouse aesthetics.
+
+Think of an exquisitely crafted Christmas miniature displayed inside a luxurious antique snow globe.
+
+The interiors must feel like they belong to the same world as the exterior village.
+
+They must NOT look like generic low-quality Three.js demo environments.
+
+## 2. ABSOLUTELY AVOID THESE VISUAL MISTAKES
+
+Do NOT create:
+- Empty rectangular rooms.
+- Primitive cube-shaped furniture.
+- Oversized furniture.
+- Randomly scattered decorations.
+- Flat walls with a few objects attached.
+- Repetitive room layouts.
+- Generic yellow lighting.
+- Plastic-looking materials.
+- Unnaturally large fireplaces.
+- Floating objects.
+- Poorly proportioned doors and windows.
+- Excessively dark interiors.
+- Excessive decorative clutter.
+
+Adding more objects does not automatically create a beautiful environment.
+
+Every object must have appropriate proportions, placement, material quality, and a clear visual purpose.
+
+## 3. ARCHITECTURAL DESIGN
+
+Design the rooms as believable European Alpine and Victorian interiors.
+
+Use:
+- Beautiful wooden beams.
+- Textured plaster walls.
+- Natural wooden floors.
+- Elegant fireplaces.
+- Arched doorways where appropriate.
+- Carefully designed windows.
+- Beautiful ceilings.
+- Architectural trims and moldings.
+- Small built-in shelves and cabinets.
+
+Rooms must have depth and architectural structure.
+
+Avoid treating the interior as a simple box.
+
+## 4. MATERIALS AND COLOR PALETTE
+
+Use sophisticated materials:
+
+- Rich walnut and oak wood.
+- Deep burgundy velvet.
+- Forest green fabrics.
+- Warm ivory textiles.
+- Antique brass and aged gold.
+- Natural stone.
+- Cream-colored plaster.
+- Subtle Christmas greenery.
+
+Materials must have believable roughness, texture, and visual depth.
+
+Avoid excessive shiny surfaces and cheap-looking plastic materials.
+
+## 5. LIGHTING
+
+Lighting is one of the most important parts of this redesign.
+
+Create layered, cinematic interior lighting:
+
+- Warm fireplace illumination.
+- Soft golden table lamps.
+- Gentle candlelight.
+- Warm window illumination.
+- Subtle ambient shadows.
+- Natural light contrast.
+- Beautifully balanced highlights and dark areas.
+
+Avoid applying the same flat yellow light to every room.
+
+Each room should have a distinct lighting atmosphere.
+
+## 6. INDIVIDUAL INTERIOR IDENTITIES
+
+### A. Residential Alpine Cottage
+
+Create an intimate and exceptionally cozy Christmas home.
+
+Include:
+- A beautifully designed fireplace.
+- A comfortable seating arrangement.
+- A carefully decorated Christmas tree.
+- Elegant wooden furniture.
+- A beautiful rug.
+- Bookshelves and small decorative objects.
+- Warm window lighting.
+- Christmas stockings and wrapped gifts.
+
+The composition should feel like a beautiful Christmas illustration brought to life.
+
+### B. Sugarplum Café
+
+Create a charming, premium European Christmas bakery.
+
+Include:
+- A beautifully designed pastry counter.
+- Glass pastry displays.
+- Cakes, cookies, gingerbread, and pastries.
+- Elegant wooden shelves.
+- Coffee-making equipment.
+- Small tables and chairs.
+- Warm pendant lighting.
+- Festive window decorations.
+
+The café should feel inviting, delicious, and visually memorable.
+
+### C. Toymaker Workshop
+
+Create a magical artisan Christmas workshop.
+
+Include:
+- A detailed wooden workbench.
+- Beautiful miniature toys.
+- Teddy bears and dolls.
+- Toy shelves.
+- Wrapped presents.
+- Handmade wooden objects.
+- Small crafting tools.
+- Warm workshop lamps.
+
+The workshop must feel like a real place where Christmas toys are made.
+
+### D. Castle Interior
+
+Create a sophisticated fairytale castle interior.
+
+Include:
+- Elegant stone and wooden architecture.
+- Beautiful arches.
+- A grand fireplace.
+- An ornate staircase.
+- Refined antique furniture.
+- Warm chandeliers.
+- Burgundy and gold accents.
+- Festive decorations.
+
+Avoid making it look like a generic medieval dungeon.
+
+### E. Central Station
+
+Create a charming Victorian Alpine railway station.
+
+Include:
+- An elegant ticket counter.
+- A beautiful station clock.
+- Wooden benches.
+- Luggage.
+- Antique lamps.
+- Refined architectural details.
+- Christmas decorations.
+
+## 7. COMPOSITION AND SPATIAL QUALITY
+
+This is critical.
+
+Every room must have a clear composition and visual hierarchy.
+
+Furniture must be arranged naturally.
+
+Objects must have realistic relative sizes.
+
+Maintain appropriate walking space and collision boundaries.
+
+Decorations must not obstruct navigation.
+
+Important objects should be visually recognizable without requiring the player to zoom excessively.
+
+## 8. VISUAL CONSISTENCY
+
+All interiors must belong to the same art direction.
+
+However, they must not all look identical.
+
+Each location should have its own:
+- Architectural identity.
+- Color palette.
+- Furniture design.
+- Lighting atmosphere.
+- Decorative language.
+
+Create visual variety without losing consistency.
+
+## 9. TECHNICAL AND FUNCTIONAL PRESERVATION
+
+Before implementation, inspect the existing interior scenes, components, geometry, materials, navigation, camera, lighting, and interaction systems.
+
+Preserve:
+- Existing scene transitions.
+- Player movement.
+- Camera behavior.
+- Interaction systems.
+- Collision boundaries.
+- Existing gameplay functionality.
+
+Do not rewrite the architecture.
+
+Do not introduce unnecessary dependencies.
+
+Use optimized geometry and reusable assets.
+
+Prioritize quality over quantity.
+
+## 10. IMPLEMENTATION APPROACH
+
+Do not redesign every interior simultaneously.
+
+First inspect the current implementation.
+
+Then select one representative interior and redesign it to the intended quality standard.
+
+Verify its visual quality before applying the same art direction to the remaining locations.
+
+Do not claim that the interiors are beautiful merely because additional objects have been added.
+
+Actually inspect the rendered result.
+
+## FINAL QUALITY STANDARD
+
+The result should feel like stepping into an exquisitely crafted Victorian Christmas storybook.
+
+Every room should make the player want to stop, look around, and discover its details.
+
+The goal is not to create a collection of decorated 3D boxes.
+
+The goal is to create a collection of beautiful, atmospheric, believable miniature Christmas environments.
+
+**Beautiful architecture first. Beautiful composition second. Materials and lighting third. Decorative objects last.**
+
+If an object makes the environment look cheaper, remove it.
+
+Never sacrifice visual quality for the number of decorations.

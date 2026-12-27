@@ -19,52 +19,158 @@ export function createSnowGlobeAssembly(textures: TextureBundle, isSoftwareGl: b
   const root = new THREE.Group();
 
   const walnutMat = new THREE.MeshStandardMaterial({
-    color: '#ffffff',
+    color: '#c9b39d',
     map: textures.walnutDark,
-    roughness: 0.34,
-    metalness: 0.08,
+    roughness: 0.42,
+    metalness: 0.06,
   });
 
+  // Refined champagne antique gold (never gaudy bright yellow!)
   const brassMat = new THREE.MeshStandardMaterial({
-    color: '#d4a359',
-    roughness: 0.24,
-    metalness: 0.88,
+    color: '#cfb074',
+    roughness: 0.28,
+    metalness: 0.86,
   });
 
   const antiqueBrassMat = new THREE.MeshStandardMaterial({
-    color: '#a87c3b',
-    roughness: 0.38,
+    color: '#9f7b45',
+    roughness: 0.42,
     metalness: 0.78,
   });
 
+  // Deep cranberry-burgundy couture velvet with subtle physical sheen
   const velvetMat = new THREE.MeshPhysicalMaterial({
-    color: '#6e1423',
-    roughness: 0.76,
-    metalness: 0.04,
-    sheen: 0.9,
-    sheenColor: new THREE.Color('#c83b54'),
-    sheenRoughness: 0.42,
+    color: '#6b1525',
+    roughness: 0.82,
+    metalness: 0.02,
+    sheen: 1.0,
+    sheenColor: new THREE.Color('#d24c66'),
+    sheenRoughness: 0.46,
   });
 
-  // 1. Museum-grade stepped antique carved walnut pedestal (LatheGeometry, y from -20.6 to -0.3)
+  const velvetShadowMat = new THREE.MeshPhysicalMaterial({
+    color: '#3e0914',
+    roughness: 0.9,
+    metalness: 0.02,
+    sheen: 0.65,
+    sheenColor: new THREE.Color('#8f243b'),
+    sheenRoughness: 0.55,
+  });
+
+  const pineNeedlesMat = new THREE.MeshStandardMaterial({
+    color: '#183d30',
+    roughness: 0.86,
+    metalness: 0.02,
+  });
+
+  const pineTipMat = new THREE.MeshStandardMaterial({
+    color: '#235140',
+    roughness: 0.84,
+    metalness: 0.02,
+  });
+
+  const berryMat = new THREE.MeshStandardMaterial({
+    color: '#a3162b',
+    roughness: 0.3,
+    metalness: 0.08,
+  });
+
+  const snowEdgeMat = new THREE.MeshStandardMaterial({
+    color: '#e6effa',
+    bumpMap: textures.snowBump,
+    bumpScale: 0.08,
+    roughness: 0.88,
+    metalness: 0.02,
+  });
+
+  // Procedural tufted cranberry velvet waist texture with subtle champagne-gold filigree lattice
+  const waistCanvas = document.createElement('canvas');
+  waistCanvas.width = 1024;
+  waistCanvas.height = 256;
+  const wctx = waistCanvas.getContext('2d');
+  if (wctx) {
+    const wg = wctx.createLinearGradient(0, 0, 0, 256);
+    wg.addColorStop(0, '#3a0a14');
+    wg.addColorStop(0.22, '#621423');
+    wg.addColorStop(0.5, '#781b2d');
+    wg.addColorStop(0.78, '#5a1220');
+    wg.addColorStop(1, '#310811');
+    wctx.fillStyle = wg;
+    wctx.fillRect(0, 0, 1024, 256);
+
+    // Soft velvet weave grain
+    for (let i = 0; i < 4200; i++) {
+      const gx = (i * 197) % 1024;
+      const gy = (i * 89) % 256;
+      wctx.fillStyle = i % 2 === 0 ? 'rgba(255, 220, 226, 0.03)' : 'rgba(20, 2, 6, 0.045)';
+      wctx.fillRect(gx, gy, 2, 2);
+    }
+
+    // Delicate gold-thread diamond couture stitching + tiny pinpoints
+    wctx.strokeStyle = 'rgba(218, 186, 122, 0.24)';
+    wctx.lineWidth = 1.6;
+    const step = 64;
+    for (let x = -64; x < 1088; x += step) {
+      wctx.beginPath();
+      wctx.moveTo(x, 0);
+      wctx.lineTo(x + 128, 256);
+      wctx.stroke();
+      wctx.beginPath();
+      wctx.moveTo(x + 128, 0);
+      wctx.lineTo(x, 256);
+      wctx.stroke();
+    }
+    wctx.fillStyle = 'rgba(229, 200, 138, 0.42)';
+    for (let x = 0; x < 1024; x += step) {
+      for (let y = 32; y < 256; y += 64) {
+        wctx.beginPath();
+        wctx.arc(x + ((y / 64) % 2 === 0 ? 0 : 32), y, 2.6, 0, Math.PI * 2);
+        wctx.fill();
+      }
+    }
+
+    // Subtle double gold border piping along top and bottom edge of velvet band
+    wctx.strokeStyle = 'rgba(224, 194, 130, 0.55)';
+    wctx.lineWidth = 4;
+    wctx.beginPath();
+    wctx.moveTo(0, 14);
+    wctx.lineTo(1024, 14);
+    wctx.moveTo(0, 242);
+    wctx.lineTo(1024, 242);
+    wctx.stroke();
+  }
+  const waistTex = new THREE.CanvasTexture(waistCanvas);
+  waistTex.wrapS = THREE.RepeatWrapping;
+  waistTex.repeat.set(3, 1);
+  waistTex.colorSpace = THREE.SRGBColorSpace;
+  const waistVelvetMat = new THREE.MeshPhysicalMaterial({
+    map: waistTex,
+    roughness: 0.8,
+    metalness: 0.08,
+    sheen: 0.92,
+    sheenColor: new THREE.Color('#c8445c'),
+    sheenRoughness: 0.48,
+  });
+
+  // 1. Stepped Victorian jewelry-box pedestal profile (walnut plinths + concave cranberry velvet waist)
   const baseProfile = [
-    new THREE.Vector2(0, -20.6),
-    new THREE.Vector2(43.8, -20.6),
-    new THREE.Vector2(44.8, -19.8),
-    new THREE.Vector2(44.6, -18.6),
-    new THREE.Vector2(43.2, -17.8),
-    new THREE.Vector2(43.6, -16.6),
-    new THREE.Vector2(41.4, -15.4),
-    new THREE.Vector2(39.4, -13.9),
-    new THREE.Vector2(38.2, -12.8),
-    new THREE.Vector2(37.75, -10.8),
-    new THREE.Vector2(37.75, -7.2),
-    new THREE.Vector2(38.35, -5.4),
-    new THREE.Vector2(39.75, -3.9),
-    new THREE.Vector2(40.1, -2.9),
-    new THREE.Vector2(39.6, -1.75),
-    new THREE.Vector2(38.5, -0.95),
-    new THREE.Vector2(37.5, -0.32),
+    new THREE.Vector2(0, -19.6),
+    new THREE.Vector2(43.2, -19.6),
+    new THREE.Vector2(44.2, -18.8),
+    new THREE.Vector2(44.0, -17.7),
+    new THREE.Vector2(42.5, -17.0),
+    new THREE.Vector2(42.7, -15.8),
+    new THREE.Vector2(40.7, -14.7),
+    new THREE.Vector2(38.9, -13.4),
+    new THREE.Vector2(37.9, -12.1),
+    new THREE.Vector2(37.45, -10.3),
+    new THREE.Vector2(37.35, -7.2),
+    new THREE.Vector2(37.95, -5.2),
+    new THREE.Vector2(39.35, -3.65),
+    new THREE.Vector2(39.65, -2.65),
+    new THREE.Vector2(39.15, -1.6),
+    new THREE.Vector2(38.25, -0.88),
+    new THREE.Vector2(37.45, -0.32),
     new THREE.Vector2(34.5, -0.32),
     new THREE.Vector2(0, -0.32),
   ];
@@ -72,18 +178,26 @@ export function createSnowGlobeAssembly(textures: TextureBundle, isSoftwareGl: b
   baseMesh.receiveShadow = true;
   root.add(baseMesh);
 
-  // Horizontal turned antique brass & burnished gold molding rings with stepped transition
+  // Recessed plush cranberry-velvet couture drum wrapping the waist
+  const velvetWaist = new THREE.Mesh(
+    new THREE.CylinderGeometry(37.96, 38.04, 6.95, 96, 1, true),
+    waistVelvetMat
+  );
+  velvetWaist.position.y = -8.72;
+  root.add(velvetWaist);
+
+  // Slim, refined antique champagne-gold molding rings (crisp stepped bevels, never chunky!)
   const ringSpecs = [
-    { y: -0.95, r: 38.65, tube: 0.44, mat: brassMat },
-    { y: -1.72, r: 39.65, tube: 0.52, mat: antiqueBrassMat },
-    { y: -3.0, r: 40.15, tube: 0.62, mat: brassMat },
-    { y: -4.15, r: 39.6, tube: 0.32, mat: antiqueBrassMat },
-    { y: -5.45, r: 38.45, tube: 0.42, mat: brassMat },
-    { y: -12.95, r: 38.45, tube: 0.48, mat: brassMat },
-    { y: -14.2, r: 39.65, tube: 0.54, mat: antiqueBrassMat },
-    { y: -16.45, r: 43.25, tube: 0.54, mat: brassMat },
-    { y: -18.55, r: 44.55, tube: 0.72, mat: brassMat },
-    { y: -19.85, r: 44.75, tube: 0.46, mat: antiqueBrassMat },
+    { y: -0.92, r: 38.35, tube: 0.28, mat: brassMat },
+    { y: -1.65, r: 39.25, tube: 0.34, mat: antiqueBrassMat },
+    { y: -2.75, r: 39.7, tube: 0.42, mat: brassMat },
+    { y: -3.72, r: 39.3, tube: 0.24, mat: antiqueBrassMat },
+    { y: -5.22, r: 38.1, tube: 0.38, mat: brassMat },
+    { y: -12.22, r: 38.12, tube: 0.42, mat: brassMat },
+    { y: -13.45, r: 39.1, tube: 0.36, mat: antiqueBrassMat },
+    { y: -15.65, r: 42.65, tube: 0.36, mat: brassMat },
+    { y: -17.65, r: 44.05, tube: 0.48, mat: brassMat },
+    { y: -18.88, r: 44.15, tube: 0.3, mat: antiqueBrassMat },
   ];
   for (const rs of ringSpecs) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(rs.r, rs.tube, 14, 96), rs.mat);
@@ -92,226 +206,415 @@ export function createSnowGlobeAssembly(textures: TextureBundle, isSoftwareGl: b
     root.add(ring);
   }
 
-  // Refined engraved antique brass frieze band wrapping the pedestal waist
+  // Delicate champagne-gold pearl beading edging the glass bezel & lower waist seam
+  const beadGeo = new THREE.SphereGeometry(0.28, 8, 6);
+  for (let i = 0; i < 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    const topBead = new THREE.Mesh(beadGeo, brassMat);
+    topBead.position.set(Math.sin(a) * 38.95, -0.58, Math.cos(a) * 38.95);
+    root.add(topBead);
+    if (i % 2 === 0) {
+      const botBead = new THREE.Mesh(beadGeo, antiqueBrassMat);
+      botBead.scale.setScalar(0.88);
+      botBead.position.set(Math.sin(a) * 38.48, -12.66, Math.cos(a) * 38.48);
+      root.add(botBead);
+    }
+  }
+
+  // Refined engraved antique brass frieze strip framing the lower flare
   const friezeCanvas = document.createElement('canvas');
   friezeCanvas.width = 1024;
-  friezeCanvas.height = 96;
+  friezeCanvas.height = 64;
   const fctx = friezeCanvas.getContext('2d');
   if (fctx) {
-    const bgGrad = fctx.createLinearGradient(0, 0, 0, 96);
-    bgGrad.addColorStop(0, '#5a3f1a');
-    bgGrad.addColorStop(0.18, '#c89b4e');
-    bgGrad.addColorStop(0.5, '#e2bc71');
-    bgGrad.addColorStop(0.82, '#b9893d');
-    bgGrad.addColorStop(1, '#4f3514');
+    const bgGrad = fctx.createLinearGradient(0, 0, 0, 64);
+    bgGrad.addColorStop(0, '#5a4220');
+    bgGrad.addColorStop(0.32, '#c8a668');
+    bgGrad.addColorStop(0.55, '#e6cc93');
+    bgGrad.addColorStop(0.85, '#a88448');
+    bgGrad.addColorStop(1, '#4c3618');
     fctx.fillStyle = bgGrad;
-    fctx.fillRect(0, 0, 1024, 96);
-    fctx.strokeStyle = 'rgba(58, 36, 12, 0.58)';
-    fctx.lineWidth = 3;
-    fctx.strokeRect(0, 10, 1024, 76);
-    fctx.fillStyle = 'rgba(58, 36, 12, 0.45)';
-    for (let x = 16; x < 1024; x += 64) {
+    fctx.fillRect(0, 0, 1024, 64);
+    fctx.strokeStyle = 'rgba(54, 34, 12, 0.48)';
+    fctx.lineWidth = 2;
+    for (let x = 0; x < 1024; x += 64) {
       fctx.beginPath();
-      fctx.arc(x, 48, 8, 0, Math.PI * 2);
-      fctx.fill();
+      fctx.arc(x + 32, 32, 9, 0, Math.PI * 2);
+      fctx.stroke();
       fctx.beginPath();
-      fctx.moveTo(x + 14, 48);
-      fctx.quadraticCurveTo(x + 32, 20, x + 50, 48);
-      fctx.quadraticCurveTo(x + 32, 76, x + 14, 48);
+      fctx.moveTo(x + 4, 32);
+      fctx.quadraticCurveTo(x + 18, 12, x + 32, 16);
+      fctx.quadraticCurveTo(x + 46, 12, x + 60, 32);
       fctx.stroke();
     }
   }
   const friezeTex = new THREE.CanvasTexture(friezeCanvas);
   friezeTex.wrapS = THREE.RepeatWrapping;
-  friezeTex.repeat.set(3, 1);
+  friezeTex.repeat.set(4, 1);
   friezeTex.colorSpace = THREE.SRGBColorSpace;
-  const friezeMat = new THREE.MeshStandardMaterial({
-    map: friezeTex,
-    roughness: 0.3,
-    metalness: 0.84,
-  });
   const friezeBand = new THREE.Mesh(
-    new THREE.CylinderGeometry(37.92, 37.92, 1.35, 96, 1, true),
-    friezeMat
+    new THREE.CylinderGeometry(38.18, 38.28, 0.92, 96, 1, true),
+    new THREE.MeshStandardMaterial({ map: friezeTex, roughness: 0.34, metalness: 0.82 })
   );
-  friezeBand.position.y = -11.95;
+  friezeBand.position.y = -4.62;
   root.add(friezeBand);
 
-  // Subtle carved vertical flutes & antique brass gadroon beads on the lower pedestal flare
-  const fluteCount = 36;
-  const fluteGeo = new THREE.CapsuleGeometry(0.42, 1.45, 4, 8);
+  // Sculpted dark walnut flutes along the flared lower plinth
+  const fluteGeo = new THREE.CapsuleGeometry(0.36, 1.38, 4, 8);
   const darkWalnutFluteMat = new THREE.MeshStandardMaterial({
-    color: '#2c170f',
-    roughness: 0.45,
-    metalness: 0.08,
+    color: '#2c1710',
+    roughness: 0.48,
+    metalness: 0.05,
   });
-  for (let i = 0; i < fluteCount; i++) {
-    const a = (i / fluteCount) * Math.PI * 2;
-    const fx = Math.sin(a) * 41.35;
-    const fz = Math.cos(a) * 41.35;
+  for (let i = 0; i < 40; i++) {
+    const a = (i / 40) * Math.PI * 2;
     const flute = new THREE.Mesh(fluteGeo, darkWalnutFluteMat);
-    flute.position.set(fx, -15.35, fz);
+    flute.position.set(Math.sin(a) * 40.75, -14.7, Math.cos(a) * 40.75);
     flute.rotation.y = a;
     flute.rotation.x = 0.62;
     root.add(flute);
   }
 
-  // Refined delicate brass beading ring framing the glass-to-base transition
-  const beadCount = 64;
-  const beadGeo = new THREE.SphereGeometry(0.36, 8, 6);
-  for (let i = 0; i < beadCount; i++) {
-    const a = (i / beadCount) * Math.PI * 2;
-    const bead = new THREE.Mesh(beadGeo, brassMat);
-    bead.position.set(Math.sin(a) * 39.25, -0.58, Math.cos(a) * 39.25);
-    root.add(bead);
-  }
-
-  // Subtle carved antique brass corner feet integrated cleanly along the bottom edge
-  const footGeo = new THREE.SphereGeometry(1.45, 14, 10);
+  // Carved low antique-gold scroll feet hugging the parlor tabletop
+  const footGeo = new THREE.SphereGeometry(1.38, 14, 10);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
     const foot = new THREE.Mesh(footGeo, antiqueBrassMat);
-    foot.scale.set(1.45, 0.42, 1.0);
-    foot.position.set(Math.sin(a) * 43.2, -20.25, Math.cos(a) * 43.2);
+    foot.scale.set(1.5, 0.38, 1.0);
+    foot.position.set(Math.sin(a) * 42.6, -19.25, Math.cos(a) * 42.6);
     foot.rotation.y = a;
     root.add(foot);
   }
 
-  // Ornate baroque brass scroll appliqués wrapping around the base cylinder
-  const numScrolls = 8;
-  for (let i = 0; i < numScrolls; i++) {
-    // Skip exact front center where the velvet bow sits
-    const ang = (i / numScrolls) * Math.PI * 2;
-    if (Math.abs(Math.sin(ang)) < 0.3 && Math.cos(ang) > 0.8) continue;
-    const sg = new THREE.Group();
-    const r = 38.2;
-    sg.position.set(Math.sin(ang) * r, -9.05, Math.cos(ang) * r);
-    sg.rotation.y = ang;
-    for (const s of [-1, 1]) {
-      const curl = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.32, 8, 20, Math.PI * 1.25), brassMat);
-      curl.position.set(s * 2.2, 0.15, 0.3);
-      curl.rotation.z = s > 0 ? -0.45 : Math.PI + 0.45;
-      sg.add(curl);
-      const tear = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.22, 6, 16, Math.PI * 1.2), antiqueBrassMat);
-      tear.position.set(s * 1.2, -1.65, 0.35);
-      tear.rotation.z = s > 0 ? 1.0 : -1.0;
-      sg.add(tear);
+  // Helper: delicate sculpted antique-gold 6-point snowflake medallion appliqué
+  const makeSnowflakeApplique = (scale = 1.0): THREE.Group => {
+    const sf = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), brassMat);
+    core.scale.set(1, 1, 0.38);
+    sf.add(core);
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2;
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.35, 0.16), brassMat);
+      arm.position.set(Math.sin(a) * 1.15, Math.cos(a) * 1.15, 0);
+      arm.rotation.z = -a;
+      const tip = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), antiqueBrassMat);
+      tip.scale.set(0.85, 1.15, 0.45);
+      tip.position.set(Math.sin(a) * 2.35, Math.cos(a) * 2.35, 0);
+      tip.rotation.z = -a;
+      sf.add(arm, tip);
+      for (const side of [-1, 1]) {
+        const barb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.72, 0.12), brassMat);
+        const bx = Math.sin(a) * 1.55 + Math.cos(a) * side * 0.28;
+        const by = Math.cos(a) * 1.55 - Math.sin(a) * side * 0.28;
+        barb.position.set(bx, by, 0);
+        barb.rotation.z = -a + side * 0.68;
+        sf.add(barb);
+      }
     }
-    const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), brassMat);
-    diamond.scale.set(0.85, 1.45, 0.45);
-    diamond.position.z = 0.45;
-    sg.add(diamond);
-    root.add(sg);
+    sf.scale.setScalar(scale);
+    return sf;
+  };
+
+  // Helper: delicate evergreen pine sprig with tiny ruby holly berries
+  const makeEvergreenSprig = (scale = 1.0, flip = 1): THREE.Group => {
+    const sg = new THREE.Group();
+    const stem = new THREE.Mesh(
+      new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(flip * 2.4, 0.35, 0.28),
+          new THREE.Vector3(flip * 5.2, 0.15, 0.55),
+          new THREE.Vector3(flip * 7.6, -0.45, 0.45),
+        ]),
+        12,
+        0.15,
+        6,
+        false
+      ),
+      new THREE.MeshStandardMaterial({ color: '#3b2416', roughness: 0.9 })
+    );
+    sg.add(stem);
+
+    for (let i = 0; i < 8; i++) {
+      const t = i / 7;
+      const sx = flip * (0.9 + t * 6.4);
+      const sy = Math.sin(t * Math.PI) * 0.36 - t * 0.2;
+      const sz = 0.22 + Math.sin(t * Math.PI) * 0.32;
+      for (const side of [-1, 1]) {
+        const needle = new THREE.Mesh(
+          new THREE.ConeGeometry(0.46 * (1 - t * 0.38), 2.15 * (1 - t * 0.26), 5),
+          (i + (side > 0 ? 1 : 0)) % 2 === 0 ? pineNeedlesMat : pineTipMat
+        );
+        needle.position.set(sx, sy + side * 0.68, sz + 0.14);
+        needle.rotation.z = flip * (-1.05 + side * -0.58) + side * 0.18;
+        needle.rotation.x = 0.16;
+        needle.scale.set(0.75, 1, 0.36);
+        sg.add(needle);
+      }
+    }
+
+    // Subtle tiny holly berry triad at sprig base
+    const berryOffsets = [
+      [flip * 1.15, 0.25, 0.85],
+      [flip * 1.65, -0.15, 0.92],
+      [flip * 1.55, 0.55, 0.78],
+    ];
+    for (const [bx, by, bz] of berryOffsets) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.44, 10, 8), berryMat);
+      b.position.set(bx, by, bz);
+      sg.add(b);
+    }
+
+    // Tiny soft frosting whisper atop one outer tip
+    const frost = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), snowEdgeMat);
+    frost.scale.set(1.6, 0.42, 0.7);
+    frost.position.set(flip * 4.4, 0.72, 0.62);
+    sg.add(frost);
+
+    sg.scale.setScalar(scale);
+    return sg;
+  };
+
+  // Symmetrical delicate snowflake appliqués & botanical side accents around the velvet waist
+  const waistAngles = [
+    Math.PI * 0.24,
+    Math.PI * 0.5,
+    Math.PI * 0.76,
+    Math.PI,
+    Math.PI * 1.24,
+    Math.PI * 1.5,
+    Math.PI * 1.76,
+  ];
+  for (let i = 0; i < waistAngles.length; i++) {
+    const ang = waistAngles[i];
+    const ornament = new THREE.Group();
+    const r = 38.2;
+    ornament.position.set(Math.sin(ang) * r, -8.72, Math.cos(ang) * r);
+    ornament.rotation.y = ang;
+    // Framed delicate antique-gold snowflake medallion
+    const sf = makeSnowflakeApplique(i % 2 === 0 ? 0.95 : 0.78);
+    sf.position.z = 0.22;
+    ornament.add(sf);
+    const frameRing = new THREE.Mesh(new THREE.TorusGeometry(i % 2 === 0 ? 2.48 : 2.08, 0.14, 8, 28), antiqueBrassMat);
+    frameRing.position.z = 0.14;
+    ornament.add(frameRing);
+    // Flanking evergreen sprigs on side hero medallions
+    if (Math.abs(Math.cos(ang)) < 0.75 && i % 2 === 0) {
+      const sL = makeEvergreenSprig(0.76, -1);
+      sL.position.set(-2.35, -0.35, 0.05);
+      const sR = makeEvergreenSprig(0.76, 1);
+      sR.position.set(2.35, -0.35, 0.05);
+      ornament.add(sL, sR);
+    }
+    root.add(ornament);
   }
 
-  // 2. Plush Burgundy Velvet Bow + Gold Snowflake Medallion Crest clasped at front center
-  const bowGroup = new THREE.Group();
-  bowGroup.position.set(0, -9.4, 38.8);
+  // Soft natural snow drifts tucked along selected ledges of the upper collar
+  const driftSpecs: Array<[number, number, number]> = [
+    [0.14, 1.35, 0.42],
+    [0.52, 1.9, 0.52],
+    [-0.48, 1.75, 0.48],
+    [1.18, 2.25, 0.55],
+    [-1.25, 2.05, 0.5],
+    [2.15, 2.4, 0.54],
+    [-2.2, 2.15, 0.48],
+    [2.95, 1.85, 0.46],
+  ];
+  for (const [ang, len, thick] of driftSpecs) {
+    const segCount = 5;
+    for (let j = 0; j < segCount; j++) {
+      const f = j / (segCount - 1) - 0.5;
+      const a = ang + f * (len / 39);
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(thick * (1 - Math.abs(f) * 0.45), 10, 8), snowEdgeMat);
+      puff.scale.set(2.2, 0.65, 1.35);
+      puff.position.set(Math.sin(a) * 38.75, -0.78 + Math.cos(f * Math.PI) * 0.14, Math.cos(a) * 38.75);
+      puff.rotation.y = a;
+      root.add(puff);
+    }
+  }
 
-  // Sculpted ribbon band wrapping gently along sides behind bow
+  // 2. Christmas Couture Oversized Velvet Bow + Gold Piping + Evergreen Sprigs + Snowflake Medallion Crest
+  const bowGroup = new THREE.Group();
+  bowGroup.position.set(0, -8.85, 38.45);
+
+  // Soft velvet ribbon band wrapping snugly behind bow with twin gold edge trims
   const band = new THREE.Mesh(
-    new THREE.TorusGeometry(38.15, 0.85, 8, 48, Math.PI * 0.46),
+    new THREE.TorusGeometry(38.12, 0.72, 10, 64, Math.PI * 0.48),
     velvetMat
   );
   band.rotation.x = Math.PI / 2;
-  band.rotation.z = Math.PI * 0.27;
-  band.position.set(0, 0, -38.8);
+  band.rotation.z = Math.PI * 0.26;
+  band.position.set(0, 0, -38.45);
   bowGroup.add(band);
+  for (const edgeY of [-0.66, 0.66]) {
+    const bandTrim = new THREE.Mesh(
+      new THREE.TorusGeometry(38.48, 0.1, 6, 64, Math.PI * 0.48),
+      brassMat
+    );
+    bandTrim.rotation.x = Math.PI / 2;
+    bandTrim.rotation.z = Math.PI * 0.26;
+    bandTrim.position.set(0, edgeY, -38.45);
+    bowGroup.add(bandTrim);
+  }
 
-  // Sculpted billowing bow loops (double-pleated left & right using ExtrudeGeometry)
+  // Lush evergreen pine boughs & holly berries fanning visibly around the couture bow ears
+  const bowSprigL = makeEvergreenSprig(1.75, -1);
+  bowSprigL.position.set(-7.6, 2.35, -0.35);
+  bowSprigL.rotation.z = -0.36;
+  const bowSprigR = makeEvergreenSprig(1.75, 1);
+  bowSprigR.position.set(7.6, 2.35, -0.35);
+  bowSprigR.rotation.z = 0.36;
+  const bowSprigDownL = makeEvergreenSprig(1.45, -1);
+  bowSprigDownL.position.set(-8.2, -2.5, 0.05);
+  bowSprigDownL.rotation.z = 0.35;
+  const bowSprigDownR = makeEvergreenSprig(1.45, 1);
+  bowSprigDownR.position.set(8.2, -2.5, 0.05);
+  bowSprigDownR.rotation.z = -0.35;
+  bowGroup.add(bowSprigL, bowSprigR, bowSprigDownL, bowSprigDownR);
+
+  // Sculpted double-pleated couture bow loops with gold-piped edges & deep inner fold shadows
   const makePleatedLoop = (side: number) => {
     const loopG = new THREE.Group();
     const outerShape = new THREE.Shape();
-    outerShape.moveTo(0, -1.8);
-    outerShape.bezierCurveTo(side * 5.2, -3.4, side * 12.2, -6.2, side * 13.4, -0.4);
-    outerShape.bezierCurveTo(side * 14.0, 4.8, side * 8.4, 6.2, side * 2.4, 3.2);
-    outerShape.quadraticCurveTo(side * 0.6, 2.2, 0, 1.9);
+    outerShape.moveTo(0, -1.65);
+    outerShape.bezierCurveTo(side * 4.8, -3.2, side * 11.4, -5.8, side * 12.6, -0.4);
+    outerShape.bezierCurveTo(side * 13.2, 4.4, side * 7.8, 5.8, side * 2.2, 2.9);
+    outerShape.quadraticCurveTo(side * 0.5, 2.0, 0, 1.75);
     outerShape.closePath();
 
     const geo = new THREE.ExtrudeGeometry(outerShape, {
-      depth: 2.3,
+      depth: 2.35,
       bevelEnabled: true,
-      bevelThickness: 0.75,
-      bevelSize: 0.5,
-      bevelSegments: 4,
-      curveSegments: 20,
+      bevelThickness: 0.72,
+      bevelSize: 0.48,
+      bevelSegments: 5,
+      curveSegments: 24,
     });
     const mesh = new THREE.Mesh(geo, velvetMat);
-    mesh.position.set(side * 1.4, -0.1, -0.4);
-    mesh.rotation.y = side * -0.18;
+    mesh.position.set(side * 1.25, 0, -0.35);
+    mesh.rotation.y = side * -0.2;
     loopG.add(mesh);
 
-    // Subtle darker shadow fold crease inside each loop
-    const fold = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.42, 0.85, 7.6, 10),
-      new THREE.MeshStandardMaterial({ color: '#3b0811', roughness: 0.9 })
+    // Secondary tucked inner satin-velvet puff for lush multi-layered fullness
+    const innerCurvePts = [
+      new THREE.Vector3(side * 2.0, -0.5, 1.4),
+      new THREE.Vector3(side * 6.8, -1.35, 2.15),
+      new THREE.Vector3(side * 10.6, 0.0, 0.85),
+      new THREE.Vector3(side * 6.8, 1.65, 2.1),
+      new THREE.Vector3(side * 2.0, 0.65, 1.4),
+    ];
+    const innerFold = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(innerCurvePts, true), 28, 0.58, 10, true),
+      velvetShadowMat
     );
-    fold.rotation.z = side * 1.32;
-    fold.position.set(side * 7.6, 0.2, 1.5);
-    fold.scale.set(1, 1, 0.35);
-    loopG.add(fold);
+    loopG.add(innerFold);
+
+    // Delicate antique-gold piping tracing the outer lip of the ribbon loop!
+    const topPipe = new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 1.4, 2.2, 2.35),
+        new THREE.Vector3(side * 6.0, 4.95, 1.9),
+        new THREE.Vector3(side * 11.7, 3.35, 0.75),
+        new THREE.Vector3(side * 13.8, -0.35, 0.15),
+        new THREE.Vector3(side * 11.4, -4.45, 0.65),
+        new THREE.Vector3(side * 6.0, -3.65, 1.85),
+        new THREE.Vector3(side * 1.4, -1.9, 2.35),
+      ]),
+      32,
+      0.22,
+      8,
+      false
+    );
+    loopG.add(new THREE.Mesh(topPipe, brassMat));
     return loopG;
   };
   bowGroup.add(makePleatedLoop(-1), makePleatedLoop(1));
 
-  // Notched velvet ribbon tails draping proudly down OVER the flared lower brass molding
+  // Softly draped notched ribbon tails curving smoothly over the lower gold moldings with gold edge trim
   const makeNotchedTail = (side: number) => {
+    const tg = new THREE.Group();
     const s = new THREE.Shape();
-    s.moveTo(side * 1.4, -1.4);
-    s.quadraticCurveTo(side * 6.5, -5.2, side * 11.4, -10.8);
-    // Crisp swallow-tail V notch
-    s.lineTo(side * 7.6, -10.2);
-    s.lineTo(side * 6.0, -12.6);
-    s.quadraticCurveTo(side * 3.0, -7.2, side * 0.4, -2.2);
+    s.moveTo(side * 1.35, -1.2);
+    s.quadraticCurveTo(side * 5.8, -4.8, side * 10.6, -10.2);
+    s.lineTo(side * 7.2, -9.55);
+    s.lineTo(side * 5.6, -11.9);
+    s.quadraticCurveTo(side * 2.8, -6.9, side * 0.45, -2.0);
     s.closePath();
     const geo = new THREE.ExtrudeGeometry(s, {
-      depth: 1.25,
+      depth: 1.05,
       bevelEnabled: true,
-      bevelThickness: 0.42,
-      bevelSize: 0.28,
-      bevelSegments: 3,
+      bevelThickness: 0.36,
+      bevelSize: 0.24,
+      bevelSegments: 4,
     });
     const tail = new THREE.Mesh(geo, velvetMat);
-    tail.position.set(0, -0.35, 3.35);
+    tail.position.set(0, -0.25, 3.05);
     tail.rotation.x = -0.32;
-    return tail;
+    tg.add(tail);
+
+    // Subtle gold piping down outer edge of swallow-tail ribbon
+    const outerPipe = new THREE.Mesh(
+      new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3([
+          new THREE.Vector3(side * 1.55, -1.35, 3.85),
+          new THREE.Vector3(side * 6.0, -4.55, 4.95),
+          new THREE.Vector3(side * 10.55, -9.25, 6.2),
+        ]),
+        16,
+        0.13,
+        6,
+        false
+      ),
+      brassMat
+    );
+    const innerPipe = new THREE.Mesh(
+      new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3([
+          new THREE.Vector3(side * 0.65, -2.05, 3.85),
+          new THREE.Vector3(side * 3.1, -6.45, 5.2),
+          new THREE.Vector3(side * 5.6, -10.85, 6.65),
+        ]),
+        16,
+        0.12,
+        6,
+        false
+      ),
+      brassMat
+    );
+    tg.add(outerPipe, innerPipe);
+    return tg;
   };
   bowGroup.add(makeNotchedTail(-1), makeNotchedTail(1));
 
-  // Center velvet knot pillow supporting the medallion crest
-  const knot = new THREE.Mesh(new THREE.CylinderGeometry(3.9, 3.7, 3.2, 22), velvetMat);
+  // Cinched pleated velvet knot cradling the antique-gold snowflake medallion
+  const knot = new THREE.Mesh(new THREE.CylinderGeometry(3.85, 3.65, 3.0, 26), velvetMat);
   knot.rotation.x = Math.PI / 2;
-  knot.position.set(0, -0.1, 1.55);
+  knot.position.set(0, -0.05, 1.55);
   bowGroup.add(knot);
+  const knotRing = new THREE.Mesh(new THREE.TorusGeometry(3.98, 0.22, 10, 36), antiqueBrassMat);
+  knotRing.position.set(0, -0.05, 2.75);
+  bowGroup.add(knotRing);
 
-  // Gilded snowflake crest medallion embedded cleanly right at the bow center!
-  const medRim = new THREE.Mesh(new THREE.TorusGeometry(4.35, 0.62, 16, 40), brassMat);
-  medRim.position.set(0, -0.1, 3.35);
+  // Gilded snowflake crest medallion embedded cleanly right at the bow center
+  const medRim = new THREE.Mesh(new THREE.TorusGeometry(4.15, 0.48, 16, 48), brassMat);
+  medRim.position.set(0, -0.05, 3.25);
   const medDisc = new THREE.Mesh(
-    new THREE.CylinderGeometry(4.1, 4.1, 0.85, 40),
+    new THREE.CylinderGeometry(3.92, 3.92, 0.78, 48),
     new THREE.MeshStandardMaterial({
       color: '#ffffff',
       map: textures.medallion,
       roughness: 0.26,
-      metalness: 0.65,
+      metalness: 0.68,
     })
   );
   medDisc.rotation.x = Math.PI / 2;
-  medDisc.position.set(0, -0.1, 3.08);
+  medDisc.position.set(0, -0.05, 3.02);
   bowGroup.add(medRim, medDisc);
 
-  // Tiny sculpted golden holly leaves/berries peeking underneath the bow
-  for (const side of [-1, 1]) {
-    const sprig = new THREE.Mesh(new THREE.ConeGeometry(0.95, 3.4, 6), antiqueBrassMat);
-    sprig.position.set(side * 12.6, -7.8, -0.8);
-    sprig.rotation.z = side * -1.15;
-    sprig.scale.set(1, 1, 0.28);
-    bowGroup.add(sprig);
-  }
   root.add(bowGroup);
 
-  // 3. Outer brass collar bezel gripping the spherical glass dome
-  const rimCollar = new THREE.Mesh(new THREE.TorusGeometry(37.45, 0.96, 14, 72), brassMat);
+  // 3. Slim beveled antique-gold bezel collar gripping the spherical glass dome
+  const rimCollar = new THREE.Mesh(new THREE.TorusGeometry(37.45, 0.78, 16, 96), brassMat);
   rimCollar.rotation.x = Math.PI / 2;
   rimCollar.position.y = -0.35;
   root.add(rimCollar);
@@ -401,7 +704,7 @@ export function createSnowGlobeAssembly(textures: TextureBundle, isSoftwareGl: b
     })
   );
   baseShadow.rotation.x = -Math.PI / 2;
-  baseShadow.position.set(0, -20.54, -2);
+  baseShadow.position.set(0, -19.52, -2);
 
   // 5. Minimal Luxury Backdrop (STRICTLY STATIC — never inside globe.root!)
   // Absolute Table Rule: the snow globe is the ONLY object on the clean dark walnut tabletop.

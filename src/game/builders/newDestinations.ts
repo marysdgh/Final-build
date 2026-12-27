@@ -177,6 +177,46 @@ export function buildNewDestinations(
     ball.position.set(px, r * 0.75, pz);
     smGarden.add(ball);
   }
+  // Curved snow-edged stepping stones, tiny companion snowmen, lanterns & evergreen planters
+  const stoneStepMat = new THREE.MeshStandardMaterial({ color: '#9c958c', roughness: 0.9 });
+  for (const [sx, sz] of [[-0.6, 1.95], [0.0, 2.15], [0.65, 1.98]]) {
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.06, 8), stoneStepMat);
+    st.position.set(sx, 0.05, sz);
+    smGarden.add(st);
+  }
+  const addMiniSnowman = (mx: number, mz: number, scarfCol: string, hatCol: string, tilt: number) => {
+    const mg = new THREE.Group();
+    mg.position.set(mx, 0.06, mz);
+    mg.rotation.y = tilt;
+    const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10), mats.snowRoofMat);
+    b1.position.y = 0.22;
+    const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), mats.snowRoofMat);
+    b2.position.y = 0.54;
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.032, 6, 12), new THREE.MeshStandardMaterial({ color: scarfCol, roughness: 0.88 }));
+    scarf.rotation.x = Math.PI / 2;
+    scarf.position.y = 0.4;
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.025, 10), new THREE.MeshStandardMaterial({ color: hatCol, roughness: 0.8 }));
+    brim.position.y = 0.7;
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.14, 10), new THREE.MeshStandardMaterial({ color: hatCol, roughness: 0.8 }));
+    crown.position.y = 0.77;
+    const carrot = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.12, 6), new THREE.MeshStandardMaterial({ color: '#d96b27', roughness: 0.6 }));
+    carrot.rotation.x = Math.PI / 2;
+    carrot.position.set(0, 0.54, 0.2);
+    mg.add(b1, b2, scarf, brim, crown, carrot);
+    return mg;
+  };
+  smGarden.add(addMiniSnowman(-1.62, -0.68, '#7a1c2b', '#1b4738', 0.45));
+  smGarden.add(addMiniSnowman(1.62, 0.35, '#1b4738', '#5c1824', -0.52));
+  for (const [lx, lz] of [[-1.95, 1.45], [1.95, 1.45]]) {
+    const lPost = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.92, 6), mats.ironMat);
+    lPost.position.set(lx, 0.46, lz);
+    const lGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.09, 8, 8),
+      new THREE.MeshStandardMaterial({ color: '#fff3cf', emissive: '#ffbc54', emissiveIntensity: 2.0 })
+    );
+    lGlow.position.set(lx, 0.96, lz);
+    smGarden.add(lPost, lGlow);
+  }
   const smSignPost = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 1.35, 8), mats.darkWoodMat);
   smSignPost.position.set(1.55, 0.68, -0.8);
   const smTex = makePaintedLabel('SNOWMAN GARDEN', '#183b32', '#f7eedf');
@@ -203,9 +243,24 @@ export function buildNewDestinations(
   rRug.rotation.x = -Math.PI / 2;
   rRug.position.y = 0.17;
   for (const [px, pz] of [[-1.95, -1.55], [1.95, -1.55], [-1.95, 1.55], [1.95, 1.55]]) {
-    const p = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.8, 0.16), mats.darkWoodMat);
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.11, 2.8, 10), mats.darkWoodMat);
     p.position.set(px, 1.48, pz);
-    radioG.add(p);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.28), mats.brassMat);
+    cap.position.set(px, 2.8, pz);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.28), mats.darkWoodMat);
+    base.position.set(px, 0.22, pz);
+    radioG.add(p, cap, base);
+  }
+  // Scalloped burgundy velvet corner drapes framing the Radio Parlour
+  const rDrapeMat = new THREE.MeshStandardMaterial({ color: '#611926', roughness: 0.9 });
+  for (const sx of [-1.82, 1.82]) {
+    const panel = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 2.35, 8), rDrapeMat);
+    panel.scale.set(1.1, 1, 0.45);
+    panel.position.set(sx, 1.46, 1.48);
+    const tie = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.022, 6, 12), mats.brassMat);
+    tie.rotation.x = Math.PI / 2;
+    tie.position.set(sx, 1.12, 1.5);
+    radioG.add(panel, tie);
   }
   const rRoof = new THREE.Mesh(new THREE.ConeGeometry(3.35, 1.15, 4), new THREE.MeshStandardMaterial({ color: '#4d1923', roughness: 0.72 }));
   rRoof.rotation.y = Math.PI / 4;
@@ -219,7 +274,7 @@ export function buildNewDestinations(
     new THREE.MeshStandardMaterial({ map: rSignTex, roughness: 0.55 })
   );
   rSign.position.set(0, 2.72, 1.62);
-  // Vintage wooden console radio + spinning vinyl turntable
+  // Vintage wooden console radio + brass-horn gramophone + spinning vinyl turntable
   const cabinet = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.08, 0.65), mats.darkWoodMat);
   cabinet.position.set(0, 0.7, -0.95);
   const dialGlow = new THREE.Mesh(
@@ -227,6 +282,11 @@ export function buildNewDestinations(
     new THREE.MeshStandardMaterial({ color: '#ffe5a3', emissive: '#ffaa38', emissiveIntensity: 1.8 })
   );
   dialGlow.position.set(0, 0.94, -0.61);
+  const gramStem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.34, 8), mats.brassMat);
+  gramStem.position.set(-0.46, 1.4, -0.95);
+  const gramHorn = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.36, 14, 1, true), mats.brassMat);
+  gramHorn.rotation.x = Math.PI * 0.42;
+  gramHorn.position.set(-0.46, 1.56, -0.78);
   const vinylDisc = new THREE.Mesh(
     new THREE.CylinderGeometry(0.28, 0.28, 0.03, 20),
     new THREE.MeshStandardMaterial({ color: '#14151a', roughness: 0.25, metalness: 0.3 })
@@ -234,11 +294,32 @@ export function buildNewDestinations(
   vinylDisc.position.set(0.35, 1.26, -0.95);
   const vinylLabel = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.035, 12), mats.berryRedMat);
   vinylDisc.add(vinylLabel);
+  // Vinyl record crate + plush green velvet listening stool + side table with warm banker lamp
+  const crate = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.42), mats.darkWoodMat);
+  crate.position.set(1.22, 0.34, -0.82);
+  ['#781f2e', '#1b4738', '#c99d5a', '#263850'].forEach((sc, i) => {
+    const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.3, 0.34), new THREE.MeshStandardMaterial({ color: sc, roughness: 0.65 }));
+    sleeve.position.set(1.06 + i * 0.1, 0.48, -0.82);
+    sleeve.rotation.z = (i - 1.5) * 0.06;
+    radioG.add(sleeve);
+  });
+  const stoolSeatR = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.09, 14), new THREE.MeshStandardMaterial({ color: '#1d4c3b', roughness: 0.85 }));
+  stoolSeatR.position.set(0.88, 0.56, 0.52);
+  const stoolLegR = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.14, 0.42, 10), mats.brassMat);
+  stoolLegR.position.set(0.88, 0.34, 0.52);
   const garR = makeGarlandSwag(3.8, 0.24, mats, 7);
   garR.position.set(0, 2.66, 1.56);
+  // Vintage brass broadcast microphone stand beside turntable
+  const micBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.04, 12), mats.brassMat);
+  micBase.position.set(-0.98, 0.18, -0.35);
+  const micStand = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 1.38, 8), mats.brassMat);
+  micStand.position.set(-0.98, 0.87, -0.35);
+  const micHead = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), mats.brassMat);
+  micHead.scale.set(0.85, 1.25, 0.85);
+  micHead.position.set(-0.98, 1.56, -0.35);
   const radioLight = new THREE.PointLight('#ffbd62', 14, 9, 1.6);
   radioLight.position.set(0, 2.2, 0.2);
-  radioG.add(rDeck, rRug, rRoof, rSnow, rSign, cabinet, dialGlow, vinylDisc, garR, radioLight);
+  radioG.add(rDeck, rRug, rRoof, rSnow, rSign, cabinet, dialGlow, gramStem, gramHorn, vinylDisc, crate, stoolSeatR, stoolLegR, garR, micBase, micStand, micHead, radioLight);
   root.add(radioG);
 
   // ── 3. EVERGREEN DANCE HALL (10.8, 0, 6.8) ──
@@ -289,6 +370,34 @@ export function buildNewDestinations(
     danceBulbs.push(b);
     danceG.add(b);
   }
+  // Suspended multi-tier brass-and-crystal pavilion chandelier over inlaid rosette dance floor
+  const inlayRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.04, 6, 24), mats.brassMat);
+  inlayRing.rotation.x = Math.PI / 2;
+  inlayRing.position.y = 0.172;
+  const chStem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.85, 6), mats.brassMat);
+  chStem.position.set(0, 3.02, 0);
+  const chRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.045, 8, 22), mats.brassMat);
+  chRing.rotation.x = Math.PI / 2;
+  chRing.position.set(0, 2.62, 0);
+  const chInner = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.03, 6, 16), mats.brassMat);
+  chInner.rotation.x = Math.PI / 2;
+  chInner.position.set(0, 2.42, 0);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const candle = new THREE.Mesh(
+      new THREE.SphereGeometry(0.055, 8, 6),
+      new THREE.MeshStandardMaterial({ color: '#fff3cf', emissive: '#ffbc54', emissiveIntensity: 2.2 })
+    );
+    candle.position.set(Math.cos(a) * 0.95, 2.68, Math.sin(a) * 0.95);
+    danceG.add(candle);
+    // Draped burgundy swag ribbons linking adjacent pavilion columns
+    const midA = a + Math.PI / 6;
+    const swag = makeGarlandSwag(2.3, 0.28, mats, 4);
+    swag.position.set(Math.cos(midA) * 2.1, 2.62, Math.sin(midA) * 2.1);
+    swag.rotation.y = -midA + Math.PI / 2;
+    danceG.add(swag);
+  }
+  danceG.add(inlayRing, chStem, chRing, chInner);
   const danceLight = new THREE.PointLight('#ffd288', 16, 10, 1.5);
   danceLight.position.set(0, 2.5, 0);
   danceG.add(dFloor, danceRing, dRoof, dSnow, dSign, consoleDesk, danceLight);
@@ -318,14 +427,57 @@ export function buildNewDestinations(
     rib.position.set(Math.cos(a) * 2.06, 1.62, Math.sin(a) * 2.06);
     consG.add(rib);
   }
-  // Lush winter ferns & berry shrubs inside glasshouse
-  for (const [fx, fz] of [[-0.8, -0.6], [0.85, -0.55], [0, -0.9], [-0.9, 0.6]]) {
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.34, 10), new THREE.MeshStandardMaterial({ color: '#7a3f2d', roughness: 0.78 }));
+  // Lush winter ferns, dusty-rose & ivory winter blooms, ceramic planters & wrought-iron tea table
+  const bloomCols = ['#c47b86', '#f2e6d8', '#9e2636', '#d8a4ac'];
+  for (const [idx, [fx, fz]] of ([[-0.85, -0.6], [0.85, -0.55], [0, -0.95], [-0.92, 0.6]] as const).entries()) {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.34, 12), new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? '#7a3f2d' : '#d8ccb8', roughness: 0.72 }));
     pot.position.set(fx, 0.6, fz);
-    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 8), mats.wreathMat);
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), mats.wreathMat);
     bush.position.set(fx, 1.0, fz);
-    consG.add(pot, bush);
+    const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshStandardMaterial({ color: bloomCols[idx], roughness: 0.65 }));
+    bloom.scale.set(1.1, 0.72, 1.1);
+    bloom.position.set(fx + 0.14, 1.24, fz + 0.1);
+    const bloom2 = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), new THREE.MeshStandardMaterial({ color: bloomCols[(idx + 1) % 4], roughness: 0.65 }));
+    bloom2.scale.set(1.05, 0.7, 1.05);
+    bloom2.position.set(fx - 0.14, 1.2, fz - 0.1);
+    const leafL = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.34, 5), mats.wreathMat);
+    leafL.rotation.z = 0.7;
+    leafL.position.set(fx + 0.18, 1.08, fz - 0.08);
+    const leafR = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.32, 5), mats.wreathMat);
+    leafR.rotation.z = -0.68;
+    leafR.position.set(fx - 0.18, 1.06, fz + 0.1);
+    consG.add(pot, bush, bloom, bloom2, leafL, leafR);
   }
+  // Delicate wrought-iron bistro tea table with porcelain teapot inside glasshouse
+  const bBase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.22, 0.56, 10), mats.ironMat);
+  bBase.position.set(0.38, 0.72, 0.42);
+  const bTop = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.04, 16), mats.creamTrimMat);
+  bTop.position.set(0.38, 1.01, 0.42);
+  const teapot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshStandardMaterial({ color: '#f5ede0', roughness: 0.22 }));
+  teapot.position.set(0.38, 1.12, 0.42);
+  consG.add(bBase, bTop, teapot);
+  // Iron dome meridian ribs + fairy lights + finial + hanging brass conservatory lantern
+  for (let i = 0; i < 4; i++) {
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(2.07, 0.042, 6, 20, Math.PI), mats.ironMat);
+    arch.position.y = 2.8;
+    arch.rotation.y = (i / 4) * Math.PI;
+    consG.add(arch);
+  }
+  const cFairyMat = new THREE.MeshStandardMaterial({ color: '#fff3cf', emissive: '#ffcf70', emissiveIntensity: 2.1 });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const fb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), cFairyMat);
+    fb.position.set(Math.cos(a) * 1.98, 2.86, Math.sin(a) * 1.98);
+    consG.add(fb);
+  }
+  const cFinial = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), mats.brassMat);
+  cFinial.position.y = 4.96;
+  const cLantern = new THREE.Mesh(
+    new THREE.SphereGeometry(0.16, 10, 8),
+    new THREE.MeshStandardMaterial({ color: '#fff3cf', emissive: '#ffcb74', emissiveIntensity: 2.0 })
+  );
+  cLantern.position.y = 3.2;
+  consG.add(cFinial, cLantern);
   const cLight = new THREE.PointLight('#ffe0a8', 12, 8, 1.6);
   cLight.position.set(0, 2.2, 0);
   const cSignTex = makePaintedLabel('WINTER CONSERVATORY', '#1f493c', '#f3ead6');
@@ -348,6 +500,23 @@ export function buildNewDestinations(
     new THREE.MeshStandardMaterial({ color: '#5c1a27', roughness: 0.85 })
   );
   backdrop.position.set(0, 1.24, -0.95);
+  // Gilded backdrop molding frame & pleated ivory/burgundy framing curtains
+  const bdFrame = new THREE.Mesh(new THREE.BoxGeometry(2.44, 2.38, 0.08), mats.brassMat);
+  bdFrame.position.set(0, 1.24, -0.99);
+  for (const sx of [-1.02, 1.02]) {
+    const panel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 2.2, 8), new THREE.MeshStandardMaterial({ color: '#f2e6d0', roughness: 0.85 }));
+    panel.scale.set(1.05, 1, 0.42);
+    panel.position.set(sx, 1.24, -0.84);
+    const tie = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.018, 6, 12), mats.brassMat);
+    tie.rotation.x = Math.PI / 2;
+    tie.position.set(sx, 0.96, -0.82);
+    photoG.add(panel, tie);
+  }
+  // Stacked vintage hatboxes beside posing stool
+  const hb1 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.18, 14), new THREE.MeshStandardMaterial({ color: '#781b2a', roughness: 0.6 }));
+  hb1.position.set(0.84, 0.21, -0.52);
+  const hb2 = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.14, 14), new THREE.MeshStandardMaterial({ color: '#efe3cd', roughness: 0.6 }));
+  hb2.position.set(0.84, 0.37, -0.52);
   const pGar = makeGarlandSwag(2.2, 0.2, mats, 5);
   pGar.position.set(0, 2.34, -0.84);
   // Vintage box camera on tripod
@@ -373,7 +542,20 @@ export function buildNewDestinations(
     new THREE.MeshStandardMaterial({ map: pSignTex, roughness: 0.6 })
   );
   pSign.position.set(0, 2.58, -0.92);
-  photoG.add(pFloor, backdrop, pGar, tripod, pSign);
+  // Vintage studio lamp & brass posing stool framing the photo booth
+  const stPole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 1.85, 6), mats.ironMat);
+  stPole.position.set(-0.92, 1.0, 0.42);
+  const stShade = new THREE.Mesh(
+    new THREE.ConeGeometry(0.24, 0.2, 12, 1, true),
+    new THREE.MeshStandardMaterial({ color: '#e8d8bc', emissive: '#ffcf80', emissiveIntensity: 0.9, side: THREE.DoubleSide })
+  );
+  stShade.position.set(-0.88, 1.9, 0.4);
+  stShade.rotation.z = -0.7;
+  const stoolSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.07, 14), mats.berryRedMat);
+  stoolSeat.position.set(0, 0.56, -0.35);
+  const stoolLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.14, 0.46, 10), mats.brassMat);
+  stoolLeg.position.set(0, 0.3, -0.35);
+  photoG.add(pFloor, bdFrame, backdrop, hb1, hb2, pGar, tripod, pSign, stPole, stShade, stoolSeat, stoolLeg);
   root.add(photoG);
 
   // Under-tree gift placement helper
@@ -425,9 +607,25 @@ export function buildNewDestinations(
     new THREE.BoxGeometry(2.65, 0.44, 0.08),
     new THREE.MeshStandardMaterial({ map: sSignTex, roughness: 0.5 })
   );
-  sSign.position.set(0, 2.66, 1.32);
-  const sGar = makeGarlandSwag(3.4, 0.22, mats, 7);
-  sGar.position.set(0, 2.48, 1.28);
+  sSign.position.set(0, 2.68, 1.58);
+  const sGar = makeGarlandSwag(3.4, 0.18, mats, 7);
+  sGar.position.set(0, 2.38, 1.32);
+  // Scalloped burgundy velvet valance hung cleanly along the roof eave *above* the garland, never covering the sign!
+  const sValMat = new THREE.MeshStandardMaterial({ color: '#681d2a', roughness: 0.88 });
+  for (let i = 0; i < 9; i++) {
+    const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 10, 1, false, 0, Math.PI), sValMat);
+    sc.rotation.x = Math.PI / 2;
+    sc.position.set(-1.6 + i * 0.4, 2.46, 1.52);
+    shopG.add(sc);
+  }
+  for (const lx of [-1.52, 1.52]) {
+    const lGlobe = new THREE.Mesh(
+      new THREE.SphereGeometry(0.095, 10, 8),
+      new THREE.MeshStandardMaterial({ color: '#fff3cf', emissive: '#ffbc54', emissiveIntensity: 1.75 })
+    );
+    lGlobe.position.set(lx, 2.32, 1.36);
+    shopG.add(lGlobe);
+  }
   // Customer-facing walnut counter + marble wrapping surface
   const sCounter = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.94, 0.72), mats.darkWoodMat);
   sCounter.position.set(0, 0.6, 0.66);
@@ -531,31 +729,57 @@ export function buildNewDestinations(
   nbRoof.position.set(0, 2.06, 0.02);
   const nbSnow = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 0.48), mats.snowRoofMat);
   nbSnow.position.set(0, 2.16, 0.02);
-  // Pinned parchment notices
-  const pinNotes: Array<[number, number, string]> = [
-    [-0.36, 1.62, '#fbf5e9'],
-    [0.08, 1.56, '#f4e8cd'],
-    [0.42, 1.64, '#efe0be'],
-    [-0.2, 1.28, '#f6e7d8'],
-    [0.26, 1.26, '#e6efe8'],
+  // Legible handwritten CanvasTexture community bulletins pinned to the Notice Board
+  const noticeTexts: Array<[number, number, string, string, string]> = [
+    [-0.36, 1.62, '#fbf5e9', 'TRAIN', 'On Time!'],
+    [0.08, 1.56, '#f4e8cd', 'COCOA', 'Free Cup'],
+    [0.42, 1.64, '#efe0be', 'CINEMA', '5 Films'],
+    [-0.2, 1.28, '#f6e7d8', 'POST', 'Send Gift'],
+    [0.26, 1.26, '#e6efe8', 'WISHES', 'Old Hall'],
   ];
-  for (const [nx, ny, col] of pinNotes) {
+  for (const [nx, ny, col, head, sub] of noticeTexts) {
+    const nc = document.createElement('canvas');
+    nc.width = 128;
+    nc.height = 112;
+    const nctx = nc.getContext('2d')!;
+    nctx.fillStyle = col;
+    nctx.fillRect(0, 0, 128, 112);
+    nctx.strokeStyle = 'rgba(92,60,40,0.3)';
+    nctx.lineWidth = 4;
+    nctx.strokeRect(4, 4, 120, 104);
+    nctx.fillStyle = '#681d2a';
+    nctx.font = 'bold 20px Georgia, serif';
+    nctx.textAlign = 'center';
+    nctx.fillText(head, 64, 42);
+    nctx.fillStyle = '#2d2420';
+    nctx.font = 'italic 16px Georgia, serif';
+    nctx.fillText(sub, 64, 72);
+    const nTex = new THREE.CanvasTexture(nc);
+    nTex.colorSpace = THREE.SRGBColorSpace;
     const note = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.28, 0.24),
-      new THREE.MeshStandardMaterial({ color: col, roughness: 0.9 })
+      new THREE.PlaneGeometry(0.29, 0.25),
+      new THREE.MeshStandardMaterial({ map: nTex, roughness: 0.88 })
     );
     note.position.set(nx, ny, 0.05);
     const pin = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), mats.berryRedMat);
     pin.position.set(nx, ny + 0.09, 0.058);
     nbG.add(note, pin);
   }
+  // Evergreen roof garland, crimson bow & warm hanging brass lantern
+  const nbGar = makeGarlandSwag(1.58, 0.14, mats, 4);
+  nbGar.position.set(0, 1.98, 0.26);
+  const nbLamp = new THREE.Mesh(
+    new THREE.SphereGeometry(0.07, 8, 8),
+    new THREE.MeshStandardMaterial({ color: '#fff3cf', emissive: '#ffbc54', emissiveIntensity: 2.2 })
+  );
+  nbLamp.position.set(0, 1.96, 0.28);
   const nbSignTex = makePaintedLabel('NOTICE BOARD', '#3b241d', '#f3d185');
   const nbSign = new THREE.Mesh(
     new THREE.BoxGeometry(1.25, 0.24, 0.06),
     new THREE.MeshStandardMaterial({ map: nbSignTex, roughness: 0.6 })
   );
   nbSign.position.set(0, 2.34, 0.06);
-  nbG.add(nbBoard, nbRoof, nbSnow, nbSign);
+  nbG.add(nbBoard, nbRoof, nbSnow, nbGar, nbLamp, nbSign);
 
   // ── 8. LIVING VILLAGE ANIMALS: Pip (English Robin) & Mittens (Tabby Cat) ──
   // Pip perches on the snowy east roof corner of the Village Notice Board
@@ -976,10 +1200,12 @@ export function buildNewDestinations(
     cinemaG.add(bulb);
     cinemaBulbs.push(bulb);
   }
-  // Warm arched picture-house entrance doors + framed poster lightboxes
+  // Warm arched picture-house entrance doors + brass velvet arch + poster lightbox sconces
   const cinDoorMat = new THREE.MeshStandardMaterial({ color: '#ffe5a3', emissive: new THREE.Color('#ffab42'), emissiveIntensity: 1.05, roughness: 0.25 });
   const cinDoor = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 2.05), cinDoorMat);
   cinDoor.position.set(0, 1.25, 1.92);
+  const cinArch = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.08, 6, 18, Math.PI), mats.brassMat);
+  cinArch.position.set(0, 2.18, 1.94);
   for (const px of [-1.72, 1.72]) {
     const frame = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.28, 0.1), mats.brassMat);
     frame.position.set(px, 1.5, 1.93);
@@ -988,18 +1214,31 @@ export function buildNewDestinations(
       new THREE.MeshStandardMaterial({ color: px < 0 ? '#1c3b58' : '#581f2c', emissive: px < 0 ? '#2b5d88' : '#8a3244', emissiveIntensity: 0.45, roughness: 0.35 })
     );
     poster.position.set(px, 1.5, 1.99);
-    cinemaG.add(frame, poster);
+    const pSconce = new THREE.Mesh(
+      new THREE.SphereGeometry(0.065, 8, 6),
+      new THREE.MeshStandardMaterial({ color: '#fff3cf', emissive: '#ffbc54', emissiveIntensity: 2.0 })
+    );
+    pSconce.position.set(px, 2.22, 2.02);
+    cinemaG.add(frame, poster, pSconce);
   }
+  const marqueeCrest = new THREE.Mesh(new THREE.BoxGeometry(3.92, 0.08, 1.22), mats.brassMat);
+  marqueeCrest.position.set(0, 3.06, 2.38);
   const cinLight = new THREE.PointLight('#ffbd58', 16, 11, 1.55);
   cinLight.position.set(0, 2.3, 3.0);
-  cinemaG.add(cinBody, cinPlinth, cinCornice, cinPediment, cinRoof, cinSnow, marqueeBox, marqueeSign, cinDoor, cinLight);
+  cinemaG.add(cinBody, cinPlinth, cinCornice, cinPediment, cinRoof, cinSnow, marqueeBox, marqueeCrest, marqueeSign, cinDoor, cinArch, cinLight);
   root.add(cinemaG);
 
   // ── 12. EVERMORE OLD HALL & COMMUNITY NEW YEAR WISH WALL (-7.2, 0, -11.4) ──
   const hallG = new THREE.Group();
   hallG.position.set(-7.2, 0, -11.4);
   hallG.rotation.y = 0.56;
-  const hallStoneMat = new THREE.MeshStandardMaterial({ color: '#9c968b', roughness: 0.92 });
+  const hallStoneMat = new THREE.MeshStandardMaterial({
+    color: '#c2b9aa',
+    map: textures.hearthStone,
+    bumpMap: textures.hearthStoneBump,
+    bumpScale: 0.052,
+    roughness: 0.92,
+  });
   const hallMain = new THREE.Mesh(new THREE.BoxGeometry(4.0, 3.2, 2.8), hallStoneMat);
   hallMain.position.y = 1.6;
   hallMain.castShadow = true;
@@ -1019,28 +1258,73 @@ export function buildNewDestinations(
   turretSnow.position.set(1.82, 5.7, 1.12);
   const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.75, 6), mats.brassMat);
   finial.position.set(1.82, 6.4, 1.12);
-  // Community New Year Wish Wall mounted on front stone facade
+  // Gilded timber Community New Year Wish Wall with handwritten CanvasTexture cards & wax seals
+  const wishFrame = new THREE.Mesh(new THREE.BoxGeometry(2.34, 1.38, 0.1), mats.brassMat);
+  wishFrame.position.set(-0.25, 1.65, 1.42);
   const wishBoard = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.25, 0.12), mats.darkWoodMat);
   wishBoard.position.set(-0.25, 1.65, 1.44);
+  const wishLines = ['Peace', 'Health', 'Warmth', 'Wonder', 'Joy', 'Kindness'];
   for (let i = 0; i < 6; i++) {
     const wx = -0.92 + (i % 3) * 0.66;
     const wy = 1.92 - Math.floor(i / 3) * 0.52;
-    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.34), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? '#fbf3e0' : '#f2e1bc', roughness: 0.9 }));
+    const wc = document.createElement('canvas');
+    wc.width = 160;
+    wc.height = 128;
+    const wctx = wc.getContext('2d')!;
+    wctx.fillStyle = i % 2 === 0 ? '#ead7b4' : '#dfcaa0';
+    wctx.fillRect(0, 0, 160, 128);
+    wctx.strokeStyle = 'rgba(116, 28, 42, 0.55)';
+    wctx.lineWidth = 6;
+    wctx.strokeRect(6, 6, 148, 116);
+    wctx.fillStyle = '#3b151c';
+    wctx.font = 'bold 28px Georgia, serif';
+    wctx.textAlign = 'center';
+    wctx.textBaseline = 'middle';
+    wctx.fillText(wishLines[i], 80, 64);
+    const wTex = new THREE.CanvasTexture(wc);
+    wTex.colorSpace = THREE.SRGBColorSpace;
+    const card = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.46, 0.37),
+      new THREE.MeshStandardMaterial({ map: wTex, roughness: 0.94 })
+    );
     card.position.set(wx, wy, 1.52);
-    card.rotation.z = ((i % 3) - 1) * 0.06;
-    hallG.add(card);
+    card.rotation.z = ((i % 3) - 1) * 0.05;
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.016, 10), mats.berryRedMat);
+    seal.rotation.x = Math.PI / 2;
+    seal.position.set(wx, wy + 0.14, 1.535);
+    hallG.add(card, seal);
   }
+  // Evergreen garland & framed leaded Gothic window on turret
+  const hallGar = makeGarlandSwag(2.3, 0.14, mats, 5);
+  hallGar.position.set(-0.25, 2.38, 1.5);
+  const tWinFrame = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.78, 0.08), mats.darkWoodMat);
+  tWinFrame.position.set(1.82, 2.75, 1.85);
+  const tWin = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.34, 0.64),
+    new THREE.MeshStandardMaterial({ color: '#ffdf9a', emissive: '#e8962c', emissiveIntensity: 0.78, roughness: 0.25 })
+  );
+  tWin.position.set(1.82, 2.75, 1.9);
+  const tMullionV = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.64, 0.03), mats.darkWoodMat);
+  tMullionV.position.set(1.82, 2.75, 1.91);
+  const tMullionH = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.03), mats.darkWoodMat);
+  tMullionH.position.set(1.82, 2.75, 1.91);
+  const tWreath = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 6, 16), mats.wreathMat);
+  tWreath.position.set(1.82, 1.85, 1.9);
   const hallSignTex = makePaintedLabel('OLD HALL · WISHES', '#1e3530', '#f5d78e');
   const hallSign = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.38, 0.08), new THREE.MeshStandardMaterial({ map: hallSignTex, roughness: 0.55 }));
   hallSign.position.set(-0.25, 2.58, 1.45);
-  const hallLanternMat = new THREE.MeshStandardMaterial({ color: '#ffeaad', emissive: new THREE.Color('#ffba4f'), emissiveIntensity: 2.0 });
+  const hallLanternMat = new THREE.MeshStandardMaterial({ color: '#ffe5a8', emissive: new THREE.Color('#e89a34'), emissiveIntensity: 1.25 });
   const hallLanternL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.24, 6), hallLanternMat);
   hallLanternL.position.set(-1.5, 2.0, 1.48);
+  const hallCapL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.1, 6), mats.ironMat);
+  hallCapL.position.set(-1.5, 2.16, 1.48);
   const hallLanternR = hallLanternL.clone();
   hallLanternR.position.x = 1.0;
-  const hallLight = new THREE.PointLight('#ffbc5e', 12, 9, 1.6);
-  hallLight.position.set(-0.25, 2.1, 2.2);
-  hallG.add(hallMain, hallRoof, hallSnow, turret, turretRoof, turretSnow, finial, wishBoard, hallSign, hallLanternL, hallLanternR, hallLight);
+  const hallCapR = hallCapL.clone();
+  hallCapR.position.x = 1.0;
+  const hallLight = new THREE.PointLight('#ffbd62', 7.2, 8.5, 1.7);
+  hallLight.position.set(-0.25, 2.1, 2.35);
+  hallG.add(hallMain, hallRoof, hallSnow, turret, turretRoof, turretSnow, finial, wishFrame, wishBoard, hallGar, tWinFrame, tWin, tMullionV, tMullionH, tWreath, hallSign, hallLanternL, hallCapL, hallLanternR, hallCapR, hallLight);
   root.add(hallG);
 
   let nightFactor = 1;

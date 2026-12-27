@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { TextureBundle } from '../textures';
 
 export interface CinemaFilmMeta {
   id: string;
@@ -601,7 +602,8 @@ export function buildCinemaAuditorium(
     brassMat: THREE.MeshStandardMaterial;
     wreathMat: THREE.MeshStandardMaterial;
     berryRedMat: THREE.MeshStandardMaterial;
-  }
+  },
+  textures?: TextureBundle
 ): CinemaAuditoriumHandles {
   const root = new THREE.Group();
   root.name = 'evermore_cinema_auditorium';
@@ -611,13 +613,22 @@ export function buildCinemaAuditorium(
   const D = 19.0;
   const H = 6.2;
 
-  // Plush burgundy wall & carpet palette
-  const wallMat = new THREE.MeshStandardMaterial({ color: '#2c171c', roughness: 0.88 });
-  const wainscotMat = new THREE.MeshStandardMaterial({ color: '#3b1d22', roughness: 0.72 });
-  const carpetMat = new THREE.MeshStandardMaterial({ color: '#4d1520', roughness: 0.94 });
+  // Plush burgundy Art-Deco picture house palette
+  const wallMat = new THREE.MeshStandardMaterial({
+    color: '#341a21',
+    bumpMap: textures?.plasterBump,
+    bumpScale: 0.02,
+    roughness: 0.88,
+  });
+  const wainscotMat = new THREE.MeshStandardMaterial({ color: '#422026', roughness: 0.68 });
+  const carpetMat = new THREE.MeshStandardMaterial({
+    color: '#5a1826',
+    map: textures?.persianRug,
+    roughness: 0.94,
+  });
   const velvetSeatMat = new THREE.MeshStandardMaterial({ color: '#7a1c2b', roughness: 0.86 });
-  const curtainMat = new THREE.MeshStandardMaterial({ color: '#5c1420', roughness: 0.9 });
-  const ceilingMat = new THREE.MeshStandardMaterial({ color: '#16131c', roughness: 0.95 });
+  const curtainMat = new THREE.MeshStandardMaterial({ color: '#611624', roughness: 0.9 });
+  const ceilingMat = new THREE.MeshStandardMaterial({ color: '#17141d', roughness: 0.95 });
 
   // Floor & central crimson aisle runner
   const floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.16, D), new THREE.MeshStandardMaterial({ color: '#221417', roughness: 0.85 }));
@@ -650,13 +661,22 @@ export function buildCinemaAuditorium(
   ceiling.position.set(0, H, 0);
   root.add(backWall, frontWall, leftWall, rightWall, ceiling);
 
-  // Wainscoting panels & festive brass sconces along both side walls
+  // Wainscoting panels, fluted burgundy pilasters with gilded capitals & festive brass sconces
   const sconceLights: THREE.PointLight[] = [];
   const sconceBulbs: THREE.Mesh[] = [];
   for (const sx of [-1, 1]) {
     const ws = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, D - 0.6), wainscotMat);
     ws.position.set(sx * (W / 2 - 0.24), 0.72, 0);
-    root.add(ws);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, D - 0.6), mats.brassMat);
+    rail.position.set(sx * (W / 2 - 0.24), 1.41, 0);
+    root.add(ws, rail);
+    for (const pz of [-6.8, -1.9, 2.8, 7.2]) {
+      const pil = new THREE.Mesh(new THREE.BoxGeometry(0.22, H - 1.5, 0.34), curtainMat);
+      pil.position.set(sx * (W / 2 - 0.24), 3.65, pz);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.42), mats.brassMat);
+      cap.position.set(sx * (W / 2 - 0.24), H - 0.38, pz);
+      root.add(pil, cap);
+    }
     for (const sz of [-4.5, 0, 4.5]) {
       const base = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.24, 8), mats.brassMat);
       base.position.set(sx * (W / 2 - 0.34), 2.85, sz);
@@ -666,12 +686,36 @@ export function buildCinemaAuditorium(
       );
       bulb.position.set(sx * (W / 2 - 0.44), 3.02, sz);
       sconceBulbs.push(bulb);
+      if (textures?.softGlow) {
+        const sp = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: textures.softGlow,
+            color: '#ffc66d',
+            transparent: true,
+            opacity: 0.36,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          })
+        );
+        sp.position.set(sx * (W / 2 - 0.48), 3.04, sz);
+        sp.scale.set(1.4, 1.4, 1);
+        root.add(sp);
+      }
       root.add(base, bulb);
     }
     const sl = new THREE.PointLight('#ffb458', 8, 12, 1.5);
     sl.position.set(sx * 4.4, 3.3, 0.5);
     sconceLights.push(sl);
     root.add(sl);
+  }
+  // Subtle warm starlight pips twinkling across the midnight-blue ceiling
+  const starPipMat = new THREE.MeshStandardMaterial({ color: '#fff3cf', emissive: '#ffd27a', emissiveIntensity: 1.5 });
+  for (let i = 0; i < 18; i++) {
+    const px = ((i * 3.7) % 10.4) - 5.2;
+    const pz = ((i * 5.3) % 14.0) - 7.0;
+    const pip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), starPipMat);
+    pip.position.set(px, H - 0.22, pz);
+    root.add(pip);
   }
 
   // Raised wooden stage beneath the 3D movie screen
@@ -681,17 +725,35 @@ export function buildCinemaAuditorium(
   stageTrim.position.set(0, 0.48, -D / 2 + 2.38);
   root.add(stage, stageTrim);
 
-  // Heavy pleated velvet side curtains framing the glowing 3D CanvasTexture screen!
+  // Heavy pleated velvet side curtains with brass tiebacks framing the glowing 3D CanvasTexture screen!
   for (const cx of [-4.6, 4.6]) {
-    const drape = new THREE.Mesh(new THREE.BoxGeometry(1.8, 4.8, 0.35), curtainMat);
-    drape.position.set(cx, 2.85, -D / 2 + 0.72);
-    root.add(drape);
+    const drapeBack = new THREE.Mesh(new THREE.BoxGeometry(1.8, 4.8, 0.24), curtainMat);
+    drapeBack.position.set(cx, 2.85, -D / 2 + 0.66);
+    root.add(drapeBack);
+    for (let f = -2; f <= 2; f++) {
+      const pleat = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 4.78, 8), curtainMat);
+      pleat.position.set(cx + f * 0.34, 2.85, -D / 2 + 0.78);
+      root.add(pleat);
+    }
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.12, 0.34), mats.brassMat);
+    tie.position.set(cx, 1.85, -D / 2 + 0.76);
+    const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.32, 8), mats.brassMat);
+    tassel.position.set(cx + (cx < 0 ? 0.85 : -0.85), 1.66, -D / 2 + 0.94);
+    root.add(tie, tassel);
   }
-  const valance = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.65, 0.4), curtainMat);
+  const valance = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.65, 0.42), curtainMat);
   valance.position.set(0, 5.1, -D / 2 + 0.76);
+  const valFringe = new THREE.Mesh(new THREE.BoxGeometry(11.05, 0.09, 0.46), mats.brassMat);
+  valFringe.position.set(0, 4.74, -D / 2 + 0.76);
+  for (let i = 0; i < 11; i++) {
+    const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.22, 12, 1, false, 0, Math.PI), curtainMat);
+    sc.rotation.x = Math.PI / 2;
+    sc.position.set(-4.8 + i * 0.96, 4.78, -D / 2 + 0.86);
+    root.add(sc);
+  }
   const screenBorder = new THREE.Mesh(new THREE.BoxGeometry(7.92, 4.56, 0.16), mats.brassMat);
   screenBorder.position.set(0, 2.86, -D / 2 + 0.42);
-  root.add(valance, screenBorder);
+  root.add(valance, valFringe, screenBorder);
 
   // Live 3D animated CanvasTexture Movie Screen!
   const screenCanvas = document.createElement('canvas');
@@ -748,19 +810,50 @@ export function buildCinemaAuditorium(
     root.add(wr);
   }
 
-  // Framed vintage holiday film posters lining the velvet walls
-  const posterColors = ['#4d1724', '#16382f', '#1c2b48'];
+  // Framed vintage painted holiday film posters lining the velvet walls
+  const posterSpecs: Array<[string, string, string]> = [
+    ['#4d1724', 'WINTER', 'EXPRESS'],
+    ['#16382f', 'SILENT', 'TWILIGHT'],
+    ['#1c2b48', "PIP'S", 'WINDOW'],
+  ];
   for (const sx of [-1, 1]) {
     [-4.2, 0.5, 5.2].forEach((pz, pi) => {
+      const [bg, l1, l2] = posterSpecs[(pi + (sx > 0 ? 1 : 0)) % 3];
+      const pCanvas = document.createElement('canvas');
+      pCanvas.width = 200;
+      pCanvas.height = 300;
+      const pctx = pCanvas.getContext('2d')!;
+      pctx.fillStyle = bg;
+      pctx.fillRect(0, 0, 200, 300);
+      pctx.strokeStyle = '#d4a359';
+      pctx.lineWidth = 8;
+      pctx.strokeRect(12, 12, 176, 276);
+      pctx.fillStyle = '#f5dc9b';
+      pctx.beginPath();
+      pctx.arc(100, 112, 38, 0, Math.PI * 2);
+      pctx.fill();
+      pctx.fillStyle = bg;
+      pctx.beginPath();
+      pctx.arc(112, 102, 30, 0, Math.PI * 2);
+      pctx.fill();
+      pctx.fillStyle = '#fbf0d4';
+      pctx.font = 'bold 26px Georgia, serif';
+      pctx.textAlign = 'center';
+      pctx.fillText(l1, 100, 206);
+      pctx.fillText(l2, 100, 238);
+      const pTex = new THREE.CanvasTexture(pCanvas);
+      pTex.colorSpace = THREE.SRGBColorSpace;
       const frame = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.85, 1.28), mats.brassMat);
       frame.position.set(sx * (W / 2 - 0.14), 2.55, pz);
+      const innerMat = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.68, 1.14), mats.darkWoodMat);
+      innerMat.position.set(sx * (W / 2 - 0.17), 2.55, pz);
       const canvas = new THREE.Mesh(
         new THREE.PlaneGeometry(1.06, 1.6),
-        new THREE.MeshStandardMaterial({ color: posterColors[(pi + (sx > 0 ? 1 : 0)) % 3], roughness: 0.7 })
+        new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.6 })
       );
-      canvas.position.set(sx * (W / 2 - 0.19), 2.55, pz);
+      canvas.position.set(sx * (W / 2 - 0.21), 2.55, pz);
       canvas.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
-      root.add(frame, canvas);
+      root.add(frame, innerMat, canvas);
     });
   }
 

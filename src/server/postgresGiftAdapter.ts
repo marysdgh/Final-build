@@ -296,6 +296,7 @@ export class SupabasePostgresAdapter implements GiftStorageAdapter {
     handle: string;
     displayName?: string;
     passphrase: string;
+    mode?: 'signin' | 'create';
   }): Promise<{ created: boolean; token: string; account: ActorSession }> {
     const handle = normalizeHandle(params.handle || '');
     const passphrase = typeof params.passphrase === 'string' ? params.passphrase : '';
@@ -314,6 +315,9 @@ export class SupabasePostgresAdapter implements GiftStorageAdapter {
       let displayName = '';
       let created = false;
       if (existing.rowCount === 0) {
+        if (params.mode === 'signin') {
+          throw new StoreError(404, 'account_not_found', 'No Evermore account found for that handle.');
+        }
         const salt = crypto.randomBytes(16).toString('hex');
         const passHashHex = hashPassphrase(passphrase, salt);
         displayName =
@@ -334,6 +338,9 @@ export class SupabasePostgresAdapter implements GiftStorageAdapter {
         }
         created = true;
       } else {
+        if (params.mode === 'create') {
+          throw new StoreError(409, 'handle_taken', 'That Evermore handle is already taken. Switch to Sign In.');
+        }
         const row = existing.rows[0];
         if (!verifyPassphraseHash(passphrase, row.pass_salt, row.pass_hash_hex)) {
           throw new StoreError(401, 'wrong_passphrase', 'Incorrect passphrase for this Evermore handle.');
@@ -371,6 +378,58 @@ export class SupabasePostgresAdapter implements GiftStorageAdapter {
     if (!h) return false;
     const res = await this.query('SELECT 1 FROM evermore_accounts WHERE handle = $1', [h]);
     return (res.rowCount || 0) > 0;
+  }
+
+  public async getPlayerProfile(handle: string) {
+    const h = normalizeHandle(handle);
+    if (!h) return null;
+    const res = await this.query(
+      `SELECT handle, display_name, avatar_config, onboarding_completed
+       FROM evermore_accounts WHERE handle = $1`,
+      [h]
+    );
+    if (res.rowCount === 0) return null;
+    const row = res.rows[0];
+    return {
+      handle: row.handle,
+      displayName: row.display_name,
+      avatarConfig: (row.avatar_config ?? null) as Record<string, unknown> | null,
+      onboardingCompleted: Boolean(row.onboarding_completed),
+    };
+  }
+
+  public async savePlayerProfile(
+    handle: string,
+    input: { displayName?: string; avatarConfig: Record<string, unknown>; onboardingCompleted: boolean }
+  ) {
+    const h = normalizeHandle(handle);
+    if (!h) {
+      throw new StoreError(400, 'invalid_handle', 'Invalid account handle.');
+    }
+    const cleanDisplayName =
+      typeof input.displayName === 'string' && input.displayName.trim()
+        ? input.displayName.trim().slice(0, 28)
+        : null;
+    const res = await this.query(
+      `UPDATE evermore_accounts
+       SET display_name = COALESCE($2, display_name),
+           avatar_config = $3::jsonb,
+           onboarding_completed = $4,
+           updated_at = NOW()
+       WHERE handle = $1
+       RETURNING handle, display_name, avatar_config, onboarding_completed`,
+      [h, cleanDisplayName, JSON.stringify(input.avatarConfig), Boolean(input.onboardingCompleted)]
+    );
+    if (res.rowCount === 0) {
+      throw new StoreError(404, 'account_not_found', 'Account not found.');
+    }
+    const row = res.rows[0];
+    return {
+      handle: row.handle,
+      displayName: row.display_name,
+      avatarConfig: (row.avatar_config ?? null) as Record<string, unknown> | null,
+      onboardingCompleted: Boolean(row.onboarding_completed),
+    };
   }
 
   // --- Creator Auth ---

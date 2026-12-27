@@ -278,25 +278,38 @@ export function createCharacterRig(initial: AvatarAppearance, textures: TextureB
   const bootMat = new THREE.MeshStandardMaterial({ color: initial.bootColor, roughness: 0.55 });
   const eyeMat = new THREE.MeshStandardMaterial({ color: '#1b1412', roughness: 0.25 });
 
-  // Legs
+  // Articulated Legs (hip -> thigh -> knee -> shin/boot) so seated poses bend knees cleanly!
+  const maleTrouserMat = new THREE.MeshStandardMaterial({ color: '#2b2d36', roughness: 0.88 });
+  const legUpperMats: THREE.MeshStandardMaterial[] = [];
   const makeLeg = (side: number) => {
     const leg = new THREE.Group();
     leg.position.set(side * 0.13, 0.56, 0);
-    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.42, 10), bootMat);
-    thigh.position.y = -0.21;
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.22), bootMat);
-    boot.position.set(0, -0.48, -0.04);
-    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.07, 10), trimMat);
-    cuff.position.y = -0.37;
-    leg.add(thigh, boot, cuff);
+    const upperMat = new THREE.MeshStandardMaterial({ color: initial.bootColor, roughness: 0.65 });
+    legUpperMats.push(upperMat);
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.074, 0.28, 10), upperMat);
+    thigh.position.set(0, -0.14, 0);
+    const knee = new THREE.Group();
+    knee.position.set(0, -0.28, 0);
+    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.068, 0.22, 10), bootMat);
+    shin.position.set(0, -0.11, 0);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.086, 0.065, 10), trimMat);
+    cuff.position.set(0, -0.07, 0);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.22), bootMat);
+    boot.position.set(0, -0.215, -0.045);
+    knee.add(shin, cuff, boot);
+    leg.add(thigh, knee);
     leg.traverse((m) => { if (m instanceof THREE.Mesh) m.castShadow = true; });
-    return leg;
+    return { leg, knee };
   };
-  const leftLeg = makeLeg(-1);
-  const rightLeg = makeLeg(1);
+  const leftLegRig = makeLeg(-1);
+  const rightLegRig = makeLeg(1);
+  const leftLeg = leftLegRig.leg;
+  const rightLeg = rightLegRig.leg;
+  const leftKnee = leftLegRig.knee;
+  const rightKnee = rightLegRig.knee;
   bodyGroup.add(leftLeg, rightLeg);
 
-  // Coat torso + Female flared winter skirt OR Male tailored greatcoat & wool trousers
+  // Coat torso + Female flared winter skirt OR Male tailored greatcoat
   const coatSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.34, 0.56, 14), coatMat);
   coatSkirt.position.y = 0.74;
   coatSkirt.castShadow = true;
@@ -304,21 +317,16 @@ export function createCharacterRig(initial: AvatarAppearance, textures: TextureB
   skirtTrim.rotation.x = Math.PI / 2;
   skirtTrim.position.y = 0.47;
 
-  const maleCoat = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.255, 0.58, 14), coatMat);
-  maleCoat.position.y = 0.8;
+  const maleCoat = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.255, 0.52, 14), coatMat);
+  maleCoat.position.y = 0.82;
   maleCoat.castShadow = true;
   const maleHem = new THREE.Mesh(new THREE.TorusGeometry(0.252, 0.032, 8, 20), trimMat);
   maleHem.rotation.x = Math.PI / 2;
-  maleHem.position.y = 0.52;
+  maleHem.position.y = 0.57;
   const maleLapel = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.28, 0.04), trimMat);
   maleLapel.position.set(0, 1.18, -0.225);
-  const maleTrouserMat = new THREE.MeshStandardMaterial({ color: '#2b2d36', roughness: 0.88 });
-  const maleLegL = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.078, 0.36, 10), maleTrouserMat);
-  maleLegL.position.set(-0.12, 0.46, 0);
-  const maleLegR = maleLegL.clone();
-  maleLegR.position.x = 0.12;
   const maleGroup = new THREE.Group();
-  maleGroup.add(maleCoat, maleHem, maleLapel, maleLegL, maleLegR);
+  maleGroup.add(maleCoat, maleHem, maleLapel);
 
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.46, 14), coatMat);
   torso.position.y = 1.12;
@@ -384,18 +392,18 @@ export function createCharacterRig(initial: AvatarAppearance, textures: TextureB
 
   // Strictly isolated hair variations positioned behind the crown & temples so ZERO hair ever covers face/eyes/brows!
   const hairBackMat = new THREE.MeshStandardMaterial({ color: initial.hairColor, roughness: 0.72, side: THREE.DoubleSide });
-  // Crown dome covers strictly top/upper-back of head (stops above eyebrows at y >= +0.08)
+  // Crown dome covers strictly top/upper-back of head (stops above eyebrows while overlapping rear scalp seamlessly)
   const hairCap = new THREE.Mesh(
-    new THREE.SphereGeometry(0.184, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.44),
+    new THREE.SphereGeometry(0.184, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
     hairBackMat
   );
   hairCap.position.set(0, 0.032, 0.02);
   // Rear scalp cover wrapping behind ears (+Z side only; -Z face side is 100% open!)
   const hairRearDome = new THREE.Mesh(
-    new THREE.SphereGeometry(0.182, 14, 12, -Math.PI * 0.48, Math.PI * 0.96, Math.PI * 0.34, Math.PI * 0.56),
+    new THREE.SphereGeometry(0.184, 14, 12, -Math.PI * 0.5, Math.PI * 1.0, Math.PI * 0.24, Math.PI * 0.66),
     hairBackMat
   );
-  hairRearDome.position.set(0, 0.015, 0.015);
+  hairRearDome.position.set(0, 0.024, 0.018);
   // Soft parted bangs resting strictly ABOVE eyebrows (y=0.105, clear of brows at y=0.058 & eyes at y=0.02)
   const bangL = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), hairMat);
   bangL.scale.set(1.25, 0.52, 0.65);
@@ -405,25 +413,25 @@ export function createCharacterRig(initial: AvatarAppearance, textures: TextureB
   bangR.position.x = 0.068;
   bangR.rotation.z = -0.16;
 
-  // Back-only half-cylinder shells (thetaStart=-0.48π, thetaLength=+0.96π => strictly +Z rear half!)
+  // Back-only half-cylinder shells (overlapped up under hairCap so zero wall gap ever shows through!)
   const hairBob = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.182, 0.205, 0.22, 14, 1, true, -Math.PI * 0.48, Math.PI * 0.96),
+    new THREE.CylinderGeometry(0.182, 0.205, 0.25, 14, 1, true, -Math.PI * 0.5, Math.PI * 1.0),
     hairBackMat
   );
-  hairBob.position.set(0, -0.055, 0.03);
+  hairBob.position.set(0, -0.04, 0.032);
 
   const hairLong = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.18, 0.225, 0.44, 14, 1, true, -Math.PI * 0.48, Math.PI * 0.96),
+    new THREE.CylinderGeometry(0.182, 0.225, 0.48, 14, 1, true, -Math.PI * 0.5, Math.PI * 1.0),
     hairBackMat
   );
-  hairLong.position.set(0, -0.165, 0.04);
+  hairLong.position.set(0, -0.145, 0.036);
 
   const hairWavyGroup = new THREE.Group();
   const wavyMain = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.182, 0.23, 0.36, 14, 1, true, -Math.PI * 0.5, Math.PI),
+    new THREE.CylinderGeometry(0.184, 0.23, 0.41, 14, 1, true, -Math.PI * 0.5, Math.PI),
     hairBackMat
   );
-  wavyMain.position.set(0, -0.125, 0.038);
+  wavyMain.position.set(0, -0.1, 0.034);
   const waveL = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 8), hairMat);
   waveL.position.set(-0.165, -0.11, 0.06);
   const waveR = waveL.clone();
@@ -446,16 +454,18 @@ export function createCharacterRig(initial: AvatarAppearance, textures: TextureB
 
   // Hat styles — cleanly seated ABOVE the hairCap dome (crown top y=0.216) so zero brim or band slices the forehead/face!
   const hatBeret = new THREE.Group();
-  const beretBand = new THREE.Mesh(new THREE.TorusGeometry(0.184, 0.018, 8, 20), trimMat);
+  const beretTilt = new THREE.Group();
+  beretTilt.position.set(0.01, 0.184, 0.012);
+  beretTilt.rotation.z = -0.1;
+  beretTilt.rotation.x = -0.04;
+  const beretBand = new THREE.Mesh(new THREE.TorusGeometry(0.184, 0.02, 10, 22), trimMat);
   beretBand.rotation.x = Math.PI / 2;
-  beretBand.position.set(0, 0.175, 0.01);
-  const beretTop = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.18, 0.085, 16), hatMat);
-  beretTop.position.set(0.02, 0.228, 0.01);
-  beretTop.rotation.z = -0.14;
-  beretTop.rotation.x = -0.06;
-  const beretPom = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), trimMat);
-  beretPom.position.set(0.032, 0.285, 0.005);
-  hatBeret.add(beretBand, beretTop, beretPom);
+  const beretTop = new THREE.Mesh(new THREE.CylinderGeometry(0.208, 0.182, 0.088, 18), hatMat);
+  beretTop.position.set(0.008, 0.046, 0);
+  const beretPom = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), trimMat);
+  beretPom.position.set(0.012, 0.1, 0);
+  beretTilt.add(beretBand, beretTop, beretPom);
+  hatBeret.add(beretTilt);
 
   const hatBeanie = new THREE.Group();
   const beanieRim = new THREE.Mesh(new THREE.TorusGeometry(0.194, 0.036, 10, 22), trimMat);
@@ -511,6 +521,10 @@ export function createCharacterRig(initial: AvatarAppearance, textures: TextureB
     hatMat.color.set(a.hatColor);
     gloveMat.color.set(a.gloveColor);
     bootMat.color.set(a.bootColor);
+    legUpperMats.forEach((m) => {
+      m.color.set(isMale ? '#2b2d36' : a.bootColor);
+      m.roughness = isMale ? 0.88 : 0.65;
+    });
 
     const face = a.faceStyle || 'classic';
     blushL.visible = face !== 'classic';
@@ -577,21 +591,33 @@ export function createCharacterRig(initial: AvatarAppearance, textures: TextureB
     bodyGroup.rotation.y = 0;
 
     if (isSeated) {
-      bodyGroup.position.y = -0.34;
+      shadow.visible = false;
+      bodyGroup.position.y = 0.01;
       bodyGroup.rotation.z = 0;
-      bodyGroup.rotation.x = 0;
+      bodyGroup.rotation.x = -0.02 + Math.sin(time * 1.4) * 0.008;
       leftLeg.rotation.x = Math.PI * 0.48;
       rightLeg.rotation.x = Math.PI * 0.48;
-      leftArm.rotation.x = 0.25;
-      rightArm.rotation.x = currentHeld ? 0.62 : 0.25;
-      leftArm.rotation.z = 0;
-      rightArm.rotation.z = 0;
+      leftLeg.rotation.z = -0.04;
+      rightLeg.rotation.z = 0.04;
+      leftKnee.rotation.x = -Math.PI * 0.47;
+      rightKnee.rotation.x = -Math.PI * 0.47;
+      leftArm.rotation.x = 0.48;
+      rightArm.rotation.x = currentHeld ? (tppDrinking ? 1.65 : 0.86) : 0.48;
+      leftArm.rotation.z = 0.09;
+      rightArm.rotation.z = tppDrinking ? -0.22 : -0.09;
       return;
     }
+    shadow.visible = true;
+    leftKnee.rotation.x = 0;
+    rightKnee.rotation.x = 0;
+    leftLeg.rotation.z = 0;
+    rightLeg.rotation.z = 0;
     bodyGroup.position.y = 0;
     if (!isGrounded) {
       leftLeg.rotation.x = -0.25;
       rightLeg.rotation.x = 0.35;
+      leftKnee.rotation.x = -0.28;
+      rightKnee.rotation.x = -0.18;
       leftArm.rotation.x = -0.35;
       rightArm.rotation.x = currentHeld ? 0.6 : -0.35;
       return;

@@ -76,6 +76,8 @@ export interface PersistedAccount {
   displayName: string;
   salt: string;
   passHashHex: string;
+  avatarConfig?: Record<string, unknown> | null;
+  onboardingCompleted?: boolean;
   createdAt: string;
 }
 
@@ -421,6 +423,7 @@ export class EvermoreGiftStore implements GiftStorageAdapter {
     handle: string;
     displayName?: string;
     passphrase: string;
+    mode?: 'signin' | 'create';
     onNewAccount?: (acct: PersistedAccount) => void;
   }): Promise<{ created: boolean; token: string; account: ActorSession }> {
     return this.withLock(() => {
@@ -436,6 +439,9 @@ export class EvermoreGiftStore implements GiftStorageAdapter {
       let acct = this.db.accounts.find((a) => a.handle === handle);
       let created = false;
       if (!acct) {
+        if (params.mode === 'signin') {
+          throw new StoreError(404, 'account_not_found', 'No Evermore account found for that handle.');
+        }
         const salt = crypto.randomBytes(16).toString('hex');
         const displayName =
           typeof params.displayName === 'string' && params.displayName.trim()
@@ -446,13 +452,20 @@ export class EvermoreGiftStore implements GiftStorageAdapter {
           displayName,
           salt,
           passHashHex: hashPassphrase(passphrase, salt),
+          avatarConfig: null,
+          onboardingCompleted: false,
           createdAt: new Date().toISOString(),
         };
         this.db.accounts.push(acct);
         params.onNewAccount?.(acct);
         created = true;
-      } else if (!verifyPassphrase(passphrase, acct)) {
-        throw new StoreError(401, 'wrong_passphrase', 'Incorrect passphrase for this Evermore handle.');
+      } else {
+        if (params.mode === 'create') {
+          throw new StoreError(409, 'handle_taken', 'That Evermore handle is already taken. Switch to Sign In.');
+        }
+        if (!verifyPassphrase(passphrase, acct)) {
+          throw new StoreError(401, 'wrong_passphrase', 'Incorrect passphrase for this Evermore handle.');
+        }
       }
 
       const now = Date.now();
@@ -480,6 +493,43 @@ export class EvermoreGiftStore implements GiftStorageAdapter {
 
   public async getSession(token: string): Promise<ActorSession | null> {
     return this.getSessionSync(token);
+  }
+
+  public async getPlayerProfile(handle: string) {
+    const h = normalizeHandle(handle);
+    const acct = this.db.accounts.find((a) => a.handle === h);
+    if (!acct) return null;
+    return {
+      handle: acct.handle,
+      displayName: acct.displayName,
+      avatarConfig: (acct.avatarConfig ?? null) as Record<string, unknown> | null,
+      onboardingCompleted: Boolean(acct.onboardingCompleted),
+    };
+  }
+
+  public async savePlayerProfile(
+    handle: string,
+    input: { displayName?: string; avatarConfig: Record<string, unknown>; onboardingCompleted: boolean }
+  ) {
+    return this.withLock(() => {
+      const h = normalizeHandle(handle);
+      const acct = this.db.accounts.find((a) => a.handle === h);
+      if (!acct) {
+        throw new StoreError(404, 'account_not_found', 'Account not found.');
+      }
+      if (typeof input.displayName === 'string' && input.displayName.trim()) {
+        acct.displayName = input.displayName.trim().slice(0, 28);
+      }
+      acct.avatarConfig = input.avatarConfig;
+      acct.onboardingCompleted = Boolean(input.onboardingCompleted);
+      this.persistSync();
+      return {
+        handle: acct.handle,
+        displayName: acct.displayName,
+        avatarConfig: (acct.avatarConfig ?? null) as Record<string, unknown> | null,
+        onboardingCompleted: Boolean(acct.onboardingCompleted),
+      };
+    });
   }
 
   // --- Creator Authorization ---

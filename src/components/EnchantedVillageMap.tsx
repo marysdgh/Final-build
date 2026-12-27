@@ -435,15 +435,7 @@ export const EnchantedVillageMap: React.FC<EnchantedVillageMapProps> = ({
     setPan({ x: 0, y: 0 });
   };
 
-  const selectAndFocus = (lm: CanonicalLocation) => {
-    onSelect(lm.id);
-    setInfoCardOpen(true);
-    if (zoom > 1.04) {
-      setPan(clampPan(lm.x, lm.z, zoom));
-    }
-  };
-
-  // Real navigation handler with smooth golden zoom + snow veil transition before entering 3D world
+  // Direct one-click travel handler with smooth golden zoom + snow veil transition before entering 3D world
   const handleTravel = (lm: CanonicalLocation) => {
     if (travelTimerRef.current !== null) return;
     onSelect(lm.id);
@@ -566,10 +558,13 @@ export const EnchantedVillageMap: React.FC<EnchantedVillageMapProps> = ({
               >
                 <button
                   type="button"
-                  onFocus={() => selectAndFocus(loc)}
-                  onClick={() => selectAndFocus(loc)}
-                  onDoubleClick={() => handleTravel(loc)}
-                  className="flex min-h-[46px] min-w-0 flex-1 items-center gap-2.5 px-2.5 py-1.5 text-left"
+                  aria-label={`${loc.enterable ? 'Enter' : 'Visit'} ${loc.name}`}
+                  onFocus={() => {
+                    onSelect(loc.id);
+                    setInfoCardOpen(true);
+                  }}
+                  onClick={() => handleTravel(loc)}
+                  className="flex min-h-[46px] min-w-0 flex-1 items-center gap-2.5 px-2.5 py-1.5 text-left transition active:scale-[0.99]"
                 >
                   <span
                     className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-display text-xs font-bold shadow-sm"
@@ -596,21 +591,16 @@ export const EnchantedVillageMap: React.FC<EnchantedVillageMapProps> = ({
                       {loc.desc}
                     </span>
                   </span>
-                </button>
-                <button
-                  type="button"
-                  aria-label={`${loc.enterable ? 'Enter' : 'Visit'} ${loc.name}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleTravel(loc);
-                  }}
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition active:scale-95 ${
-                    active
-                      ? 'border-[#F6D587]/80 bg-[#762638] text-[#FFFDF7] hover:brightness-110'
-                      : 'border-[#C5A267]/55 bg-[#F7EBD5] text-[#762638] hover:bg-[#762638] hover:text-[#FFFDF7]'
-                  }`}
-                >
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition ${
+                      active
+                        ? 'border-[#F6D587]/80 bg-[#762638] text-[#FFFDF7]'
+                        : 'border-[#C5A267]/50 bg-[#F7EBD5]/80 text-[#762638]'
+                    }`}
+                  >
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
                 </button>
               </div>
             );
@@ -1108,19 +1098,26 @@ export const EnchantedVillageMap: React.FC<EnchantedVillageMapProps> = ({
                       className="evermore-map-marker cursor-pointer"
                       filter="url(#sbMarkerShadow)"
                       role="button"
-                      aria-label={`${i + 1}. Select ${lm.name}`}
+                      tabIndex={0}
+                      aria-label={`${i + 1}. ${lm.enterable ? 'Enter' : 'Visit'} ${lm.name}`}
                       onMouseEnter={() => onHover(lm.id)}
                       onMouseLeave={() => onHover(null)}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        selectAndFocus(lm);
+                      onFocus={() => {
+                        onSelect(lm.id);
+                        setInfoCardOpen(true);
                       }}
-                      onDoubleClick={(e) => {
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleTravel(lm);
+                        }
+                      }}
+                      onClick={(e) => {
                         e.stopPropagation();
                         handleTravel(lm);
                       }}
                     >
-                      <title>{`${i + 1}. ${lm.name} — click to inspect, double-click to visit`}</title>
+                      <title>{`${i + 1}. ${lm.name} — click to ${lm.enterable ? 'enter' : 'visit'}`}</title>
                       {isSel && <circle r="2.95" fill="#F6D587" opacity="0.46" className="evermore-map-pulse" />}
                       <polygon
                         points="-0.62,1.28 0.62,1.28 0,2.24"
@@ -1206,7 +1203,7 @@ export const EnchantedVillageMap: React.FC<EnchantedVillageMapProps> = ({
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-[#C5A267]/45 pt-2">
                   <span className="truncate text-[10px] font-medium text-[#244A38]">
-                    {hud.trainDoorsOpen ? 'Express doors open' : `Train: ${hud.trainNextStationName ?? 'Central Station'}`}
+                    {hud.trainDoorsOpen ? 'Express doors open' : `Click any pin or row to travel`}
                   </span>
                   <div className="flex shrink-0 items-center gap-1.5">
                     {onSetWaypoint && (
@@ -1214,20 +1211,12 @@ export const EnchantedVillageMap: React.FC<EnchantedVillageMapProps> = ({
                         type="button"
                         onClick={() => onSetWaypoint(preview)}
                         title="Walk there with a compact compass pin"
-                        className="flex min-h-[34px] items-center gap-1 rounded-full border border-[#C5A267] bg-[#F7EBD5] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#244A38] transition hover:bg-[#244A38] hover:text-[#FFFDF7]"
+                        className="flex min-h-[32px] items-center gap-1 rounded-full border border-[#C5A267] bg-[#F7EBD5] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#244A38] transition hover:bg-[#244A38] hover:text-[#FFFDF7]"
                       >
                         <Compass className="h-3 w-3" />
                         <span>Guide</span>
                       </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => handleTravel(preview)}
-                      className="flex min-h-[34px] items-center gap-1 rounded-full border border-[#C5A267] bg-[#762638] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#FFFDF7] shadow-sm transition hover:brightness-110 active:scale-95"
-                    >
-                      <span>{preview.enterable ? 'Enter' : 'Visit'}</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
                   </div>
                 </div>
               </div>
@@ -1275,26 +1264,18 @@ export const EnchantedVillageMap: React.FC<EnchantedVillageMapProps> = ({
                           type="button"
                           onClick={() => onSetWaypoint(preview)}
                           aria-label={`Guide me to ${preview.name}`}
-                          className="flex min-h-[34px] items-center gap-1 rounded-full border border-[#C5A267] bg-[#F7EBD5] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#244A38] active:scale-95"
+                          className="flex min-h-[32px] items-center gap-1 rounded-full border border-[#C5A267] bg-[#F7EBD5] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#244A38] active:scale-95"
                         >
                           <Compass className="h-3 w-3" />
                           <span>Guide</span>
                         </button>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => handleTravel(preview)}
-                        className="flex min-h-[34px] shrink-0 items-center gap-1 rounded-full border border-[#C5A267] bg-[#762638] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#FFFDF7] shadow-sm active:scale-95"
-                      >
-                        <span>{preview.enterable ? 'Enter' : 'Visit'}</span>
-                        <ArrowRight className="h-3 w-3" />
-                      </button>
                     </div>
                   </div>
                   <div className="mt-1 truncate font-display text-[18px] font-semibold leading-tight text-[#762638]">
                     {preview.name}
                   </div>
-                  <p className="truncate text-[10.5px] text-[#5A3F32]">{preview.desc}</p>
+                  <p className="truncate text-[10.5px] text-[#5A3F32]">Tap any map pin or directory row to travel directly.</p>
                 </div>
               </div>
             </div>

@@ -38,6 +38,8 @@ export const evermoreAccounts = pgTable(
     displayName: text('display_name').notNull(),
     passSalt: text('pass_salt').notNull(),
     passHashHex: text('pass_hash_hex').notNull(),
+    avatarConfig: jsonb('avatar_config'),
+    onboardingCompleted: boolean('onboarding_completed').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },

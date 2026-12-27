@@ -235,6 +235,7 @@ export interface SeatAnchor {
   z: number;
   yaw: number; // facing direction when seated
   eyeYOffset: number;
+  seatSurfaceOffset?: number; // vertical lift above floor so hips rest flush on cushion top
   interiorId?: string;
 }
 

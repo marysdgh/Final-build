@@ -917,8 +917,8 @@ export const COBBLESTONE_LANES: Array<{ x: number; z: number; w: number; d: numb
 /** Single source of truth for ornate Victorian street lanterns across Evermore. */
 export const VILLAGE_LAMP_COORDS: Array<[number, number]> = [
   [-4.8, 4.8], [4.8, 4.8], [-4.8, -4.8], [4.8, -4.8],
-  [-8.6, 1.2], [-8.6, 4.8], [-6.8, 13.6], [7.2, 13.2],
-  [16.2, 13.5], [16.5, -4.2], [-10.2, -9.2], [2.2, -12.6],
+  [-8.6, 1.2], [-8.6, 4.8], [-4.6, 12.6], [7.2, 13.2],
+  [16.2, 13.5], [16.5, -4.2], [-9.0, -6.0], [4.8, -11.6],
   [1.8, 8.8], [-1.8, 15.6],
 ];
 
@@ -1891,24 +1891,26 @@ export function buildWorldColliders(): BoxCollider[] {
 export const SEAT_ANCHORS: SeatAnchor[] = [
   {
     id: 'hearth_sofa_west',
-    label: 'Sofa by the Fire',
+    label: 'Green Velvet Sofa',
     location: 'The Hearth',
-    x: -12.15,
-    y: 0.0,
-    z: 14.1,
-    yaw: Math.PI * 0.78,
-    eyeYOffset: 0,
+    x: -12.46,
+    y: 0.137,
+    z: 14.25,
+    yaw: -Math.PI / 2, // seated ON forest-green west sofa, facing EAST into the lounge & fire
+    eyeYOffset: 0.05,
+    seatSurfaceOffset: 0.03,
     interiorId: 'hearth',
   },
   {
     id: 'hearth_sofa_center',
-    label: 'Fireside Armchair',
+    label: 'Fireside Chesterfield',
     location: 'The Hearth',
     x: -10.8,
-    y: 0.0,
-    z: 13.85,
-    yaw: Math.PI, // face south toward fireplace at z=17
-    eyeYOffset: 0,
+    y: 0.137,
+    z: 13.62,
+    yaw: Math.PI, // seated dead-center ON burgundy north sofa, facing south toward fireplace at z=17
+    eyeYOffset: 0.05,
+    seatSurfaceOffset: 0.03,
     interiorId: 'hearth',
   },
   {
@@ -1916,10 +1918,11 @@ export const SEAT_ANCHORS: SeatAnchor[] = [
     label: 'Café Window Seat',
     location: 'Sugarplum Café',
     x: -11.58,
-    y: 0.0,
+    y: 0.08,
     z: 1.2,
     yaw: -Math.PI * 0.5, // seated ON burgundy bistro chair, facing EAST toward table & snow window!
-    eyeYOffset: 0,
+    eyeYOffset: 0.03,
+    seatSurfaceOffset: 0.015,
     interiorId: 'cafe',
   },
   {
@@ -1927,10 +1930,11 @@ export const SEAT_ANCHORS: SeatAnchor[] = [
     label: 'Café Corner Table',
     location: 'Sugarplum Café',
     x: -11.58,
-    y: 0.0,
+    y: 0.08,
     z: 4.8,
     yaw: -Math.PI * 0.5, // seated ON burgundy bistro chair, facing EAST toward table & snow window!
-    eyeYOffset: 0,
+    eyeYOffset: 0.03,
+    seatSurfaceOffset: 0.015,
     interiorId: 'cafe',
   },
   {
@@ -1938,10 +1942,11 @@ export const SEAT_ANCHORS: SeatAnchor[] = [
     label: 'Café Side Chair',
     location: 'Sugarplum Café',
     x: -10.8,
-    y: 0.0,
+    y: 0.08,
     z: 0.42,
     yaw: Math.PI, // seated ON green bistro chair, facing SOUTH toward table 1!
-    eyeYOffset: 0,
+    eyeYOffset: 0.03,
+    seatSurfaceOffset: 0.015,
     interiorId: 'cafe',
   },
   {
@@ -1949,10 +1954,11 @@ export const SEAT_ANCHORS: SeatAnchor[] = [
     label: 'Café Corner Chair',
     location: 'Sugarplum Café',
     x: -10.8,
-    y: 0.0,
+    y: 0.08,
     z: 5.58,
     yaw: 0, // seated ON green bistro chair, facing NORTH toward table 2!
-    eyeYOffset: 0,
+    eyeYOffset: 0.03,
+    seatSurfaceOffset: 0.015,
     interiorId: 'cafe',
   },
   {
@@ -1963,7 +1969,8 @@ export const SEAT_ANCHORS: SeatAnchor[] = [
     y: 0.0,
     z: 3.4,
     yaw: -Math.PI * 0.35,
-    eyeYOffset: 0,
+    eyeYOffset: 0.02,
+    seatSurfaceOffset: 0.01,
   },
   {
     id: 'pond_pier_bench',
@@ -1973,20 +1980,21 @@ export const SEAT_ANCHORS: SeatAnchor[] = [
     y: 0.0,
     z: 13.4,
     yaw: -Math.PI * 0.5,
-    eyeYOffset: 0,
+    eyeYOffset: 0.02,
+    seatSurfaceOffset: 0.01,
   },
-  // Central Station sheltered platform benches — wait facing the live train tracks!
-  { id: 'station_bench_1', label: 'Station Bench (North)', location: 'Central Station', x: 21.65, y: 0.72, z: -11.5, yaw: -Math.PI / 2, eyeYOffset: 0.05 },
-  { id: 'station_bench_2', label: 'Station Bench (South)', location: 'Central Station', x: 21.65, y: 0.72, z: -6.55, yaw: -Math.PI / 2, eyeYOffset: 0.05 },
+  // Central Station sheltered platform benches — centered on bench planks facing the live train tracks!
+  { id: 'station_bench_1', label: 'Station Bench (North)', location: 'Central Station', x: 21.52, y: 0.72, z: -11.5, yaw: -Math.PI / 2, eyeYOffset: 0.05, seatSurfaceOffset: 0.03 },
+  { id: 'station_bench_2', label: 'Station Bench (South)', location: 'Central Station', x: 21.52, y: 0.72, z: -6.55, yaw: -Math.PI / 2, eyeYOffset: 0.05, seatSurfaceOffset: 0.03 },
   // 3D Cinema Auditorium velvet seats — ALL facing -Z (yaw=0) directly at the glowing movie screen!
-  { id: 'cinema_A1', label: 'Row A · Seat 1', location: 'Cinema Auditorium', x: 116.7, y: 0.0, z: -0.6, yaw: 0, eyeYOffset: 0.08, interiorId: 'cinema_auditorium' },
-  { id: 'cinema_A2', label: 'Row A · Seat 2', location: 'Cinema Auditorium', x: 118.1, y: 0.0, z: -0.6, yaw: 0, eyeYOffset: 0.08, interiorId: 'cinema_auditorium' },
-  { id: 'cinema_A3', label: 'Row A · Seat 3', location: 'Cinema Auditorium', x: 121.9, y: 0.0, z: -0.6, yaw: 0, eyeYOffset: 0.08, interiorId: 'cinema_auditorium' },
-  { id: 'cinema_A4', label: 'Row A · Seat 4', location: 'Cinema Auditorium', x: 123.3, y: 0.0, z: -0.6, yaw: 0, eyeYOffset: 0.08, interiorId: 'cinema_auditorium' },
-  { id: 'cinema_B1', label: 'Row B · Seat 1', location: 'Cinema Auditorium', x: 116.7, y: 0.24, z: 2.5, yaw: 0, eyeYOffset: 0.14, interiorId: 'cinema_auditorium' },
-  { id: 'cinema_B2', label: 'Row B · Seat 2', location: 'Cinema Auditorium', x: 118.1, y: 0.24, z: 2.5, yaw: 0, eyeYOffset: 0.14, interiorId: 'cinema_auditorium' },
-  { id: 'cinema_B3', label: 'Row B · Seat 3', location: 'Cinema Auditorium', x: 121.9, y: 0.24, z: 2.5, yaw: 0, eyeYOffset: 0.14, interiorId: 'cinema_auditorium' },
-  { id: 'cinema_B4', label: 'Row B · Seat 4', location: 'Cinema Auditorium', x: 123.3, y: 0.24, z: 2.5, yaw: 0, eyeYOffset: 0.14, interiorId: 'cinema_auditorium' },
+  { id: 'cinema_A1', label: 'Row A · Seat 1', location: 'Cinema Auditorium', x: 116.7, y: 0.0, z: -0.66, yaw: 0, eyeYOffset: 0.08, seatSurfaceOffset: 0.015, interiorId: 'cinema_auditorium' },
+  { id: 'cinema_A2', label: 'Row A · Seat 2', location: 'Cinema Auditorium', x: 118.1, y: 0.0, z: -0.66, yaw: 0, eyeYOffset: 0.08, seatSurfaceOffset: 0.015, interiorId: 'cinema_auditorium' },
+  { id: 'cinema_A3', label: 'Row A · Seat 3', location: 'Cinema Auditorium', x: 121.9, y: 0.0, z: -0.66, yaw: 0, eyeYOffset: 0.08, seatSurfaceOffset: 0.015, interiorId: 'cinema_auditorium' },
+  { id: 'cinema_A4', label: 'Row A · Seat 4', location: 'Cinema Auditorium', x: 123.3, y: 0.0, z: -0.66, yaw: 0, eyeYOffset: 0.08, seatSurfaceOffset: 0.015, interiorId: 'cinema_auditorium' },
+  { id: 'cinema_B1', label: 'Row B · Seat 1', location: 'Cinema Auditorium', x: 116.7, y: 0.24, z: 2.44, yaw: 0, eyeYOffset: 0.14, seatSurfaceOffset: 0.015, interiorId: 'cinema_auditorium' },
+  { id: 'cinema_B2', label: 'Row B · Seat 2', location: 'Cinema Auditorium', x: 118.1, y: 0.24, z: 2.44, yaw: 0, eyeYOffset: 0.14, seatSurfaceOffset: 0.015, interiorId: 'cinema_auditorium' },
+  { id: 'cinema_B3', label: 'Row B · Seat 3', location: 'Cinema Auditorium', x: 121.9, y: 0.24, z: 2.44, yaw: 0, eyeYOffset: 0.14, seatSurfaceOffset: 0.015, interiorId: 'cinema_auditorium' },
+  { id: 'cinema_B4', label: 'Row B · Seat 4', location: 'Cinema Auditorium', x: 123.3, y: 0.24, z: 2.44, yaw: 0, eyeYOffset: 0.14, seatSurfaceOffset: 0.015, interiorId: 'cinema_auditorium' },
 ];
 
 export function buildInteractables(): InteractableDef[] {

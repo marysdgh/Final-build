@@ -765,15 +765,61 @@ async function getUnreadCountForAsync(handle: string): Promise<number> {
   return getUnreadCountFor(handle);
 }
 
+function sanitizeAvatarConfig(raw: unknown, fallbackName: string): Record<string, unknown> {
+  const src = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const nameRaw = typeof src.name === 'string' ? src.name.trim() : '';
+  const name = (nameRaw || fallbackName || 'Traveler').slice(0, 20);
+  const presentation = src.presentation === 'male' ? 'male' : 'female';
+  const faceStyle =
+    src.faceStyle === 'cheerful' || src.faceStyle === 'gentle' || src.faceStyle === 'classic'
+      ? src.faceStyle
+      : 'classic';
+  const hairStyle =
+    src.hairStyle === 'bob' ||
+    src.hairStyle === 'long' ||
+    src.hairStyle === 'wavy' ||
+    src.hairStyle === 'short' ||
+    src.hairStyle === 'braids'
+      ? src.hairStyle
+      : presentation === 'male'
+        ? 'short'
+        : 'wavy';
+  const hatStyle =
+    src.hatStyle === 'beret' ||
+    src.hatStyle === 'beanie' ||
+    src.hatStyle === 'earmuffs' ||
+    src.hatStyle === 'tophat' ||
+    src.hatStyle === 'none'
+      ? src.hatStyle
+      : 'beret';
+  return {
+    name,
+    presentation,
+    skinTone: sanitizeColor(src.skinTone, '#e8c4a8'),
+    faceStyle,
+    eyeColor: sanitizeColor(src.eyeColor, '#1b1412'),
+    hairStyle,
+    hairColor: sanitizeColor(src.hairColor, '#4c2f21'),
+    coatColor: sanitizeColor(src.coatColor, '#681d2a'),
+    trimColor: sanitizeColor(src.trimColor, '#efe6d5'),
+    scarfColor: sanitizeColor(src.scarfColor, '#183b32'),
+    hatStyle,
+    hatColor: sanitizeColor(src.hatColor, '#681d2a'),
+    gloveColor: sanitizeColor(src.gloveColor, '#39251f'),
+    bootColor: sanitizeColor(src.bootColor, '#2a1a15'),
+  };
+}
+
 app.post('/api/mailbox/session', async (req, res) => {
   const ip = req.ip || 'local';
   if (await isBucketRateLimitedAsync(`mbox_auth:${ip}`, 15, 60_000)) {
     return res.status(429).json({ ok: false, message: 'Too many mailbox unlock attempts. Please wait a moment.' });
   }
-  const body = (req.body ?? {}) as { handle?: unknown; displayName?: unknown; passphrase?: unknown };
+  const body = (req.body ?? {}) as { handle?: unknown; displayName?: unknown; passphrase?: unknown; mode?: unknown };
   const rawHandle = typeof body.handle === 'string' ? body.handle : '';
   const displayName = typeof body.displayName === 'string' ? body.displayName : rawHandle;
   const passphrase = typeof body.passphrase === 'string' ? body.passphrase : '';
+  const mode = body.mode === 'signin' || body.mode === 'create' ? body.mode : undefined;
 
   try {
     const adapter = giftStorage.requireAdapter();
@@ -783,6 +829,7 @@ app.post('/api/mailbox/session', async (req, res) => {
         handle: rawHandle,
         displayName,
         passphrase,
+        mode,
         onNewAccount: (acct) => {
           seedWelcomeMail(acct.handle, acct.displayName);
         },
@@ -790,7 +837,7 @@ app.post('/api/mailbox/session', async (req, res) => {
       const stored = giftStore.getAccount(result.account.handle);
       if (stored) mailboxAccounts.set(stored.handle, stored);
     } else {
-      result = await adapter.createOrSignInAccount({ handle: rawHandle, displayName, passphrase });
+      result = await adapter.createOrSignInAccount({ handle: rawHandle, displayName, passphrase, mode });
       if (result.created) {
         if (usePgLegacy) {
           await seedWelcomeMailboxPg(result.account.handle, result.account.displayName);
@@ -802,12 +849,16 @@ app.post('/api/mailbox/session', async (req, res) => {
     if (!usePgLegacy) {
       mailboxTokens.set(result.token, { handle: result.account.handle, expiresAt: Date.now() + MAILBOX_TOKEN_TTL_MS });
     }
-    const unreadCount = await getUnreadCountForAsync(result.account.handle);
+    const [unreadCount, profile] = await Promise.all([
+      getUnreadCountForAsync(result.account.handle),
+      adapter.getPlayerProfile ? adapter.getPlayerProfile(result.account.handle) : Promise.resolve(null),
+    ]);
     return res.json({
       ok: true,
       created: result.created,
       token: result.token,
       account: result.account,
+      profile,
       unreadCount,
       creatorAuth: await adapter.getCreatorAuthStatus(result.account.handle),
     });
@@ -816,6 +867,58 @@ app.post('/api/mailbox/session', async (req, res) => {
       return res.status(err.status).json({ ok: false, code: err.code, message: err.message });
     }
     return res.status(500).json({ ok: false, message: 'Could not unlock mailbox right now.' });
+  }
+});
+
+app.get('/api/player/profile', async (req, res) => {
+  const session = await getMailboxSessionAsync(req);
+  if (!session) return res.status(401).json({ ok: false, message: 'Please sign in first.' });
+  try {
+    const adapter = giftStorage.requireAdapter();
+    const profile = adapter.getPlayerProfile
+      ? await adapter.getPlayerProfile(session.handle)
+      : { handle: session.handle, displayName: session.displayName, avatarConfig: null, onboardingCompleted: false };
+    return res.json({ ok: true, profile });
+  } catch (err) {
+    console.error('[EVERMORE] Player profile load failed:', err);
+    return res.status(500).json({ ok: false, message: 'Could not load your character profile right now.' });
+  }
+});
+
+app.put('/api/player/profile', async (req, res) => {
+  const session = await getMailboxSessionAsync(req);
+  if (!session) return res.status(401).json({ ok: false, message: 'Please sign in first.' });
+  const ip = req.ip || 'local';
+  if (await isBucketRateLimitedAsync(`player_profile:${ip}`, 30, 60_000)) {
+    return res.status(429).json({ ok: false, message: 'Too many profile updates. Please wait a moment.' });
+  }
+  const body = (req.body ?? {}) as { avatarConfig?: unknown; displayName?: unknown; onboardingCompleted?: unknown };
+  const cleanAvatar = sanitizeAvatarConfig(body.avatarConfig, session.displayName);
+  const cleanDisplayName =
+    typeof body.displayName === 'string' && body.displayName.trim()
+      ? body.displayName.trim().slice(0, 28)
+      : String(cleanAvatar.name || session.displayName).slice(0, 28);
+  try {
+    const adapter = giftStorage.requireAdapter();
+    if (!adapter.savePlayerProfile) {
+      return res.status(501).json({ ok: false, message: 'Profile saving is unavailable in this storage mode.' });
+    }
+    const profile = await adapter.savePlayerProfile(session.handle, {
+      displayName: cleanDisplayName,
+      avatarConfig: cleanAvatar,
+      onboardingCompleted: body.onboardingCompleted !== false,
+    });
+    if (giftStore) {
+      const stored = giftStore.getAccount(session.handle);
+      if (stored) mailboxAccounts.set(stored.handle, stored);
+    }
+    return res.json({ ok: true, profile });
+  } catch (err) {
+    if (err instanceof StoreError) {
+      return res.status(err.status).json({ ok: false, code: err.code, message: err.message });
+    }
+    console.error('[EVERMORE] Player profile save failed:', err);
+    return res.status(500).json({ ok: false, message: 'Could not save your character right now.' });
   }
 });
 

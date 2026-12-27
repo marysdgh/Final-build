@@ -354,7 +354,9 @@ test('V4: avatar hats sit cleanly above scalp crown and earmuffs arch left-to-ri
   assert.ok(!avatarSrc.includes('earBand.rotation.y = Math.PI / 2'), 'Earmuff band must not rotate front-to-back across face');
   assert.ok(avatarSrc.includes('earBand.rotation.z = 0'), 'Earmuff band must arch cleanly left-to-right over crown');
   assert.ok(avatarSrc.includes('topBrim.position.set(0, 0.195'), 'Top hat brim must sit above scalp crown at y=0.195');
-  assert.ok(avatarSrc.includes('beretTop.position.set(0.02, 0.228'), 'Beret top must sit cleanly above scalp crown at y=0.228');
+  assert.ok(avatarSrc.includes('beretTilt.position.set(0.01, 0.184'), 'Beret tilted group must sit cleanly on the scalp rim at y=0.184');
+  assert.ok(avatarSrc.includes('beretTop.position.set(0.008, 0.046'), 'Beret top must align with tilted band at combined y=0.230 above crown');
+  assert.ok(avatarSrc.includes('beretTilt.add(beretBand, beretTop, beretPom)'), 'Beret band, cap, and pom must share one tilted transform');
 });
 
 test('V4: audio defaults to Jingle Bells with independent music/ambience toggles and cinema priority', async () => {
@@ -1185,5 +1187,24 @@ test('Final World Design Lock: restored Clock Tower, dense outer forest, postbox
   }
 });
 
+test('16-Location Art Direction Overhaul: seating calibration, Gift Atelier upgrade & signage clearance', async () => {
+  const fs = await import('node:fs');
+  // 1. All seat anchors carry calibrated positive seatSurfaceOffset & Hearth sofas clear backrests
+  for (const s of SEAT_ANCHORS) {
+    assert.ok(typeof s.seatSurfaceOffset === 'number' && s.seatSurfaceOffset > 0 && s.seatSurfaceOffset <= 0.08, `Seat ${s.id} must define calibrated seatSurfaceOffset`);
+  }
+  const westSofa = SEAT_ANCHORS.find((s) => s.id === 'hearth_sofa_west')!;
+  const centerSofa = SEAT_ANCHORS.find((s) => s.id === 'hearth_sofa_center')!;
+  assert.ok(westSofa.x >= -12.48, `hearth_sofa_west (${westSofa.x}) must clear west sofa backrest`);
+  assert.ok(centerSofa.z >= 13.6, `hearth_sofa_center (${centerSofa.z}) must clear north sofa backrest`);
 
+  // 2. Gift Atelier uses Hearth-standard PBR materials & keeps origin intact
+  const gaSrc = fs.readFileSync(new URL('./builders/giftAtelierInterior.ts', import.meta.url), 'utf8');
+  assert.ok(gaSrc.includes('new THREE.Vector3(-120, 0, 0)'), 'GIFT_ATELIER_ORIGIN must remain untouched');
+  assert.ok(!gaSrc.includes('new THREE.MeshBasicMaterial'), 'Gift Atelier must not regress to raw unshaded MeshBasicMaterial bulbs/slabs');
+  assert.ok(gaSrc.includes('makeScallopedTier') && gaSrc.includes('makeOpalPendant'), 'Gift Atelier must use sculpted tree & opal milk-glass pendants');
 
+  // 3. Gift Shop scalloped valance stays cleanly below sign (no text occlusion)
+  const ndSrc = fs.readFileSync(new URL('./builders/newDestinations.ts', import.meta.url), 'utf8');
+  assert.ok(ndSrc.includes('sSign.position.set(0, 2.68, 1.58)') && ndSrc.includes('2.46, 1.52'), 'Gift Shop valance must sit cleanly below the sign');
+});

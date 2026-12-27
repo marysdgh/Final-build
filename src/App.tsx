@@ -76,6 +76,7 @@ import { EmoteWheel } from './components/EmoteWheel';
 import { GameModals } from './components/GameModals';
 import { MailboxModal, MailboxSessionState } from './components/MailboxModal';
 import { PersonalizedGiftsModal, PersonalizedGiftTab } from './components/PersonalizedGiftsModal';
+import { PlayerOnboardingModal } from './components/PlayerOnboardingModal';
 import { MobileControls } from './components/MobileControls';
 import { CINEMA_FILMS } from './game/builders/cinemaAuditorium';
 
@@ -188,8 +189,35 @@ export default function App() {
   // Kept strictly in React memory (never persisted to localStorage) for account-private mailbox access
   const [mailboxSession, setMailboxSession] = useState<MailboxSessionState | null>(null);
   const [unreadMailCount, setUnreadMailCount] = useState(0);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [onboardingStep, setOnboardingStep] = useState<'account' | 'character'>('account');
+  const [onboardingCompleted, setOnboardingCompleted] = useState(false);
+  const [onboardingNotice, setOnboardingNotice] = useState<string | null>(null);
+  const [guestPreview, setGuestPreview] = useState(false);
   const [waypoint, setWaypoint] = useState<CanonicalLocation | null>(null);
+  const prevStageRef = useRef<HudSnapshot['stage']>(INITIAL_HUD.stage);
   const giftTimersRef = useRef<number[]>([]);
+  const profileSyncTimerRef = useRef<number | null>(null);
+
+  // Open the Victorian login modal ONLY AFTER zooming through the glass into Evermore
+  useEffect(() => {
+    const prev = prevStageRef.current;
+    prevStageRef.current = hud.stage;
+    if (prev !== 'playing' && hud.stage === 'playing') {
+      if (!mailboxSession && !guestPreview) {
+        setOnboardingNotice(null);
+        setOnboardingStep('account');
+        setOnboardingOpen(true);
+      } else if (mailboxSession && !onboardingCompleted && !guestPreview) {
+        setOnboardingNotice(null);
+        setOnboardingStep('character');
+        setOnboardingOpen(true);
+      }
+    }
+    if (hud.stage === 'globe') {
+      setOnboardingOpen(false);
+    }
+  }, [hud.stage, mailboxSession, onboardingCompleted, guestPreview]);
 
   // Auto-dismiss compact waypoint pin once the player arrives nearby
   useEffect(() => {
@@ -216,6 +244,12 @@ export default function App() {
         if (res.status === 401 && !cancelled) {
           setMailboxSession(null);
           setUnreadMailCount(0);
+          setGuestPreview(false);
+          if (hud.stage === 'playing') {
+            setOnboardingNotice('Your session expired. Please sign in again to keep saving your Evermore journey.');
+            setOnboardingStep('account');
+            setOnboardingOpen(true);
+          }
           return;
         }
         const data = await res.json();
@@ -232,7 +266,7 @@ export default function App() {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [mailboxSession?.token]);
+  }, [mailboxSession?.token, hud.stage]);
 
   const completeQuest = useCallback((id: string) => {
     setQuests((prev) =>
@@ -430,6 +464,25 @@ export default function App() {
     setAppearance(next);
     try { localStorage.setItem(AVATAR_KEY, JSON.stringify(next)); } catch { /* ignore */ }
     engineRef.current?.updateAppearance(next);
+    if (mailboxSession?.token) {
+      if (profileSyncTimerRef.current !== null) window.clearTimeout(profileSyncTimerRef.current);
+      const token = mailboxSession.token;
+      profileSyncTimerRef.current = window.setTimeout(() => {
+        profileSyncTimerRef.current = null;
+        fetch('/api/player/profile', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            displayName: next.name,
+            avatarConfig: next,
+            onboardingCompleted: true,
+          }),
+        }).catch(() => { /* ignore transient sync errors */ });
+      }, 650);
+    }
   };
 
   const handleOrderCafe = (menuId: string): boolean => {
@@ -888,7 +941,9 @@ export default function App() {
                 <button
                   type="button"
                   data-start="true"
-                  onClick={() => engineRef.current?.enterVillage()}
+                  onClick={() => {
+                    engineRef.current?.enterVillage();
+                  }}
                   className="evermore-cta-burgundy flex min-h-[50px] items-center gap-3 px-9 py-2.5 font-display text-[22px] font-semibold tracking-[0.07em] whitespace-nowrap shrink-0 sm:px-11 sm:py-2.5"
                 >
                   <span>Enter Evermore</span>
@@ -2073,6 +2128,52 @@ export default function App() {
           </button>
         </div>
       )}
+      <PlayerOnboardingModal
+        open={onboardingOpen}
+        initialStep={onboardingStep}
+        existingSession={mailboxSession}
+        appearance={appearance}
+        notice={onboardingNotice}
+        onClose={() => {
+          setOnboardingOpen(false);
+          setOnboardingNotice(null);
+          setGuestPreview(true);
+        }}
+        onSessionReady={(nextSession, profile) => {
+          setMailboxSession(nextSession);
+          setOnboardingNotice(null);
+          setGuestPreview(false);
+          if (profile?.onboardingCompleted && profile.avatarConfig) {
+            setOnboardingCompleted(true);
+          }
+        }}
+        onAppearanceChange={(next) => {
+          setAppearance(next);
+          try { localStorage.setItem(AVATAR_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+          engineRef.current?.updateAppearance(next);
+        }}
+        onComplete={(savedAppearance, displayName) => {
+          setAppearance(savedAppearance);
+          try { localStorage.setItem(AVATAR_KEY, JSON.stringify(savedAppearance)); } catch { /* ignore */ }
+          engineRef.current?.updateAppearance(savedAppearance);
+          setMailboxSession((prev) => (prev ? { ...prev, displayName } : prev));
+          setOnboardingCompleted(true);
+          setOnboardingNotice(null);
+          setGuestPreview(false);
+          setOnboardingOpen(false);
+          if (hud.stage !== 'playing') {
+            engineRef.current?.enterVillage();
+          }
+        }}
+        onContinueAsGuest={() => {
+          setOnboardingOpen(false);
+          setOnboardingNotice(null);
+          setGuestPreview(true);
+          if (hud.stage !== 'playing') {
+            engineRef.current?.enterVillage();
+          }
+        }}
+      />
     </div>
   );
 }

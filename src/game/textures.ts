@@ -65,6 +65,13 @@ export interface TextureBundle {
   leatherBookSpine: THREE.CanvasTexture;
   parlorWindow: THREE.CanvasTexture;
   cloudSoft: THREE.CanvasTexture;
+  plasterCream: THREE.CanvasTexture;
+  plasterBump: THREE.CanvasTexture;
+  oakFloorPlank: THREE.CanvasTexture;
+  oakFloorBump: THREE.CanvasTexture;
+  hearthStone: THREE.CanvasTexture;
+  hearthStoneBump: THREE.CanvasTexture;
+  persianRug: THREE.CanvasTexture;
   shopSigns: Record<string, THREE.CanvasTexture>;
   dispose: () => void;
 }
@@ -1118,6 +1125,215 @@ export function createTextureBundle(): TextureBundle {
     house_w1: makeShopSign('GENERAL STORE', 'Wool · Spice · Lanterns', '#3c241b', '#dab36c', '#faf0dd'),
   };
 
+  // 33. Warm Antique Lime-Plaster Wall & Ceiling Texture + Bump
+  const [plstC, plstCtx] = makeCanvas(512, 512);
+  const [plBC, plBCtx] = makeCanvas(512, 512);
+  plstCtx.fillStyle = '#e7dac2';
+  plstCtx.fillRect(0, 0, 512, 512);
+  plBCtx.fillStyle = '#808080';
+  plBCtx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 420; i++) {
+    const px = rand() * 512;
+    const py = rand() * 512;
+    const pr = 18 + rand() * 68;
+    const warm = rand() > 0.5 ? 10 : -12;
+    const g = plstCtx.createRadialGradient(px, py, 2, px, py, pr);
+    g.addColorStop(0, `rgba(${225 + warm}, ${210 + warm}, ${186 + warm}, 0.14)`);
+    g.addColorStop(1, 'rgba(231, 218, 194, 0)');
+    plstCtx.fillStyle = g;
+    plstCtx.beginPath();
+    plstCtx.arc(px, py, pr, 0, Math.PI * 2);
+    plstCtx.fill();
+    const bg = plBCtx.createRadialGradient(px, py, 1, px, py, pr * 0.7);
+    const bv = 112 + Math.floor(rand() * 34);
+    bg.addColorStop(0, `rgba(${bv},${bv},${bv},0.22)`);
+    bg.addColorStop(1, 'rgba(128,128,128,0)');
+    plBCtx.fillStyle = bg;
+    plBCtx.beginPath();
+    plBCtx.arc(px, py, pr * 0.7, 0, Math.PI * 2);
+    plBCtx.fill();
+  }
+  const plasterCream = finalizeTexture(plstC, 2, 2, true);
+  const plasterBump = finalizeTexture(plBC, 2, 2, false);
+
+  // 34. Wide-Plank Honey-Walnut Alpine Oak Floor + Bump
+  const [ofC, ofCtx] = makeCanvas(512, 512);
+  const [ofBC, ofBCtx] = makeCanvas(512, 512);
+  ofCtx.fillStyle = '#4e3322';
+  ofCtx.fillRect(0, 0, 512, 512);
+  ofBCtx.fillStyle = '#202020';
+  ofBCtx.fillRect(0, 0, 512, 512);
+  const plankRows = 8;
+  const pH = 512 / plankRows;
+  for (let r = 0; r < plankRows; r++) {
+    const seamOff = (r % 2 === 0 ? 0.35 : 0.72) * 512 + (rand() - 0.5) * 40;
+    for (let seg = 0; seg < 2; seg++) {
+      const sx = seg === 0 ? 0 : seamOff;
+      const sw = seg === 0 ? seamOff : 512 - seamOff;
+      const tone = 92 + Math.floor(rand() * 34);
+      const pg = ofCtx.createLinearGradient(sx, r * pH, sx, r * pH + pH);
+      pg.addColorStop(0, `rgb(${tone + 18}, ${Math.floor(tone * 0.68) + 8}, ${Math.floor(tone * 0.43)})`);
+      pg.addColorStop(0.5, `rgb(${tone + 8}, ${Math.floor(tone * 0.62) + 4}, ${Math.floor(tone * 0.39)})`);
+      pg.addColorStop(1, `rgb(${tone - 12}, ${Math.floor(tone * 0.52)}, ${Math.floor(tone * 0.33)})`);
+      ofCtx.fillStyle = pg;
+      ofCtx.fillRect(sx + 1, r * pH + 1.5, Math.max(2, sw - 2), pH - 3);
+      ofBCtx.fillStyle = `rgb(${155 + Math.floor(rand() * 25)}, ${155 + Math.floor(rand() * 25)}, ${155 + Math.floor(rand() * 25)})`;
+      ofBCtx.fillRect(sx + 2, r * pH + 2, Math.max(2, sw - 4), pH - 4);
+      // Subtle wood grain lines
+      for (let gl = 0; gl < 9; gl++) {
+        const gy = r * pH + 5 + rand() * (pH - 10);
+        ofCtx.strokeStyle = `rgba(48, 28, 16, ${0.12 + rand() * 0.14})`;
+        ofCtx.lineWidth = 1 + rand() * 1.2;
+        ofCtx.beginPath();
+        ofCtx.moveTo(sx + 2, gy);
+        ofCtx.bezierCurveTo(sx + sw * 0.33, gy + (rand() - 0.5) * 4, sx + sw * 0.66, gy + (rand() - 0.5) * 4, sx + sw - 2, gy);
+        ofCtx.stroke();
+      }
+      // Corner dowel pegs near board joints
+      for (const pyOff of [10, pH - 10]) {
+        ofCtx.fillStyle = '#382215';
+        ofCtx.beginPath();
+        ofCtx.arc(sx + 9, r * pH + pyOff, 2.2, 0, Math.PI * 2);
+        ofCtx.fill();
+      }
+    }
+  }
+  const oakFloorPlank = finalizeTexture(ofC, 3, 3, true);
+  const oakFloorBump = finalizeTexture(ofBC, 3, 3, false);
+
+  // 35. Dressed Alpine Hearth Stone Masonry + Deep Mortar Bump
+  const [hsC, hsCtx] = makeCanvas(512, 512);
+  const [hsBC, hsBCtx] = makeCanvas(512, 512);
+  hsCtx.fillStyle = '#484038';
+  hsCtx.fillRect(0, 0, 512, 512);
+  hsBCtx.fillStyle = '#1b1b1b';
+  hsBCtx.fillRect(0, 0, 512, 512);
+  const sRows = 9;
+  const srH = 512 / sRows;
+  for (let r = 0; r < sRows; r++) {
+    let cx = r % 2 === 0 ? 0 : -44;
+    while (cx < 512) {
+      const sw = 76 + Math.floor(rand() * 58);
+      const base = 104 + Math.floor(rand() * 38);
+      const warm = Math.floor((rand() - 0.35) * 20);
+      const sg = hsCtx.createLinearGradient(cx, r * srH, cx, r * srH + srH);
+      sg.addColorStop(0, `rgb(${base + warm + 16}, ${base + Math.floor(warm * 0.55) + 10}, ${base - 4})`);
+      sg.addColorStop(0.55, `rgb(${base + warm}, ${base + Math.floor(warm * 0.5)}, ${base - 12})`);
+      sg.addColorStop(1, `rgb(${base - 18}, ${base - 20}, ${base - 24})`);
+      hsCtx.fillStyle = sg;
+      hsCtx.beginPath();
+      hsCtx.roundRect(cx + 4, r * srH + 4, sw - 8, srH - 8, 6);
+      hsCtx.fill();
+      const bVal = 152 + Math.floor(rand() * 44);
+      hsBCtx.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
+      hsBCtx.beginPath();
+      hsBCtx.roundRect(cx + 5, r * srH + 5, sw - 10, srH - 10, 6);
+      hsBCtx.fill();
+      // Fine mineral speckling
+      for (let sp = 0; sp < 14; sp++) {
+        hsCtx.fillStyle = rand() > 0.5 ? 'rgba(255,245,230,0.08)' : 'rgba(30,24,20,0.14)';
+        hsCtx.fillRect(cx + 8 + rand() * Math.max(4, sw - 16), r * srH + 8 + rand() * Math.max(4, srH - 16), 2.5, 2.5);
+      }
+      cx += sw;
+    }
+  }
+  const hearthStone = finalizeTexture(hsC, 2, 2, true);
+  const hearthStoneBump = finalizeTexture(hsBC, 2, 2, false);
+
+  // 36. Heirloom Woven Burgundy/Evergreen/Gold Persian Area Rug
+  const [rgC, rgCtx] = makeCanvas(512, 384);
+  rgCtx.fillStyle = '#681c28';
+  rgCtx.fillRect(0, 0, 512, 384);
+  // Outer antique ivory & evergreen woven border frames
+  rgCtx.strokeStyle = '#dfd0b2';
+  rgCtx.lineWidth = 10;
+  rgCtx.strokeRect(14, 14, 484, 356);
+  rgCtx.strokeStyle = '#1b3f33';
+  rgCtx.lineWidth = 28;
+  rgCtx.strokeRect(36, 36, 440, 312);
+  rgCtx.strokeStyle = '#c9a15a';
+  rgCtx.lineWidth = 5;
+  rgCtx.strokeRect(54, 54, 404, 276);
+  rgCtx.strokeStyle = '#dfd0b2';
+  rgCtx.lineWidth = 3;
+  rgCtx.strokeRect(64, 64, 384, 256);
+  // Border geometric medallions
+  for (let x = 36; x <= 476; x += 40) {
+    for (const y of [36, 348]) {
+      rgCtx.fillStyle = '#c9a15a';
+      rgCtx.beginPath();
+      rgCtx.moveTo(x, y - 9);
+      rgCtx.lineTo(x + 9, y);
+      rgCtx.lineTo(x, y + 9);
+      rgCtx.lineTo(x - 9, y);
+      rgCtx.closePath();
+      rgCtx.fill();
+      rgCtx.fillStyle = '#dfd0b2';
+      rgCtx.fillRect(x - 2.5, y - 2.5, 5, 5);
+    }
+  }
+  for (let y = 76; y <= 308; y += 38) {
+    for (const x of [36, 476]) {
+      rgCtx.fillStyle = '#c9a15a';
+      rgCtx.beginPath();
+      rgCtx.moveTo(x, y - 9);
+      rgCtx.lineTo(x + 9, y);
+      rgCtx.lineTo(x, y + 9);
+      rgCtx.lineTo(x - 9, y);
+      rgCtx.closePath();
+      rgCtx.fill();
+    }
+  }
+  // Corner evergreen spandrels
+  for (const [sx, sy, dx, dy] of [[68, 68, 1, 1], [444, 68, -1, 1], [68, 316, 1, -1], [444, 316, -1, -1]]) {
+    rgCtx.fillStyle = '#1b3f33';
+    rgCtx.beginPath();
+    rgCtx.moveTo(sx, sy);
+    rgCtx.lineTo(sx + dx * 62, sy);
+    rgCtx.quadraticCurveTo(sx + dx * 28, sy + dy * 28, sx, sy + dy * 62);
+    rgCtx.closePath();
+    rgCtx.fill();
+    rgCtx.strokeStyle = '#c9a15a';
+    rgCtx.lineWidth = 2;
+    rgCtx.stroke();
+  }
+  // Central scalloped antique medallion
+  rgCtx.save();
+  rgCtx.translate(256, 192);
+  rgCtx.fillStyle = '#1b3f33';
+  rgCtx.strokeStyle = '#c9a15a';
+  rgCtx.lineWidth = 5;
+  rgCtx.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const rad = i % 2 === 0 ? 78 : 56;
+    const px = Math.cos(a) * rad * 1.25;
+    const py = Math.sin(a) * rad * 0.85;
+    if (i === 0) rgCtx.moveTo(px, py);
+    else rgCtx.lineTo(px, py);
+  }
+  rgCtx.closePath();
+  rgCtx.fill();
+  rgCtx.stroke();
+  rgCtx.fillStyle = '#681c28';
+  rgCtx.beginPath();
+  rgCtx.ellipse(0, 0, 44, 30, 0, 0, Math.PI * 2);
+  rgCtx.fill();
+  rgCtx.strokeStyle = '#dfd0b2';
+  rgCtx.lineWidth = 2.5;
+  rgCtx.stroke();
+  rgCtx.fillStyle = '#c9a15a';
+  rgCtx.beginPath();
+  rgCtx.arc(0, 0, 12, 0, Math.PI * 2);
+  rgCtx.fill();
+  rgCtx.restore();
+  // Subtle woven wool horizontal warp sheen
+  for (let wy = 0; wy < 384; wy += 4) {
+    rgCtx.fillStyle = wy % 8 === 0 ? 'rgba(0,0,0,0.06)' : 'rgba(255,245,220,0.03)';
+    rgCtx.fillRect(0, wy, 512, 1.5);
+  }
+  const persianRug = finalizeTexture(rgC, 1, 1, true);
+
   const all = [
     cobble, cobbleBump, snowBump, woodFloor, walnutDark, roofSlate, stoneWall,
     stoneBump, brickWall, pondIce, windowLit, windowArched, clockFace,
@@ -1126,6 +1342,7 @@ export function createTextureBundle(): TextureBundle {
     hearthPainting, workshopBoard, postStampChart, stationSign, stationBoard,
     squareSignLeft, squareSignRight, plaidFabric, doorMat,
     leatherBookCover, leatherBookSpine, parlorWindow, cloudSoft,
+    plasterCream, plasterBump, oakFloorPlank, oakFloorBump, hearthStone, hearthStoneBump, persianRug,
     ...Object.values(shopSigns),
   ];
 
@@ -1166,6 +1383,13 @@ export function createTextureBundle(): TextureBundle {
     leatherBookSpine,
     parlorWindow,
     cloudSoft,
+    plasterCream,
+    plasterBump,
+    oakFloorPlank,
+    oakFloorBump,
+    hearthStone,
+    hearthStoneBump,
+    persianRug,
     shopSigns,
     dispose: () => all.forEach((t) => t.dispose()),
   };

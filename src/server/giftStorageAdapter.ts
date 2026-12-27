@@ -106,6 +106,13 @@ export interface GiftRegistryExport {
   thankYouLetters: GiftThankYouRecord[];
 }
 
+export interface PlayerProfileRecord {
+  handle: string;
+  displayName: string;
+  avatarConfig: Record<string, unknown> | null;
+  onboardingCompleted: boolean;
+}
+
 export interface GiftStorageAdapter {
   readonly mode: 'postgres' | 'local_json';
 
@@ -117,9 +124,15 @@ export interface GiftStorageAdapter {
     handle: string;
     displayName?: string;
     passphrase: string;
+    mode?: 'signin' | 'create';
   }): Promise<{ created: boolean; token: string; account: ActorSession }>;
   getSession(token: string): Promise<ActorSession | null>;
   accountExists(handle: string): Promise<boolean>;
+  getPlayerProfile?(handle: string): Promise<PlayerProfileRecord | null>;
+  savePlayerProfile?(
+    handle: string,
+    input: { displayName?: string; avatarConfig: Record<string, unknown>; onboardingCompleted: boolean }
+  ): Promise<PlayerProfileRecord>;
 
   // Creator auth
   getCreatorAuthStatus(handle: string): Promise<CreatorAuthStatus>;

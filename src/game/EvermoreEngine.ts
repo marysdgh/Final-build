@@ -141,7 +141,7 @@ export class EvermoreEngine {
   // Globe inspection orbit (seats the heirloom globe squarely on the photographed walnut table)
   private globeYaw = 0.02;
   private globePitch = 0.12;
-  private globeDist = 146;
+  private globeDist = 162;
   private snowSwirl = 0;
   private globeShakeAmp = 0;
   private globeShakePhase = 0;
@@ -272,6 +272,11 @@ export class EvermoreEngine {
   private isDragging = false;
   private lastPointerX = 0;
   private lastPointerY = 0;
+  private pointerDownX = 0;
+  private pointerDownY = 0;
+  private pointerMoved = false;
+  private globeRaycaster = new THREE.Raycaster();
+  private globePointerNdc = new THREE.Vector2();
 
   // Multiplayer WebSocket
   private ws: WebSocket | null = null;
@@ -640,18 +645,45 @@ export class EvermoreEngine {
     this.keys.delete(e.code);
   };
 
+  private hitTestGlobeDome(clientX: number, clientY: number): boolean {
+    if (this.stage !== 'globe' || this.modalOpen) return false;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+    this.globePointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    this.globePointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    this.globeRaycaster.setFromCamera(this.globePointerNdc, this.camera);
+    return this.globeRaycaster.intersectObject(this.globe.domeMesh, false).length > 0;
+  }
+
   private handlePointerDown = (e: PointerEvent) => {
     if (this.modalOpen) return;
     this.audio.unlock();
     this.isDragging = true;
+    this.pointerMoved = false;
+    this.pointerDownX = e.clientX;
+    this.pointerDownY = e.clientY;
     this.lastPointerX = e.clientX;
     this.lastPointerY = e.clientY;
   };
 
   private handlePointerMove = (e: PointerEvent) => {
-    if (!this.isDragging || this.modalOpen) return;
+    if (this.modalOpen) {
+      this.renderer.domElement.style.cursor = 'default';
+      return;
+    }
+    if (!this.isDragging) {
+      if (this.stage === 'globe') {
+        this.renderer.domElement.style.cursor = this.hitTestGlobeDome(e.clientX, e.clientY) ? 'pointer' : 'grab';
+      } else {
+        this.renderer.domElement.style.cursor = 'default';
+      }
+      return;
+    }
     const dx = e.clientX - this.lastPointerX;
     const dy = e.clientY - this.lastPointerY;
+    if (Math.hypot(e.clientX - this.pointerDownX, e.clientY - this.pointerDownY) >= 6) {
+      this.pointerMoved = true;
+    }
     this.lastPointerX = e.clientX;
     this.lastPointerY = e.clientY;
 
@@ -665,8 +697,14 @@ export class EvermoreEngine {
     }
   };
 
-  private handlePointerUp = () => {
+  private handlePointerUp = (e: PointerEvent) => {
+    const wasClick = this.isDragging && !this.pointerMoved;
     this.isDragging = false;
+    this.pointerMoved = false;
+    if (wasClick && this.stage === 'globe' && !this.modalOpen && this.hitTestGlobeDome(e.clientX, e.clientY)) {
+      this.renderer.domElement.style.cursor = 'default';
+      this.enterVillage();
+    }
   };
 
   private handleWheel = (e: WheelEvent) => {
@@ -1403,7 +1441,7 @@ export class EvermoreEngine {
     const TABLE_POS: Record<string, { x: number; y: number; z: number }> = {
       cafe_table_1: { x: -10.8, y: 0.88, z: 1.2 },
       cafe_table_2: { x: -10.8, y: 0.88, z: 4.8 },
-      hearth_table: { x: -10.8, y: 0.50, z: 14.75 },
+      hearth_table: { x: -10.8, y: 0.567, z: 14.75 },
     };
     const pos = TABLE_POS[tableId];
     if (!pos) return;
@@ -1550,8 +1588,13 @@ export class EvermoreEngine {
     this.player.isSeated = true;
     this.player.activeSeatId = anchor.id;
     this.player.x = anchor.x;
-    this.player.y = anchor.y;
+    this.player.y = anchor.y + (anchor.seatSurfaceOffset ?? 0);
     this.player.z = anchor.z;
+    this.player.vx = 0;
+    this.player.vy = 0;
+    this.player.vz = 0;
+    this.player.speed = 0;
+    this.player.isGrounded = true;
     this.player.yaw = anchor.yaw;
     this.rig.yaw = anchor.yaw;
     this.rig.pitch = -0.05;
@@ -1562,16 +1605,32 @@ export class EvermoreEngine {
 
   public standUp() {
     if (!this.player.isSeated) return;
+    const prevSeatId = this.player.activeSeatId;
+    const prevAnchor = prevSeatId ? SEAT_ANCHORS.find((s) => s.id === prevSeatId) : undefined;
     this.player.isSeated = false;
     this.player.activeSeatId = null;
-    // Step cleanly backward behind the chair (never forward into the table/screen)
-    const res = resolveHorizontalCollisions(
-      this.player.x + Math.sin(this.player.yaw) * 0.62,
-      this.player.y,
-      this.player.z + Math.cos(this.player.yaw) * 0.62,
-      0.34,
-      this.colliders
-    );
+    this.player.vx = 0;
+    this.player.vy = 0;
+    this.player.vz = 0;
+    this.player.speed = 0;
+    if (prevAnchor) {
+      this.player.y = prevAnchor.y;
+    }
+
+    // Wall-backed sofas & sheltered station benches step forward onto open floor instead of into the wall
+    let targetX = this.player.x + Math.sin(this.player.yaw) * 0.62;
+    let targetZ = this.player.z + Math.cos(this.player.yaw) * 0.62;
+    if (prevSeatId === 'hearth_sofa_center') {
+      targetX = -10.8;
+      targetZ = 14.12;
+    } else if (prevSeatId === 'hearth_sofa_west') {
+      targetX = -11.86;
+      targetZ = 14.25;
+    } else if (prevSeatId?.startsWith('station_bench')) {
+      targetX = this.player.x - Math.sin(this.player.yaw) * 0.72;
+      targetZ = this.player.z - Math.cos(this.player.yaw) * 0.72;
+    }
+    const res = resolveHorizontalCollisions(targetX, this.player.y, targetZ, 0.34, this.colliders);
     this.player.x = res.x;
     this.player.z = res.z;
     this.syncBodyState();
@@ -1762,6 +1821,22 @@ export class EvermoreEngine {
     this.player.yaw = safe.yaw;
     this.rig.yaw = safe.yaw;
     this.rig.pitch = -0.08;
+    // Welcomingly swing open any enterable building door right where the player arrives
+    this.colliders.forEach((col) => {
+      if (!col.isDoor || !col.doorId) return;
+      const cx = (col.minX + col.maxX) * 0.5;
+      const cz = (col.minZ + col.maxZ) * 0.5;
+      if (Math.hypot(cx - safe.x, cz - safe.z) <= 4.5) {
+        const st = this.doorStates.get(col.doorId);
+        if (st) {
+          st.open = true;
+          st.anim = 1;
+          this.village.setDoorOpen(col.doorId, 1);
+        }
+        col.solidForPlayer = false;
+        col.solidForCamera = false;
+      }
+    });
     if (label) this.showToast(`Arrived at ${label}`);
     this.syncBodyState();
     this.emitHud();
@@ -2844,8 +2919,8 @@ export class EvermoreEngine {
         : aspect < 1
           ? Math.min(265, this.globeDist * (1 + (1 - aspect) * 0.92))
           : this.globeDist;
-      const focusY = aspect < 0.7 ? 40.0 : aspect < 1 ? 13.4 : 12.6;
-      const camLiftY = aspect < 0.7 ? 40.4 : 13.0;
+      const focusY = aspect < 0.7 ? 36.0 : aspect < 1 ? 9.4 : 8.2;
+      const camLiftY = aspect < 0.7 ? 36.8 : 9.4;
       const cx = Math.sin(this.globeYaw) * Math.cos(this.globePitch) * responsiveDist;
       const cy = Math.sin(this.globePitch) * responsiveDist + camLiftY;
       const cz = Math.cos(this.globeYaw) * Math.cos(this.globePitch) * responsiveDist;
@@ -2867,8 +2942,8 @@ export class EvermoreEngine {
         : aspect < 1
           ? Math.min(265, this.globeDist * (1 + (1 - aspect) * 0.92))
           : this.globeDist;
-      const focusY = aspect < 0.7 ? 40.0 : aspect < 1 ? 13.4 : 12.6;
-      const camLiftY = aspect < 0.7 ? 40.4 : 13.0;
+      const focusY = aspect < 0.7 ? 36.0 : aspect < 1 ? 9.4 : 8.2;
+      const camLiftY = aspect < 0.7 ? 36.8 : 9.4;
       const startX = Math.sin(this.globeYaw) * Math.cos(this.globePitch) * responsiveDist;
       const startY = Math.sin(this.globePitch) * responsiveDist + camLiftY;
       const startZ = Math.cos(this.globeYaw) * Math.cos(this.globePitch) * responsiveDist;
@@ -2951,14 +3026,33 @@ export class EvermoreEngine {
         const run = !this.modalOpen && (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || this.touchMove.run);
 
         const prevDist = this.player.walkDistance;
-        stepPlayerPhysics(
-          this.player,
-          { forward, right, run, jumpPressed: this.jumpQueued },
-          this.rig.yaw,
-          this.colliders,
-          dt
-        );
-        this.jumpQueued = false;
+        if (this.player.isSeated) {
+          // Hold avatar firmly anchored on the seat cushion (prevents physics ejecting seated players!)
+          const activeSeat = this.player.activeSeatId
+            ? SEAT_ANCHORS.find((s) => s.id === this.player.activeSeatId)
+            : null;
+          if (activeSeat) {
+            this.player.x = activeSeat.x;
+            this.player.y = activeSeat.y;
+            this.player.z = activeSeat.z;
+            this.player.yaw = activeSeat.yaw;
+          }
+          this.player.vx = 0;
+          this.player.vy = 0;
+          this.player.vz = 0;
+          this.player.speed = 0;
+          this.player.isGrounded = true;
+          this.jumpQueued = false;
+        } else {
+          stepPlayerPhysics(
+            this.player,
+            { forward, right, run, jumpPressed: this.jumpQueued },
+            this.rig.yaw,
+            this.colliders,
+            dt
+          );
+          this.jumpQueued = false;
+        }
 
         if (!this.insideCinema && this.stage === 'playing') {
           const segments = [
